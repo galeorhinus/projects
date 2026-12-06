@@ -1,0 +1,3 @@
+# Integration handoff
+
+2026-12-06. Physical assembly dry fit and encoder axle/pins fit confirmed by user; no hydraulic pressure, flow, magnetic sensing or powered position qualification established. Separate peripheral chats own reservoir adapter and optional weighing platform. Next: encoder-only test, servo positioning with pump disabled, hydraulic leak/flow test, measured dose and no-flow cutoff, optional scale calibration and absent-sensor behavior, full system regression. Record test method, source/build ref, actual values, conditions, pass/fail and limitations. Never infer a physical pass from CAD or compilation.
