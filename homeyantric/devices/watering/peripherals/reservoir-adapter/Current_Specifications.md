@@ -1,7 +1,7 @@
 # Reservoir adapter and refill funnel — current specifications
 
 2026-12-06 | Independent passive peripheral. All dimensions mm unless specified.
-Current physical reference V2.1; current source prototype V3.2. "Measured" means user caliper measurement; "fit confirmed" means user report, not quantitative retention or hydraulic qualification. CAD defaults below are not tolerances or as-printed measurements. Do not silently change them.
+Current physical reference V2.1; current source prototype V3.3. "Measured" means user caliper measurement; "fit confirmed" means user report, not quantitative retention or hydraulic qualification. CAD defaults below are not tolerances or as-printed measurements. Do not silently change them.
 
 ## Requirements and shared interfaces
 
@@ -43,7 +43,7 @@ Earlier photographed OD readings 42.08, 39.23 and 38.02 are retained as observat
 
 Nominal radial snap interference vs 42.0 ridge 0.25, external pad interference 0.15. Inner land interference depends on actual local bore: at 34.5, radial compression 0.15; at 35.0, radial clearance 0.10. V2.1 physical fit confirmed by user; no measured torque/force or service load. Standalone CAD uses Z0 outward flange face on bed and Z3 seating plane. V3.x mirrors adapter in local Z then rotates around Y by neck_angle.
 
-## V3.2 active integrated funnel CAD (experimental)
+## V3.2 baseline integrated funnel CAD (historical reference for V3.3)
 
 | Feature | Implemented default |
 | --- | --- |
@@ -78,3 +78,7 @@ PETG, rim down, 0.16–0.20 layer height, 4 walls, 15–20% gyroid, 5 mm brim; t
 ### V3.2 physical feedback (2026-12-06)
 
 User reports first print largely successful; photos show mounted funnel, but localized jug interference remains. Tube difficult to push in and very easy to withdraw. Full fit/retention and hydraulic tests pending; all CAD defaults above remain unchanged. See Development_Log.md for provisional V3.3 changes; no new dimensions approved or implemented.
+
+## V3.3 current CAD overrides (experimental)
+
+All V3.2 defaults above unchanged except underside clip and tube bores. Near-flat shelf extends 8 mm from X=-51 to -43; shoulder relief points in source, max 9 mm vertical relief at X=-32. Recess engagement stays 3 mm. Guide bore 11.4, holder bore 10.2, rib ID 9.5. Original hull seeds and basin cavity remain unchanged. Nominal curve wall 1.8 mm away from flare. No measured fit or tube force yet. Rendered and cleaned binary mesh validated as one watertight solid; see Development_Log.md for exact geometry, export procedure and SHA-256. Prior V3.2 physical print feedback remains historical evidence only.
