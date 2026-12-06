@@ -12,7 +12,7 @@ Updated 2026-12-06 | H022 repository foundation (not a new mechanical release). 
 - Reservoir adapter and weighing platform design progress not imported; their sessions must supply actual source/measurements. Do not assume geometry.
 
 ## Next actions
-1. H021 import complete (ordinary Git files, including STLs). Local OpenSCAD rerender outstanding; preserve released meshes.
+1. H021 import complete (ordinary Git files, including STLs). Local assembly CSG and D017/D019 representative renders passed; released meshes unchanged. See release manifest.
 2. Establish safe GPIO map and isolated AS5600 lab; measure magnet status and raw angle, verify servo/gear freedom and calibration with pump disabled.
 3. Develop permanent protoboard after physical measurements. Establish baseline build matrix before production edits.
 4. Coordinate reservoir tubing and optional scale interface with peripheral sessions.
