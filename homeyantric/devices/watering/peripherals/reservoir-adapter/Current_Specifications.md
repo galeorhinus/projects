@@ -74,3 +74,7 @@ Side and top photographs supplied by user. Estimate overall length ~310, height 
 ### Printing / inspection proposal, not proven
 
 PETG, rim down, 0.16–0.20 layer height, 4 walls, 15–20% gyroid, 5 mm brim; target support threshold 60° from build vertical (check slicer convention), reduced overhang speed. Inspect slice without supports first, manually support small areas if required; avoid trapped support inside curved guide. Previous adapter fit trials used PETG, 0.2 layers, 4 walls, 100% infill. 60° capability is not verified. Mesh geometry area threshold is not predicted slicer support volume. V3.2 is heavier than V3.1 in solid volume; actual print mass and water capacity not measured.
+
+### V3.2 physical feedback (2026-12-06)
+
+User reports first print largely successful; photos show mounted funnel, but localized jug interference remains. Tube difficult to push in and very easy to withdraw. Full fit/retention and hydraulic tests pending; all CAD defaults above remain unchanged. See Development_Log.md for provisional V3.3 changes; no new dimensions approved or implemented.
