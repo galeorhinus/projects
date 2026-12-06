@@ -199,6 +199,65 @@ __CHAPTER_OPENING_FOLIO__
 % italics to handle their own typographic work.
 \newenvironment{epigraph}{\par\medskip\bgroup\large}{\egroup\par\medskip}
 
+% --- Headings link back to their own Contents line ---
+%
+% hyperref already links each Contents entry forward to its heading. This
+% adds the return trip. A PDF destination is a point on a page, not a page,
+% so the jump lands on the heading's own line in the Contents rather than
+% at the top of a Contents that runs to several pages.
+%
+% Two halves. First, every Contents line gets an anchor named after that
+% heading's own hyperref destination — the fourth argument hyperref writes
+% into the .toc file. This is deferred to \AtBeginDocument because hyperref
+% installs its four-argument \contentsline after this preamble runs, and an
+% earlier redefinition would be overwritten. Do not wrap the anchor in
+% \Hy@raisedlink: it lifts the destination a full \baselineskip and every
+% link then arrives one line above its entry.
+\makeatletter
+\AtBeginDocument{%
+  \let\atomic@contentsline\contentsline
+  \renewcommand{\contentsline}[4]{%
+    \atomic@contentsline{#1}{\hypertarget{toc.#4}{}#2}{#3}{#4}}%
+}
+% Second, the heading links to that anchor. \@currentHref holds the
+% heading's own destination and is already set by the time the title is
+% typeset, so the name resolves to this heading's Contents line.
+%
+% The link takes the document's linkcolor, so a heading is visibly blue and
+% reads as clickable. hyperref's linkcolor=. would keep it black instead,
+% which hides the affordance.
+%
+% Each heading is passed to the original macro as \chapter[PLAIN]{LINKED}:
+% the Contents entry and the PDF bookmark take the plain text, and only the
+% typeset heading carries the link. Wrapping a single argument instead would
+% nest a link inside the Contents entry, which hyperref cannot resolve.
+%
+% \subsubsection is deliberately absent: tocdepth is 2, so those headings
+% have no Contents line to return to.
+\newcommand{\atomic@tocback}[1]{%
+  \begingroup
+  \edef\atomic@dest{toc.\@currentHref}%
+  \hyperlink{\atomic@dest}{#1}\endgroup}
+\let\atomic@chapter\chapter
+\let\atomic@section\section
+\let\atomic@subsection\subsection
+\def\atomic@noopt{\atomic@noopt}
+\newcommand{\atomic@chapterL}[2][\atomic@noopt]{%
+  \ifx\atomic@noopt#1\atomic@chapter[#2]{\atomic@tocback{#2}}%
+  \else\atomic@chapter[#1]{\atomic@tocback{#2}}\fi}
+\newcommand{\atomic@sectionL}[2][\atomic@noopt]{%
+  \ifx\atomic@noopt#1\atomic@section[#2]{\atomic@tocback{#2}}%
+  \else\atomic@section[#1]{\atomic@tocback{#2}}\fi}
+\newcommand{\atomic@subsectionL}[2][\atomic@noopt]{%
+  \ifx\atomic@noopt#1\atomic@subsection[#2]{\atomic@tocback{#2}}%
+  \else\atomic@subsection[#1]{\atomic@tocback{#2}}\fi}
+% Starred headings are absent from the Contents, so they keep the original
+% macro and gain no link.
+\renewcommand{\chapter}{\@ifstar{\atomic@chapter*}{\atomic@chapterL}}
+\renewcommand{\section}{\@ifstar{\atomic@section*}{\atomic@sectionL}}
+\renewcommand{\subsection}{\@ifstar{\atomic@subsection*}{\atomic@subsectionL}}
+\makeatother
+
 % --- \partopener: part title + opener prose on the same page ---
 %
 % Modified \part that allows the part opener prose (the framing paragraph
@@ -234,7 +293,7 @@ __CHAPTER_OPENING_FOLIO__
   {\centering
    \interlinepenalty\@M
    \normalfont
-   \Huge\bfseries #2\par}%
+   \Huge\bfseries\atomic@tocback{#2}\par}%
   \vskip 3em\relax
   % document flow continues here — opener prose appears on this page
 }

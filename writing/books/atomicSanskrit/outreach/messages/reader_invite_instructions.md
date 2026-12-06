@@ -1,14 +1,16 @@
 # Reader invite instructions (WhatsApp)
 
-The four operational steps every new advance reader needs. Both
+The standard invitation message and setup steps for a new advance reader. Both
 `friends_advance_reader_whatsapp.md` and its short sibling end with "the
 instructions are in the link below" — this is that content, kept in one place so
 it does not get retyped per reader and drift.
 
-Fill three values from the reader's entry in `server/invite_roster.json`:
+Fill the values from the reader's entry in `server/invite_roster.json` and
+choose the appropriate form of address:
 
 | Placeholder | Where it comes from | Example |
 |---|---|---|
+| `{{SALUTATION}}` | preferred form of address | `Sampath-ji` |
 | `{{SLUG}}` | the entry's key | `bk` |
 | `{{EMAIL}}` | the entry's `email` | `gbkansara@gmail.com` |
 | `{{GROUP}}` | the entry's `groups[].name` | `as-bk-rs` |
@@ -23,22 +25,30 @@ rebuilds the pages so the reader's group enters `groupsAllowlist`, and runs
 WhatsApp formatting is not standard Markdown: `*asterisks*` are **bold** and
 `_underscores_` are _italic_, the reverse of what a Markdown habit produces.
 
-```
-{{NAME}} — the draft of _Atomic Sanskrit_ is ready for you.
+```text
+Namaste {{SALUTATION}},
 
-Start here: https://secondshanti.org/as/invite/{{SLUG}}
+Thank you very much for agreeing to review the book.
 
-1. Sign in with *{{EMAIL}}* — it has to be that address, or it goes to manual review.
-2. That's all you need to read the book.
-3. To leave comments, create a free account at hypothes.is (separate from the Google sign-in).
-4. Then join your reading group, *{{GROUP}}*, *before* you start highlighting. If you skip that step your notes go to Hypothesis's public group, where anyone on the internet can read them — and they can't be moved afterwards.
+Please follow these steps:
+1. Open this link: https://secondshanti.org/as/invite/{{SLUG}}
+2. Follow the link on the invitation page to create a free Hypothesis account with a username of your choice, or sign in if you already have one. This is separate from the Google sign-in used to access the book.
+3. Join the private annotation group called *{{GROUP}}* using the link on the invitation page. Please join before you start commenting.
+4. Return to the invitation page, confirm your email as *{{EMAIL}}*, enter your Hypothesis username, and click *Continue*. Please use that email address; a different address goes to manual review.
+5. Follow the link to the book, then sign in with Google using *{{EMAIL}}*.
+6. You're ready to read. Before leaving a comment, check that *{{GROUP}}* is selected in the annotation sidebar so your comments stay within the private group.
 
-Margin comments are ideal, but WhatsApp or email is fine too.
+Comments using Hypothesis are ideal, but WhatsApp or email is fine too.
 
 It's the pre-publication manuscript, so please don't circulate it without checking with me.
+
+Thanks so much!
 ```
 
-## Why step 4 is not optional
+For a reader assigned to several groups, list all their groups and ask them to
+join each before returning to the invitation form.
+
+## Why joining and selecting the private group matter
 
 A reader who annotates before joining their group posts to Hypothesis's public
 group, and four already have. Those annotations are readable by anyone with no
