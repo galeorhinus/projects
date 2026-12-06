@@ -1,0 +1,167 @@
+profile,source,line,compiler_warning
+bed_s3,components/wifiProvisioning/wifiProvisioning.cpp,226,enumerated and non-enumerated type in conditional expression [-Wextra]
+bed_s3,main/main.cpp,609,missing initializer for member 'rmt_bytes_encoder_config_t::flags' [-Wmissing-field-initializers]
+bed_s3,main/main.cpp,641,missing initializer for member 'rmt_tx_channel_config_t::intr_priority' [-Wmissing-field-initializers]
+bed_s3,main/main.cpp,641,missing initializer for member 'rmt_tx_channel_config_t::<unnamed struct>::io_loop_back' [-Wmissing-field-initializers]
+bed_s3,main/main.cpp,641,missing initializer for member 'rmt_tx_channel_config_t::<unnamed struct>::io_od_mode' [-Wmissing-field-initializers]
+bed_s3,main/main.cpp,664,missing initializer for member 'rmt_transmit_config_t::flags' [-Wmissing-field-initializers]
+bed_s3,main/main.cpp,685,missing initializer for member 'rmt_transmit_config_t::flags' [-Wmissing-field-initializers]
+bed_s3,main/main.cpp,1166,'ADC_ATTEN_DB_11' is deprecated [-Wdeprecated-declarations]
+bed_s3,main/main.cpp,1178,'ADC_ATTEN_DB_11' is deprecated [-Wdeprecated-declarations]
+bed_s3,components/network_manager/NetworkManager.cpp,6154,unused variable 'wiring_configured' [-Wunused-variable]
+bed_s3,components/network_manager/NetworkManager.cpp,6156,unused variable 'wiring_order_configured' [-Wunused-variable]
+bed_s3,components/network_manager/NetworkManager.cpp,6157,unused variable 'wiring_count' [-Wunused-variable]
+bed_s3,components/network_manager/NetworkManager.cpp,6158,unused variable 'wiring_count_configured' [-Wunused-variable]
+bed_s3,components/network_manager/NetworkManager.cpp,4789,"'void light_preset_add_json(cJSON*, int, const LightRgbPreset*, bool)' defined but not used [-Wunused-function]"
+bed_s3,components/network_manager/NetworkManager.cpp,3318,"'esp_err_t httpd_send_json_error(httpd_req_t*, const char*, const char*)' defined but not used [-Wunused-function]"
+bed_s3,components/network_manager/NetworkManager.cpp,2911,'void light_status_add_json(cJSON*)' defined but not used [-Wunused-function]
+bed_s3,components/network_manager/NetworkManager.cpp,2837,'void light_apply_state(bool)' defined but not used [-Wunused-function]
+bed_s3,components/network_manager/NetworkManager.cpp,2613,'std::string normalize_wiring_order(const char*)' defined but not used [-Wunused-function]
+bed_s3,components/network_manager/NetworkManager.cpp,2598,'void light_wiring_count_to_nvs(uint16_t)' defined but not used [-Wunused-function]
+bed_s3,components/network_manager/NetworkManager.cpp,2580,'uint16_t light_wiring_count_from_nvs(bool*)' defined but not used [-Wunused-function]
+bed_s3,components/network_manager/NetworkManager.cpp,2565,'void light_wiring_order_to_nvs(const char*)' defined but not used [-Wunused-function]
+bed_s3,components/network_manager/NetworkManager.cpp,2533,'std::string light_wiring_order_from_nvs(bool*)' defined but not used [-Wunused-function]
+bed_s3,components/network_manager/NetworkManager.cpp,2518,'void light_wiring_type_to_nvs(const char*)' defined but not used [-Wunused-function]
+bed_s3,components/network_manager/NetworkManager.cpp,2111,"'void log_light_request(httpd_req_t*, const char*, const char*)' defined but not used [-Wunused-function]"
+bed_s3,components/network_manager/NetworkManager.cpp,2071,"'void log_digital_request(httpd_req_t*, const char*, const char*)' defined but not used [-Wunused-function]"
+bed_s3,components/network_manager/NetworkManager.cpp,1964,'bool light_palette_list_to_nvs(const std::vector<PaletteItem>&)' defined but not used [-Wunused-function]
+bed_s3,components/network_manager/NetworkManager.cpp,1828,"'std::vector<HsvColor> build_hue_gradient_hues(const std::vector<HsvColor>&, uint16_t, float)' defined but not used [-Wunused-function]"
+bed_s3,components/network_manager/NetworkManager.cpp,1674,"'std::vector<unsigned char> build_gradient_strip(const std::vector<unsigned char>&, uint16_t)' defined but not used [-Wunused-function]"
+bed_s3,components/network_manager/NetworkManager.cpp,1613,"'void light_rgb_set_base(int, uint8_t)' defined but not used [-Wunused-function]"
+bed_s3,components/network_manager/NetworkManager.cpp,1504,"'void light_set_brightness(uint8_t, bool)' defined but not used [-Wunused-function]"
+bed_s3,components/network_manager/NetworkManager.cpp,1172,"'void light_digital_scene_add_json(cJSON*, int, const DigitalPresetScene&, bool)' defined but not used [-Wunused-function]"
+bed_s3,components/network_manager/NetworkManager.cpp,1064,"'bool light_digital_scene_from_nvs(int, DigitalPresetScene*, bool*)' defined but not used [-Wunused-function]"
+bed_s3,components/network_manager/NetworkManager.cpp,945,"'void light_digital_scene_defaults(int, DigitalPresetScene*)' defined but not used [-Wunused-function]"
+bed_s3,components/network_manager/NetworkManager.cpp,906,'bool light_preset_is_blank(const LightRgbPreset&)' defined but not used [-Wunused-function]
+bed_s3,components/network_manager/NetworkManager.cpp,889,'bool light_digital_preset_clear(int)' defined but not used [-Wunused-function]
+bed_s3,components/network_manager/NetworkManager.cpp,872,"'bool light_digital_preset_to_nvs(int, const LightRgbPreset&)' defined but not used [-Wunused-function]"
+bed_s3,components/network_manager/NetworkManager.cpp,858,"'bool light_digital_preset_from_nvs(int, LightRgbPreset*)' defined but not used [-Wunused-function]"
+bed_s3,components/network_manager/NetworkManager.cpp,841,'bool light_preset_clear(int)' defined but not used [-Wunused-function]
+bed_s3,components/network_manager/NetworkManager.cpp,824,"'bool light_preset_to_nvs(int, const LightRgbPreset&)' defined but not used [-Wunused-function]"
+bed_s3,components/network_manager/NetworkManager.cpp,810,"'bool light_preset_from_nvs(int, LightRgbPreset*)' defined but not used [-Wunused-function]"
+bed_s3,components/network_manager/NetworkManager.cpp,718,'bool light_migrate_digital_effect_defaults(LightDigitalStateSnapshot*)' defined but not used [-Wunused-function]
+bed_s3,components/network_manager/NetworkManager.cpp,497,'bool light_state_from_nvs()' defined but not used [-Wunused-function]
+bed_s3,components/network_manager/NetworkManager.cpp,481,'uint8_t light_brightness_from_nvs()' defined but not used [-Wunused-function]
+bed_wrover,components/wifiProvisioning/wifiProvisioning.cpp,226,enumerated and non-enumerated type in conditional expression [-Wextra]
+bed_wrover,main/main.cpp,609,missing initializer for member 'rmt_bytes_encoder_config_t::flags' [-Wmissing-field-initializers]
+bed_wrover,main/main.cpp,641,missing initializer for member 'rmt_tx_channel_config_t::intr_priority' [-Wmissing-field-initializers]
+bed_wrover,main/main.cpp,641,missing initializer for member 'rmt_tx_channel_config_t::<unnamed struct>::io_loop_back' [-Wmissing-field-initializers]
+bed_wrover,main/main.cpp,641,missing initializer for member 'rmt_tx_channel_config_t::<unnamed struct>::io_od_mode' [-Wmissing-field-initializers]
+bed_wrover,main/main.cpp,664,missing initializer for member 'rmt_transmit_config_t::flags' [-Wmissing-field-initializers]
+bed_wrover,main/main.cpp,685,missing initializer for member 'rmt_transmit_config_t::flags' [-Wmissing-field-initializers]
+bed_wrover,components/network_manager/NetworkManager.cpp,6154,unused variable 'wiring_configured' [-Wunused-variable]
+bed_wrover,components/network_manager/NetworkManager.cpp,6156,unused variable 'wiring_order_configured' [-Wunused-variable]
+bed_wrover,components/network_manager/NetworkManager.cpp,6157,unused variable 'wiring_count' [-Wunused-variable]
+bed_wrover,components/network_manager/NetworkManager.cpp,6158,unused variable 'wiring_count_configured' [-Wunused-variable]
+bed_wrover,components/network_manager/NetworkManager.cpp,4789,"'void light_preset_add_json(cJSON*, int, const LightRgbPreset*, bool)' defined but not used [-Wunused-function]"
+bed_wrover,components/network_manager/NetworkManager.cpp,3318,"'esp_err_t httpd_send_json_error(httpd_req_t*, const char*, const char*)' defined but not used [-Wunused-function]"
+bed_wrover,components/network_manager/NetworkManager.cpp,2911,'void light_status_add_json(cJSON*)' defined but not used [-Wunused-function]
+bed_wrover,components/network_manager/NetworkManager.cpp,2837,'void light_apply_state(bool)' defined but not used [-Wunused-function]
+bed_wrover,components/network_manager/NetworkManager.cpp,2613,'std::string normalize_wiring_order(const char*)' defined but not used [-Wunused-function]
+bed_wrover,components/network_manager/NetworkManager.cpp,2598,'void light_wiring_count_to_nvs(uint16_t)' defined but not used [-Wunused-function]
+bed_wrover,components/network_manager/NetworkManager.cpp,2580,'uint16_t light_wiring_count_from_nvs(bool*)' defined but not used [-Wunused-function]
+bed_wrover,components/network_manager/NetworkManager.cpp,2565,'void light_wiring_order_to_nvs(const char*)' defined but not used [-Wunused-function]
+bed_wrover,components/network_manager/NetworkManager.cpp,2533,'std::string light_wiring_order_from_nvs(bool*)' defined but not used [-Wunused-function]
+bed_wrover,components/network_manager/NetworkManager.cpp,2518,'void light_wiring_type_to_nvs(const char*)' defined but not used [-Wunused-function]
+bed_wrover,components/network_manager/NetworkManager.cpp,2111,"'void log_light_request(httpd_req_t*, const char*, const char*)' defined but not used [-Wunused-function]"
+bed_wrover,components/network_manager/NetworkManager.cpp,2071,"'void log_digital_request(httpd_req_t*, const char*, const char*)' defined but not used [-Wunused-function]"
+bed_wrover,components/network_manager/NetworkManager.cpp,1964,'bool light_palette_list_to_nvs(const std::vector<PaletteItem>&)' defined but not used [-Wunused-function]
+bed_wrover,components/network_manager/NetworkManager.cpp,1828,"'std::vector<HsvColor> build_hue_gradient_hues(const std::vector<HsvColor>&, uint16_t, float)' defined but not used [-Wunused-function]"
+bed_wrover,components/network_manager/NetworkManager.cpp,1674,"'std::vector<unsigned char> build_gradient_strip(const std::vector<unsigned char>&, uint16_t)' defined but not used [-Wunused-function]"
+bed_wrover,components/network_manager/NetworkManager.cpp,1613,"'void light_rgb_set_base(int, uint8_t)' defined but not used [-Wunused-function]"
+bed_wrover,components/network_manager/NetworkManager.cpp,1504,"'void light_set_brightness(uint8_t, bool)' defined but not used [-Wunused-function]"
+bed_wrover,components/network_manager/NetworkManager.cpp,1172,"'void light_digital_scene_add_json(cJSON*, int, const DigitalPresetScene&, bool)' defined but not used [-Wunused-function]"
+bed_wrover,components/network_manager/NetworkManager.cpp,1064,"'bool light_digital_scene_from_nvs(int, DigitalPresetScene*, bool*)' defined but not used [-Wunused-function]"
+bed_wrover,components/network_manager/NetworkManager.cpp,945,"'void light_digital_scene_defaults(int, DigitalPresetScene*)' defined but not used [-Wunused-function]"
+bed_wrover,components/network_manager/NetworkManager.cpp,906,'bool light_preset_is_blank(const LightRgbPreset&)' defined but not used [-Wunused-function]
+bed_wrover,components/network_manager/NetworkManager.cpp,889,'bool light_digital_preset_clear(int)' defined but not used [-Wunused-function]
+bed_wrover,components/network_manager/NetworkManager.cpp,872,"'bool light_digital_preset_to_nvs(int, const LightRgbPreset&)' defined but not used [-Wunused-function]"
+bed_wrover,components/network_manager/NetworkManager.cpp,858,"'bool light_digital_preset_from_nvs(int, LightRgbPreset*)' defined but not used [-Wunused-function]"
+bed_wrover,components/network_manager/NetworkManager.cpp,841,'bool light_preset_clear(int)' defined but not used [-Wunused-function]
+bed_wrover,components/network_manager/NetworkManager.cpp,824,"'bool light_preset_to_nvs(int, const LightRgbPreset&)' defined but not used [-Wunused-function]"
+bed_wrover,components/network_manager/NetworkManager.cpp,810,"'bool light_preset_from_nvs(int, LightRgbPreset*)' defined but not used [-Wunused-function]"
+bed_wrover,components/network_manager/NetworkManager.cpp,718,'bool light_migrate_digital_effect_defaults(LightDigitalStateSnapshot*)' defined but not used [-Wunused-function]
+bed_wrover,components/network_manager/NetworkManager.cpp,497,'bool light_state_from_nvs()' defined but not used [-Wunused-function]
+bed_wrover,components/network_manager/NetworkManager.cpp,481,'uint8_t light_brightness_from_nvs()' defined but not used [-Wunused-function]
+light_esp32,components/wifiProvisioning/wifiProvisioning.cpp,226,enumerated and non-enumerated type in conditional expression [-Wextra]
+light_esp32,main/main.cpp,609,missing initializer for member 'rmt_bytes_encoder_config_t::flags' [-Wmissing-field-initializers]
+light_esp32,main/main.cpp,641,missing initializer for member 'rmt_tx_channel_config_t::intr_priority' [-Wmissing-field-initializers]
+light_esp32,main/main.cpp,641,missing initializer for member 'rmt_tx_channel_config_t::<unnamed struct>::io_loop_back' [-Wmissing-field-initializers]
+light_esp32,main/main.cpp,641,missing initializer for member 'rmt_tx_channel_config_t::<unnamed struct>::io_od_mode' [-Wmissing-field-initializers]
+light_esp32,main/main.cpp,664,missing initializer for member 'rmt_transmit_config_t::flags' [-Wmissing-field-initializers]
+light_esp32,main/main.cpp,685,missing initializer for member 'rmt_transmit_config_t::flags' [-Wmissing-field-initializers]
+light_esp32,components/network_manager/NetworkManager.cpp,3050,unused variable 'sourceStr' [-Wunused-variable]
+light_esp32,components/network_manager/NetworkManager.cpp,5970,unused variable 'lastEventMs' [-Wunused-variable]
+light_esp32,components/network_manager/NetworkManager.cpp,5965,'void sse_task(void*)' defined but not used [-Wunused-function]
+light_esp32,components/network_manager/NetworkManager.cpp,1828,"'std::vector<HsvColor> build_hue_gradient_hues(const std::vector<HsvColor>&, uint16_t, float)' defined but not used [-Wunused-function]"
+light_esp32,components/network_manager/NetworkManager.cpp,1674,"'std::vector<unsigned char> build_gradient_strip(const std::vector<unsigned char>&, uint16_t)' defined but not used [-Wunused-function]"
+light_esp32,components/network_manager/NetworkManager.cpp,872,"'bool light_digital_preset_to_nvs(int, const LightRgbPreset&)' defined but not used [-Wunused-function]"
+light_esp32,components/network_manager/NetworkManager.cpp,858,"'bool light_digital_preset_from_nvs(int, LightRgbPreset*)' defined but not used [-Wunused-function]"
+light_esp32,components/network_manager/NetworkManager.cpp,80,'boot_epoch' defined but not used [-Wunused-variable]
+light_s3,components/wifiProvisioning/wifiProvisioning.cpp,226,enumerated and non-enumerated type in conditional expression [-Wextra]
+light_s3,main/main.cpp,609,missing initializer for member 'rmt_bytes_encoder_config_t::flags' [-Wmissing-field-initializers]
+light_s3,main/main.cpp,641,missing initializer for member 'rmt_tx_channel_config_t::intr_priority' [-Wmissing-field-initializers]
+light_s3,main/main.cpp,641,missing initializer for member 'rmt_tx_channel_config_t::<unnamed struct>::io_loop_back' [-Wmissing-field-initializers]
+light_s3,main/main.cpp,641,missing initializer for member 'rmt_tx_channel_config_t::<unnamed struct>::io_od_mode' [-Wmissing-field-initializers]
+light_s3,main/main.cpp,664,missing initializer for member 'rmt_transmit_config_t::flags' [-Wmissing-field-initializers]
+light_s3,main/main.cpp,685,missing initializer for member 'rmt_transmit_config_t::flags' [-Wmissing-field-initializers]
+light_s3,components/network_manager/NetworkManager.cpp,3050,unused variable 'sourceStr' [-Wunused-variable]
+light_s3,components/network_manager/NetworkManager.cpp,5970,unused variable 'lastEventMs' [-Wunused-variable]
+light_s3,components/network_manager/NetworkManager.cpp,5965,'void sse_task(void*)' defined but not used [-Wunused-function]
+light_s3,components/network_manager/NetworkManager.cpp,1828,"'std::vector<HsvColor> build_hue_gradient_hues(const std::vector<HsvColor>&, uint16_t, float)' defined but not used [-Wunused-function]"
+light_s3,components/network_manager/NetworkManager.cpp,1674,"'std::vector<unsigned char> build_gradient_strip(const std::vector<unsigned char>&, uint16_t)' defined but not used [-Wunused-function]"
+light_s3,components/network_manager/NetworkManager.cpp,872,"'bool light_digital_preset_to_nvs(int, const LightRgbPreset&)' defined but not used [-Wunused-function]"
+light_s3,components/network_manager/NetworkManager.cpp,858,"'bool light_digital_preset_from_nvs(int, LightRgbPreset*)' defined but not used [-Wunused-function]"
+light_s3,components/network_manager/NetworkManager.cpp,80,'boot_epoch' defined but not used [-Wunused-variable]
+watering_s3,components/wifiProvisioning/wifiProvisioning.cpp,226,enumerated and non-enumerated type in conditional expression [-Wextra]
+watering_s3,main/main.cpp,609,missing initializer for member 'rmt_bytes_encoder_config_t::flags' [-Wmissing-field-initializers]
+watering_s3,main/main.cpp,641,missing initializer for member 'rmt_tx_channel_config_t::intr_priority' [-Wmissing-field-initializers]
+watering_s3,main/main.cpp,641,missing initializer for member 'rmt_tx_channel_config_t::<unnamed struct>::io_loop_back' [-Wmissing-field-initializers]
+watering_s3,main/main.cpp,641,missing initializer for member 'rmt_tx_channel_config_t::<unnamed struct>::io_od_mode' [-Wmissing-field-initializers]
+watering_s3,main/main.cpp,664,missing initializer for member 'rmt_transmit_config_t::flags' [-Wmissing-field-initializers]
+watering_s3,main/main.cpp,685,missing initializer for member 'rmt_transmit_config_t::flags' [-Wmissing-field-initializers]
+watering_s3,main/main.cpp,1354,'void button_task(void*)' defined but not used [-Wunused-function]
+watering_s3,main/main.cpp,1300,'void led_task(void*)' defined but not used [-Wunused-function]
+watering_s3,main/main.cpp,1290,'void status_led_boot_test()' defined but not used [-Wunused-function]
+watering_s3,main/main.cpp,1129,'void init_status_led_hw()' defined but not used [-Wunused-function]
+watering_s3,components/network_manager/NetworkManager.cpp,390,unused variable 'first' [-Wunused-variable]
+watering_s3,components/network_manager/NetworkManager.cpp,2728,missing initializer for member 'httpd_uri::user_ctx' [-Wmissing-field-initializers]
+watering_s3,components/network_manager/NetworkManager.cpp,2729,missing initializer for member 'httpd_uri::user_ctx' [-Wmissing-field-initializers]
+watering_s3,components/network_manager/NetworkManager.cpp,5970,unused variable 'lastEventMs' [-Wunused-variable]
+watering_s3,components/network_manager/NetworkManager.cpp,6154,unused variable 'wiring_configured' [-Wunused-variable]
+watering_s3,components/network_manager/NetworkManager.cpp,6156,unused variable 'wiring_order_configured' [-Wunused-variable]
+watering_s3,components/network_manager/NetworkManager.cpp,6157,unused variable 'wiring_count' [-Wunused-variable]
+watering_s3,components/network_manager/NetworkManager.cpp,6158,unused variable 'wiring_count_configured' [-Wunused-variable]
+watering_s3,components/network_manager/NetworkManager.cpp,6516,missing initializer for member 'httpd_uri::user_ctx' [-Wmissing-field-initializers]
+watering_s3,components/network_manager/NetworkManager.cpp,5965,'void sse_task(void*)' defined but not used [-Wunused-function]
+watering_s3,components/network_manager/NetworkManager.cpp,4789,"'void light_preset_add_json(cJSON*, int, const LightRgbPreset*, bool)' defined but not used [-Wunused-function]"
+watering_s3,components/network_manager/NetworkManager.cpp,3318,"'esp_err_t httpd_send_json_error(httpd_req_t*, const char*, const char*)' defined but not used [-Wunused-function]"
+watering_s3,components/network_manager/NetworkManager.cpp,2911,'void light_status_add_json(cJSON*)' defined but not used [-Wunused-function]
+watering_s3,components/network_manager/NetworkManager.cpp,2837,'void light_apply_state(bool)' defined but not used [-Wunused-function]
+watering_s3,components/network_manager/NetworkManager.cpp,2613,'std::string normalize_wiring_order(const char*)' defined but not used [-Wunused-function]
+watering_s3,components/network_manager/NetworkManager.cpp,2598,'void light_wiring_count_to_nvs(uint16_t)' defined but not used [-Wunused-function]
+watering_s3,components/network_manager/NetworkManager.cpp,2580,'uint16_t light_wiring_count_from_nvs(bool*)' defined but not used [-Wunused-function]
+watering_s3,components/network_manager/NetworkManager.cpp,2565,'void light_wiring_order_to_nvs(const char*)' defined but not used [-Wunused-function]
+watering_s3,components/network_manager/NetworkManager.cpp,2533,'std::string light_wiring_order_from_nvs(bool*)' defined but not used [-Wunused-function]
+watering_s3,components/network_manager/NetworkManager.cpp,2518,'void light_wiring_type_to_nvs(const char*)' defined but not used [-Wunused-function]
+watering_s3,components/network_manager/NetworkManager.cpp,2111,"'void log_light_request(httpd_req_t*, const char*, const char*)' defined but not used [-Wunused-function]"
+watering_s3,components/network_manager/NetworkManager.cpp,2071,"'void log_digital_request(httpd_req_t*, const char*, const char*)' defined but not used [-Wunused-function]"
+watering_s3,components/network_manager/NetworkManager.cpp,1964,'bool light_palette_list_to_nvs(const std::vector<PaletteItem>&)' defined but not used [-Wunused-function]
+watering_s3,components/network_manager/NetworkManager.cpp,1828,"'std::vector<HsvColor> build_hue_gradient_hues(const std::vector<HsvColor>&, uint16_t, float)' defined but not used [-Wunused-function]"
+watering_s3,components/network_manager/NetworkManager.cpp,1674,"'std::vector<unsigned char> build_gradient_strip(const std::vector<unsigned char>&, uint16_t)' defined but not used [-Wunused-function]"
+watering_s3,components/network_manager/NetworkManager.cpp,1613,"'void light_rgb_set_base(int, uint8_t)' defined but not used [-Wunused-function]"
+watering_s3,components/network_manager/NetworkManager.cpp,1504,"'void light_set_brightness(uint8_t, bool)' defined but not used [-Wunused-function]"
+watering_s3,components/network_manager/NetworkManager.cpp,1172,"'void light_digital_scene_add_json(cJSON*, int, const DigitalPresetScene&, bool)' defined but not used [-Wunused-function]"
+watering_s3,components/network_manager/NetworkManager.cpp,1064,"'bool light_digital_scene_from_nvs(int, DigitalPresetScene*, bool*)' defined but not used [-Wunused-function]"
+watering_s3,components/network_manager/NetworkManager.cpp,945,"'void light_digital_scene_defaults(int, DigitalPresetScene*)' defined but not used [-Wunused-function]"
+watering_s3,components/network_manager/NetworkManager.cpp,906,'bool light_preset_is_blank(const LightRgbPreset&)' defined but not used [-Wunused-function]
+watering_s3,components/network_manager/NetworkManager.cpp,889,'bool light_digital_preset_clear(int)' defined but not used [-Wunused-function]
+watering_s3,components/network_manager/NetworkManager.cpp,872,"'bool light_digital_preset_to_nvs(int, const LightRgbPreset&)' defined but not used [-Wunused-function]"
+watering_s3,components/network_manager/NetworkManager.cpp,858,"'bool light_digital_preset_from_nvs(int, LightRgbPreset*)' defined but not used [-Wunused-function]"
+watering_s3,components/network_manager/NetworkManager.cpp,841,'bool light_preset_clear(int)' defined but not used [-Wunused-function]
+watering_s3,components/network_manager/NetworkManager.cpp,824,"'bool light_preset_to_nvs(int, const LightRgbPreset&)' defined but not used [-Wunused-function]"
+watering_s3,components/network_manager/NetworkManager.cpp,810,"'bool light_preset_from_nvs(int, LightRgbPreset*)' defined but not used [-Wunused-function]"
+watering_s3,components/network_manager/NetworkManager.cpp,718,'bool light_migrate_digital_effect_defaults(LightDigitalStateSnapshot*)' defined but not used [-Wunused-function]
+watering_s3,components/network_manager/NetworkManager.cpp,497,'bool light_state_from_nvs()' defined but not used [-Wunused-function]
+watering_s3,components/network_manager/NetworkManager.cpp,481,'uint8_t light_brightness_from_nvs()' defined but not used [-Wunused-function]
+watering_s3,components/network_manager/NetworkManager.cpp,80,'boot_epoch' defined but not used [-Wunused-variable]

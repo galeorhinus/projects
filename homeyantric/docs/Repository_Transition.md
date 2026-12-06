@@ -16,6 +16,8 @@ Completed by Codex on 2026-12-06 against parent `f8167404`: all 31 original arch
 
 ## Phase 2 — establish regression baseline before production edits
 
+First [five-profile clean compile baseline](validation/Production_Baseline_2026-12-06.md), ESP-IDF 5.2.2: three S3 profiles fit; both 4 MB ESP32 images exceed their OTA slots. Those profiles are blocked from deployment. No partition changes or device tests. Physical regression checks below are still open.
+
 Record current Git SHA, ESP-IDF version, dependency lock, build commands and actual hardware targets. Inventory VS Code tasks, shell scripts, CI, OTA/flash scripts, absolute paths and submodule dependencies. Existing build guide uses separate SDKCONFIG/build dirs for bed ESP32-S3, bed ESP32/WROVER, light ESP32, light ESP32-S3, watering ESP32-S3; compile each applicable profile in fresh directories, keeping sdkconfig and generated artifacts isolated. Save outcomes; do not claim runtime validation from compilation. Test existing known-good hardware when available: bed motion/stop/limits/presets, lights controls, provisioning, mDNS, peer discovery, room labels, shared web UI, OTA where supported. No live bed movement or flash/erase without approval. If a baseline fails, document and resolve separately; don't hide it in a refactor.
 
 ## Phase 3 — watering bring-up, not a platform rewrite

@@ -14,9 +14,11 @@ Updated 2026-12-06 | H022 repository foundation (not a new mechanical release). 
 ## Next actions
 1. H021 import complete (ordinary Git files, including STLs). Local assembly CSG and D017/D019 representative renders passed; released meshes unchanged. See release manifest.
 2. Establish safe GPIO map and isolated AS5600 lab; measure magnet status and raw angle, verify servo/gear freedom and calibration with pump disabled.
-3. Develop permanent protoboard after physical measurements. Establish baseline build matrix before production edits.
+3. Develop permanent protoboard after physical measurements. Review documented OTA overflows on both 4 MB builds before production edits.
 4. Coordinate reservoir tubing and optional scale interface with peripheral sessions.
 
 Read controller/Handover.md, Electronics.md, Firmware.md, Integration.md and peripheral handoffs for details. Update master only for cross-subsystem decisions and milestones. No build or hardware test performed in foundation.
 
 Checkpoint policy: update the owning subsystem handoff with base SHA, author/date, observed results, limits and next gate in the same change. Update this master and the interface register when a cross-subsystem decision changes. Keep writing commits separate.
+
+Codex, 2026-12-06: [five-profile build results](../../../docs/validation/Production_Baseline_2026-12-06.md) for f8167404. Three compile/size passes, two linked-but-oversize failures. No deployment, encoder sampling or pressure test.
