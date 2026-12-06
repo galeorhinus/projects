@@ -4,3 +4,5 @@
 
 
 Codex, 2026-12-06 | source f8167404, mechanical c9550d56: [GPIO audit and read-only diagnostic plan](../../../labs/watering/encoder-test/README.md). GPIO1/47 (SDA/SCL) supersede 8/9 as the *candidate* pair; no wiring or production assignment approved. Gate: verify carrier markings/routing, actual pull-up voltage and breakout DIR before applying power; record 0x36 ACK, raw/field/error and wrap observations with pump and servo disconnected.
+
+**H024, 2026-12-06:** compiled defaults SDA=IO1/SCL=IO47, 100 kHz, external 3.3 V pull-ups. This is not carrier-level pin approval. Follow the lab's wiring gate with both actuator supplies disconnected. No port opened, board probed, or flash/erase performed for this checkpoint.

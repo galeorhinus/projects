@@ -8,3 +8,5 @@ Next regression record: for each build capture role, target, partition defaults,
 
 
 **Codex, 2026-12-06 (build source f8167404):** [isolated production builds](../../../docs/validation/Production_Baseline_2026-12-06.md) completed: all three 16 MB S3 profiles pass; bed WROVER and light ESP32 link but overflow both 4 MB-target OTA app slots. Do not deploy those images. H021 local CSG and axle/pin render checks passed (release manifest); physical wiring, I2C probe, magnetic measurements and runtime regression remain untested. No device flashed or erased.
+
+**H024, Codex, 2026-12-06 (base 78c13117):** [host and compile evidence, physical acceptance still pending](../../../labs/watering/encoder-test/VALIDATION.md). Save a future serial capture with board revision, breakout, GPIOs, DIR, magnet/gap and test conditions. Confirm detection, field quality, rotation/wrap in both directions and recovery from disconnection before proposing any actuator integration.

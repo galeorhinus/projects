@@ -14,3 +14,5 @@ Codex | 2026-12-06 | reviewed main at `5bd906e1`. Foundation `eecc8b8e` predated
 
 
 **Compile baseline, Codex 2026-12-06**: all five roles/targets attempted from `f8167404`. Watering S3 passed with 1,228,944 bytes in a 4,194,304-byte OTA slot. See the [complete build record](../../../docs/validation/Production_Baseline_2026-12-06.md) for the other roles, failure details, warnings and reproduction. Build evidence only; no production code or runtime contracts changed.
+
+**H024 | Codex | 2026-12-06 | base 78c13117.** Independent ESP-IDF 5.2.2 diagnostic under `labs/watering/encoder-test`. The portable `as5600` component takes an injected read transport and has no actuator or production dependency. The lab owns polling, bounded timeouts/reprobe and console output. Use [H024 validation](../../../labs/watering/encoder-test/VALIDATION.md) as the compile/host baseline. Future reuse should import this component, not silently change servo-center serial commands or add a production feedback loop. The two older production size failures remain separate maintenance issues; neither was addressed by H024.

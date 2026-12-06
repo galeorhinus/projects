@@ -1,0 +1,13 @@
+menu "H024 read-only encoder diagnostic"
+config H024_SDA
+    int "AS5600 SDA GPIO (verify on carrier)"
+    range 0 48
+    default 1
+config H024_SCL
+    int "AS5600 SCL GPIO (verify on carrier)"
+    range 0 48
+    default 47
+config H024_CSV
+    bool "Emit tagged CSV records instead of human-readable lines"
+    default n
+endmenu
