@@ -1,3 +1,6 @@
 # Electronics handoff
 
 2026-12-06. ESP32-S3 N16R8 44-pin, 25.40 mm measured header spacing. User intends 22-position female headers on protoboard, removable ESP32, low-profile passives below; keep antenna clearance, confirm vertical clearance and D015 fit. 28 AWG flexible silicone sensor leads, suggested 150 mm pending routing; solder completion unknown. Encoder VCC/GND/SDA/SCL, verify DIR-to-GND/VCC unpowered before adding jumper; 3.3 V supply, verify module compatibility and pullups. Proposed GPIO8/9 must be audited against S3 LED GPIO8 and other role init. Use USB for encoder-only test; dedicated pump/servo supply wiring, common reference as appropriate, no high-current loads on breadboard. Final power distribution, MOSFET/flow-sensor levels, HX711 location, connector choices and GPIO map pending. Next: inspect actual board, choose safe pins, connect and run encoder lab.
+
+
+Codex, 2026-12-06 | source f8167404, mechanical c9550d56: [GPIO audit and read-only diagnostic plan](../../../labs/watering/encoder-test/README.md). GPIO1/47 (SDA/SCL) supersede 8/9 as the *candidate* pair; no wiring or production assignment approved. Gate: verify carrier markings/routing, actual pull-up voltage and breakout DIR before applying power; record 0x36 ACK, raw/field/error and wrap observations with pump and servo disconnected.

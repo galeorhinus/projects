@@ -11,7 +11,7 @@ Updated 2026-12-06. Status: initial coordination notes, not approval of unverifi
 | Reservoir adapter | Passive, tubing only | User confirmed architecture; bottle geometry pending owner |
 | Weighing platform | Optional sensor cable to controller | User confirmed architecture; load cell/ADC placement and connector pinout pending |
 | ESP32-S3 board | hiBCTR N16R8, 44 pins, header spacing 25.40 mm | User measured spacing; dimensions/clearance to D015 pending |
-| AS5600 | I2C 0x36, 3.3 V proposed; DIR wiring verify unpowered | GPIO8/9 provisional, potential GPIO8 LED conflict; no final assignments |
+| AS5600 | I2C 0x36, 3.3 V proposed; DIR wiring verify unpowered | SDA GPIO1 / SCL GPIO47 proposed after role audit; actual carrier routing and pull-ups unverified |
 | Pump | 12 V DC | Actual flow at operating head, peak current, driver and safe cutoff pending |
 | Servo | High-torque geared servo | Actual supply, current, travel, PWM limits and calibration pending |
 | Scale | HX711/load cells candidate | Sensor capacity/rating, wiring and calibration pending; optional |
@@ -23,5 +23,5 @@ All dimensions mm unless stated. No final wiring diagram or approved GPIO map ye
 
 - LAN simulation (`42d447c4`): GET `/rpc/Watering.Status`; POST `/rpc/Watering.Command` with `{"cmd":"on"}` or `{"cmd":"off"}`. Success JSON: `running` boolean, `elapsed_s`, `max_run_s` (30), `simulated:true`. Invalid command returns HTTP 400. POST supports CORS preflight. No outlet argument. Clients must not treat a missing endpoint or unknown state as confirmation that a pump is off.
 - Preserve `_homeyantric._tcp` on port 80, role/type and peer labels, watering TXT and system-info `outlets`. Production advertises 1–4, default 1; not physical capability negotiation.
-- Bench (`5dab1d12`): **five calibration marks are not five outlet commands**. Universal stator: idle 0°, outlet k = 240° × k/N, N=1–6; five outlets would be 48/96/144/192/240°. R11 is a *different*, provisional three-outlet profile: logical 70/150/230°, CAD 50/330/250°, 10° reserve. Neither mapping supersedes the H021 row above. Determine H021 port/idle semantics from verified CAD and measured shaft-down alignment; the nominal encoder ratio alone does not resolve indexing.
+- Bench (`5dab1d12`): **five calibration marks are not five outlet commands**. Universal stator: idle 0°, outlet k = 240° × k/N, N=1–6; five outlets would be 48/96/144/192/240°. R11 is a *different*, provisional three-outlet profile: logical 70/150/230°, CAD 50/330/250°, 10° reserve. Neither mapping supersedes the H021 row above. Imported H021 Current_Specifications.md assigns five outlet positions and intermediate parking (no dedicated idle). Do not treat logical 0° as hydraulic OFF. Verify shutoff and shaft-down port alignment physically; the nominal encoder ratio alone does not resolve indexing.
 - The bench's 500–2500 µs envelope and GPIO4 are lab interfaces, not verified H021 travel limits or a production pin assignment. Pump PCHECK/PSTOP/PRUN are optional serial commands, not network RPCs. Never promote a visual alignment, commanded pulse or simulated status to pressure/flow/rotor feedback.
