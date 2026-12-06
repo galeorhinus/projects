@@ -1,0 +1,281 @@
+(export 
+  (version "D")
+  (design
+    (source "addressableWiring.py")
+    (date "01/25/2026 09:36 PM")
+    (tool "SKiDL (2.2.1)")
+    (sheet
+      (number 1)
+      (name "/")
+      (tstamps "/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "addressableWiring.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value "")))))
+  (components
+    (comp
+      (ref "BUCK1")
+      (value "Buck 24V->5V")
+      (description "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+      (fields
+        (field
+          (name "Description") "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "uQg0DmXVSW")
+        (field
+          (name "SKiDL Line") "addressableWiring.py:45"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x04"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "c0771135-fbc3-5941-8768-585bdc100c93"))
+    (comp
+      (ref "D1_SACRIFICIAL")
+      (value "WS2812B")
+      (description "RGB LED with integrated controller")
+      (footprint "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
+      (fields
+        (field
+          (name "Description") "RGB LED with integrated controller")
+        (field
+          (name "Footprint") "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm")
+        (field
+          (name "Datasheet") "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf")
+        (field
+          (name "SKiDL Tag") "e3GeJ6BASp")
+        (field
+          (name "SKiDL Line") "addressableWiring.py:50"))
+      (libsource
+        (lib "LED")
+        (part "WS2812B"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "b438e4c7-45ff-5cd2-9a96-9fdd633d183b"))
+    (comp
+      (ref "J1_STRIP")
+      (value "LED_Strip_Connector")
+      (description "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical")
+      (fields
+        (field
+          (name "Description") "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "WnipxZU4Pp")
+        (field
+          (name "SKiDL Line") "addressableWiring.py:56"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x03"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "9aa8535f-27cf-5300-953c-c9f04b672e57"))
+    (comp
+      (ref "PSU_24V")
+      (value "24V PSU")
+      (description "Multiple-cell battery")
+      (footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
+      (fields
+        (field
+          (name "Description") "Multiple-cell battery")
+        (field
+          (name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "VcLNZj80pf")
+        (field
+          (name "SKiDL Line") "addressableWiring.py:41"))
+      (libsource
+        (lib "Device")
+        (part "Battery"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "76c8276e-7cc7-5278-b6a1-382e02e63da8"))
+    (comp
+      (ref "U1_L")
+      (value "Conn_01x22")
+      (description "Generic connector, single row, 01x22, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "Connector_PinHeader_2.54mm:PinHeader_1x22_P2.54mm_Vertical")
+      (fields
+        (field
+          (name "Description") "Generic connector, single row, 01x22, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x22_P2.54mm_Vertical")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "aPveypuQCH")
+        (field
+          (name "SKiDL Line") "addressableWiring.py:33"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x22"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "873111b2-0143-5969-a846-fe96c0bbb4b2"))
+    (comp
+      (ref "U1_R")
+      (value "Conn_01x22")
+      (description "Generic connector, single row, 01x22, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "Connector_PinHeader_2.54mm:PinHeader_1x22_P2.54mm_Vertical")
+      (fields
+        (field
+          (name "Description") "Generic connector, single row, 01x22, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x22_P2.54mm_Vertical")
+        (field
+          (name "Datasheet") "~")
+        (field
+          (name "SKiDL Tag") "H3tvFQ1Fdm")
+        (field
+          (name "SKiDL Line") "addressableWiring.py:37"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x22"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "215799ba-6d6e-571e-86da-10db1256469c")))
+  (nets
+    (net
+      (code 1)
+      (name "DATA_3V3")
+      (class "Default")
+      (node
+        (ref "D1_SACRIFICIAL")
+        (pin "4")
+        (pintype "INPUT"))
+      (node
+        (ref "U1_L")
+        (pin "12")
+        (pintype "PASSIVE")))
+    (net
+      (code 2)
+      (name "DATA_5V")
+      (class "Default")
+      (node
+        (ref "D1_SACRIFICIAL")
+        (pin "2")
+        (pintype "OUTPUT"))
+      (node
+        (ref "J1_STRIP")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 3)
+      (name "GND")
+      (class "Default")
+      (node
+        (ref "BUCK1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "BUCK1")
+        (pin "4")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D1_SACRIFICIAL")
+        (pin "3")
+        (pintype "POWER-IN"))
+      (node
+        (ref "J1_STRIP")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "PSU_24V")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U1_L")
+        (pin "22")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U1_R")
+        (pin "21")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U1_R")
+        (pin "22")
+        (pintype "PASSIVE")))
+    (net
+      (code 4)
+      (name "VCC_24V")
+      (class "Default")
+      (node
+        (ref "BUCK1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1_STRIP")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "PSU_24V")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 5)
+      (name "VCC_5V")
+      (class "Default")
+      (node
+        (ref "BUCK1")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D1_SACRIFICIAL")
+        (pin "1")
+        (pintype "POWER-IN"))
+      (node
+        (ref "U1_L")
+        (pin "21")
+        (pintype "PASSIVE")))))

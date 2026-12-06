@@ -1,0 +1,317 @@
+(export 
+  (version "D")
+  (design
+    (source "addressableWiring.py")
+    (date "01/25/2026 10:04 PM")
+    (tool "SKiDL (2.2.1)")
+    (sheet
+      (number 1)
+      (name "/")
+      (tstamps "/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "addressableWiring.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value "")))))
+  (components
+    (comp
+      (ref "C1")
+      (value "1000uF")
+      (description "")
+      (footprint "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "jNqsbl0kfI")
+        (field
+          (name "SKiDL Line") "addressableWiring.py:52"))
+      (libsource
+        (lib "NO_LIB")
+        (part "Capacitor"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "af1d8b26-0034-5416-9a86-9992847dd541"))
+    (comp
+      (ref "D1")
+      (value "Pixel_0")
+      (description "")
+      (footprint "LED_THT:LED_D5.0mm-4")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "LED_THT:LED_D5.0mm-4")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "jRf0dLfyi0")
+        (field
+          (name "SKiDL Line") "addressableWiring.py:57"))
+      (libsource
+        (lib "NO_LIB")
+        (part "WS2812B"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "34139f56-998e-5027-a9d9-9518835e3b2e"))
+    (comp
+      (ref "J1")
+      (value "24V_In")
+      (description "")
+      (footprint "TerminalBlock:TerminalBlock_bornier-2_P5.08mm")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "TerminalBlock:TerminalBlock_bornier-2_P5.08mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "qQFc26jrgw")
+        (field
+          (name "SKiDL Line") "addressableWiring.py:42"))
+      (libsource
+        (lib "NO_LIB")
+        (part "Conn_2"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "d5f23b22-d2b5-5853-a870-050fa54280a9"))
+    (comp
+      (ref "J2")
+      (value "To_Strip")
+      (description "")
+      (footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "402GFpmZGI")
+        (field
+          (name "SKiDL Line") "addressableWiring.py:65"))
+      (libsource
+        (lib "NO_LIB")
+        (part "Conn_3"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "ec9a6dff-71d0-569b-83cc-34ff23a57184"))
+    (comp
+      (ref "R1")
+      (value "330R")
+      (description "")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "GXbfEruE3C")
+        (field
+          (name "SKiDL Line") "addressableWiring.py:61"))
+      (libsource
+        (lib "NO_LIB")
+        (part "Resistor"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "56d9cb93-23e7-534d-9219-d4e1cb4b21c0"))
+    (comp
+      (ref "U1")
+      (value "ESP32-S3")
+      (description "")
+      (footprint "Connector_PinHeader_2.54mm:PinHeader_2x22_P2.54mm_Vertical")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_2x22_P2.54mm_Vertical")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "FTqhBoZLKc")
+        (field
+          (name "SKiDL Line") "addressableWiring.py:38"))
+      (libsource
+        (lib "NO_LIB")
+        (part "ESP32_S3"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "49b8247d-960a-5f24-9f52-650b81f9c185"))
+    (comp
+      (ref "U2")
+      (value "Buck_5V")
+      (description "")
+      (footprint "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+      (fields
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "O6Q6Fkehfn")
+        (field
+          (name "SKiDL Line") "addressableWiring.py:47"))
+      (libsource
+        (lib "NO_LIB")
+        (part "Conn_4"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "da61e134-2cd3-5a51-a8de-691abb9c4db5")))
+  (nets
+    (net
+      (code 1)
+      (name "+24V")
+      (class "Default")
+      (node
+        (ref "C1")
+        (pin "1")
+        (pintype "UNSPECIFIED"))
+      (node
+        (ref "J1")
+        (pin "1")
+        (pintype "UNSPECIFIED"))
+      (node
+        (ref "J2")
+        (pin "1")
+        (pintype "UNSPECIFIED"))
+      (node
+        (ref "U2")
+        (pin "1")
+        (pintype "UNSPECIFIED")))
+    (net
+      (code 2)
+      (name "+5V")
+      (class "Default")
+      (node
+        (ref "D1")
+        (pin "1")
+        (pintype "UNSPECIFIED"))
+      (node
+        (ref "U1")
+        (pin "1")
+        (pintype "UNSPECIFIED"))
+      (node
+        (ref "U2")
+        (pin "3")
+        (pintype "UNSPECIFIED")))
+    (net
+      (code 3)
+      (name "Data_3V3")
+      (class "Default")
+      (node
+        (ref "D1")
+        (pin "4")
+        (pintype "UNSPECIFIED"))
+      (node
+        (ref "U1")
+        (pin "8")
+        (pintype "UNSPECIFIED")))
+    (net
+      (code 4)
+      (name "GND")
+      (class "Default")
+      (node
+        (ref "C1")
+        (pin "2")
+        (pintype "UNSPECIFIED"))
+      (node
+        (ref "D1")
+        (pin "3")
+        (pintype "UNSPECIFIED"))
+      (node
+        (ref "J1")
+        (pin "2")
+        (pintype "UNSPECIFIED"))
+      (node
+        (ref "J2")
+        (pin "3")
+        (pintype "UNSPECIFIED"))
+      (node
+        (ref "U1")
+        (pin "2")
+        (pintype "UNSPECIFIED"))
+      (node
+        (ref "U2")
+        (pin "2")
+        (pintype "UNSPECIFIED"))
+      (node
+        (ref "U2")
+        (pin "4")
+        (pintype "UNSPECIFIED")))
+    (net
+      (code 5)
+      (name "N$1")
+      (class "Default")
+      (node
+        (ref "D1")
+        (pin "2")
+        (pintype "UNSPECIFIED"))
+      (node
+        (ref "R1")
+        (pin "1")
+        (pintype "UNSPECIFIED")))
+    (net
+      (code 6)
+      (name "N$2")
+      (class "Default")
+      (node
+        (ref "J2")
+        (pin "2")
+        (pintype "UNSPECIFIED"))
+      (node
+        (ref "R1")
+        (pin "2")
+        (pintype "UNSPECIFIED")))))
