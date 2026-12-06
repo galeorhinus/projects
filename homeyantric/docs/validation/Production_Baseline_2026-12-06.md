@@ -18,8 +18,8 @@ The generated partition table binary and OTA initialization blob are 3,072 and 8
 
 ## Failures and follow-up
 
-- **bed_wrover**: both OTA slots overflow by 81,920 bytes; do not deploy the generated image.
-- **light_esp32**: both OTA slots overflow by 87,600 bytes; do not deploy the generated image.
+- **bed_wrover** ([maintenance issue #1](https://github.com/galeorhinus/projects/issues/1)): both OTA slots overflow by 81,920 bytes; do not deploy the generated image.
+- **light_esp32** ([maintenance issue #2](https://github.com/galeorhinus/projects/issues/2)): both OTA slots overflow by 87,600 bytes; do not deploy the generated image.
 
 Investigate failing maps and per-archive sizes against a known deployed ELF, including linked BLE, role-specific services and embedded assets. Check effective compiler optimization before proposing size reductions. Treat both 4 MB profiles as release blockers; the successful S3 profiles use larger slots, not a substitute physical target. Prefer recovering size headroom without changing existing OTA offsets. Any partition redesign needs an explicit hardware/OTA migration and rollback decision; no partition or firmware adjustment was made for this baseline.
 
