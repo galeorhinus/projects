@@ -1,3 +1,7 @@
 # Integration handoff
 
 2026-12-06. Physical assembly dry fit and encoder axle/pins fit confirmed by user; no hydraulic pressure, flow, magnetic sensing or powered position qualification established. Separate peripheral chats own reservoir adapter and optional weighing platform. Next: encoder-only test, servo positioning with pump disabled, hydraulic leak/flow test, measured dose and no-flow cutoff, optional scale calibration and absent-sensor behavior, full system regression. Record test method, source/build ref, actual values, conditions, pass/fail and limitations. Never infer a physical pass from CAD or compilation.
+
+**Codex checkpoint, 2026-12-06, base `5bd906e1`.** Re-ran the servo lab's `tests/profile.test.js`, `tests/hydraulic.test.js` (Node 18), and `tests/browser-smoke.py` (headless Chrome, simulated serial): passed. These cover curve/endpoint handling, stator geometry/overrides and bench workflows, not real hydraulics. Prior R10 visual alignment observations and R11 provisional predictions belong to those stator revisions only. No production role build matrix, firmware flash, live pump test, H021 import, or encoder measurement was performed at this checkpoint.
+
+Next regression record: for each build capture role, target, partition defaults, SDK/config and SHA; for installed tests also record assembly/stator ID and whether evidence came from simulated RPC, visual alignment, encoder or measured flow. Test legacy discovery-only peers and simulated watering peers from bed/light UIs before any service extraction.

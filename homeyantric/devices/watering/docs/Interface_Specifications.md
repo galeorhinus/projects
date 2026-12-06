@@ -18,3 +18,10 @@ Updated 2026-12-06. Status: initial coordination notes, not approval of unverifi
 | Network | Existing HomeYantric discovery and shared UI | Preserve current RPC/mDNS contracts; extend capabilities compatibly |
 
 All dimensions mm unless stated. No final wiring diagram or approved GPIO map yet. Do not derive new reservoir geometry from these notes alone.
+
+## Implemented software interfaces — Codex, 2026-12-06, base `5bd906e1`
+
+- LAN simulation (`42d447c4`): GET `/rpc/Watering.Status`; POST `/rpc/Watering.Command` with `{"cmd":"on"}` or `{"cmd":"off"}`. Success JSON: `running` boolean, `elapsed_s`, `max_run_s` (30), `simulated:true`. Invalid command returns HTTP 400. POST supports CORS preflight. No outlet argument. Clients must not treat a missing endpoint or unknown state as confirmation that a pump is off.
+- Preserve `_homeyantric._tcp` on port 80, role/type and peer labels, watering TXT and system-info `outlets`. Production advertises 1–4, default 1; not physical capability negotiation.
+- Bench (`5dab1d12`): **five calibration marks are not five outlet commands**. Universal stator: idle 0°, outlet k = 240° × k/N, N=1–6; five outlets would be 48/96/144/192/240°. R11 is a *different*, provisional three-outlet profile: logical 70/150/230°, CAD 50/330/250°, 10° reserve. Neither mapping supersedes the H021 row above. Determine H021 port/idle semantics from verified CAD and measured shaft-down alignment; the nominal encoder ratio alone does not resolve indexing.
+- The bench's 500–2500 µs envelope and GPIO4 are lab interfaces, not verified H021 travel limits or a production pin assignment. Pump PCHECK/PSTOP/PRUN are optional serial commands, not network RPCs. Never promote a visual alignment, commanded pulse or simulated status to pressure/flow/rotor feedback.
