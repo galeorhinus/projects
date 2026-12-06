@@ -1,0 +1,13 @@
+menu "Selector bench pump (experimental)"
+config BENCH_PUMP
+    bool "Enable timed on/off control of a verified active-high pump MOSFET"
+    default n
+    help
+        Requires a verified low-side driver, gate pull-down and independent
+        hardware power cutoff. Do not enable for the servo-only bench.
+config BENCH_PUMP_GPIO
+    int "Verified MOSFET gate GPIO (-1 leaves pump unavailable)"
+    depends on BENCH_PUMP
+    range -1 48
+    default -1
+endmenu

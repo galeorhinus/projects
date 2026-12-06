@@ -1,0 +1,33 @@
+// Run with Node 18+ (same JS features as the Web Serial bench).
+'use strict';
+const assert=require('node:assert/strict');
+global.Calibration=require('../ui/profile');
+global.Stators=require('../ui/stators');
+const H=require('../ui/hydraulic');
+const C=Calibration,S=Stators,p={...C.blank(),assembly_id:'Servo 1',pulse_direction:1,
+  measured_us:[691,1096,1536,1956,2393],reverse_us:[691,1096,1531,1956,2393]};
+const [universal,old,revised]=S.presets;
+assert.deepEqual(S.rows({...universal,count:6}).map(r=>r.angle),[0,40,80,120,160,200,240]);
+assert.equal(S.rows(old)[2].predicted,null);
+assert.deepEqual(S.rows(revised).slice(1).map(r=>[r.angle,r.predicted,r.hole]),[[70,50,50],[150,330,330],[230,250,250]]);
+assert.deepEqual(S.rows(revised).slice(1).map(r=>C.interpolate(p,r.angle)),[1169,1745,2320]);
+const o=H.empty();o.phase=110;
+assert.equal(H.target(revised,1,o).angle,60);
+o.direction=1;
+assert.equal(H.target(revised,1,o).allowed,false);
+o.angles[1]=80;
+assert.equal(H.target(revised,1,o).angle,80);
+assert.equal(S.rows(revised)[1].angle,70);
+const held={on:true,target:1199,pulse:1200};
+const r=H.observation(p,revised,1,o,held,'decreasing','dry');
+assert.equal(r.nominal_us,1169);assert.equal(r.deviation_us,31);
+assert.equal(r.margin_us,509);assert.equal(r.commanded_us,1199);assert.equal(r.aligned_us,1200);
+assert.throws(()=>H.observation(p,revised,1,o,{...held,pulse:2499},'decreasing','dry'));
+const r2=H.observation(p,revised,1,o,{...held,pulse:1210},'decreasing','dry');
+o.phase=98;
+assert.equal(r.overrides.phase,110);
+const groups=H.groups([r,r2,{...r2,approach:'increasing'}]);
+assert.equal(groups.length,2);assert.equal(groups[0].spread,10);
+assert.equal(groups[0].mean,1205);
+assert.deepEqual(p.measured_us,[691,1096,1536,1956,2393]);
+console.log('PASS stator geometry, six outlets, provisional R11, immutable overrides, travel guard and repeatability');
