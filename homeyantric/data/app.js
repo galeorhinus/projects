@@ -10,6 +10,7 @@ let autoPeerHosts = [];
 let peerHosts = [];
 let peerList = [];
 let wateringTargets = [];
+const pumpCards = new Map();
 let bedTargets = [];
 let bedTargetsById = {};
 let lightTargets = [];
@@ -1090,6 +1091,7 @@ function refreshPeersInternal(opts) {
                     if (h) lookupHosts.push(h);
                     var peer = {
                         host: h,
+                        ip: p.ip || "",
                         device_name: p.device_name || p.host || h,
                         room: p.room || "Unknown",
                         fw: p.fw || "",
@@ -5280,6 +5282,89 @@ function switchModule(mod) {
     setActiveModule(mod);
 }
 
+function paintPump(card) {
+    const state = card.status;
+    const running = state && state.running;
+    card.node.dataset.state = state ? (running ? 'running' : 'off') : 'unknown';
+    card.state.textContent = card.command === 'on' ? 'Starting…' : card.command === 'off' ? 'Stopping…' :
+        state ? (running ? 'Running' : 'Off') : 'State unknown';
+    card.time.textContent = state ? (running ? state.elapsed_s + ' s elapsed · ' : '') +
+        state.max_run_s + ' s automatic cutoff' : 'Waiting for controller';
+    card.button.textContent = state && !running ? 'Start pump' : 'Stop pump';
+    card.button.disabled = !!card.command;
+}
+
+async function requestPump(card, cmd) {
+    if (card.command || (!cmd && card.request)) return;
+    if (card.request) card.request.abort();
+    const request = new AbortController();
+    card.request = request;
+    card.command = cmd;
+    paintPump(card);
+    const timeout = setTimeout(() => request.abort(), 3500);
+    try {
+        const base = card.peer.isLocal ? '' : 'http://' + (card.peer.ip || card.peer.host);
+        const response = await fetch(base + '/rpc/Watering.' + (cmd ? 'Command' : 'Status'), {
+            method: cmd ? 'POST' : 'GET',
+            headers: cmd ? {'Content-Type': 'application/json'} : {},
+            body: cmd ? JSON.stringify({cmd: cmd}) : undefined,
+            cache: 'no-store',
+            signal: request.signal
+        });
+        if (!response.ok) throw new Error('Pump unavailable');
+        const state = await response.json();
+        if (typeof state.running !== 'boolean' || state.simulated !== true) throw new Error('Unsupported controller');
+        if (card.request === request) card.status = state;
+    } catch (err) {
+        if (card.request === request) card.status = null;
+    } finally {
+        clearTimeout(timeout);
+        if (card.request === request) {
+            card.command = null;
+            card.request = null;
+            paintPump(card);
+        }
+    }
+}
+
+function renderPumpCards() {
+    const list = document.getElementById('watering-controllers');
+    const template = document.getElementById('pump-template');
+    if (!list || !template) return;
+    const seen = new Set();
+    wateringTargets.forEach(peer => {
+        const key = peer.isLocal ? 'local' : peer.host;
+        seen.add(key);
+        let card = pumpCards.get(key);
+        if (!card) {
+            const node = template.content.firstElementChild.cloneNode(true);
+            card = {node, peer, status: null, state: node.querySelector('.pump-state'),
+                time: node.querySelector('.pump-time'), button: node.querySelector('button')};
+            card.button.onclick = () => requestPump(card, card.status && !card.status.running ? 'on' : 'off');
+            pumpCards.set(key, card);
+            list.appendChild(node);
+        }
+        card.peer = peer;
+        card.node.querySelector('h3').textContent = peer.device_name || peer.host || 'Local pump';
+        card.node.querySelector('small').textContent = [
+            peer.room && peer.room !== 'unknown' ? peer.room : '',
+            peer.outlets ? peer.outlets + (peer.outlets === 1 ? ' outlet' : ' outlets') : ''
+        ].filter(Boolean).join(' · ');
+        requestPump(card);
+    });
+    for (const [key, card] of pumpCards) {
+        if (!seen.has(key)) {
+            if (card.request) card.request.abort();
+            card.node.remove();
+            pumpCards.delete(key);
+        }
+    }
+}
+
+setInterval(() => {
+    if (!document.hidden && currentModule === 'watering') pumpCards.forEach(card => requestPump(card));
+}, 1000);
+
 function updateTabVisibility() {
     var wateringPanel = document.getElementById('watering-tab');
     var showWatering = currentModule === 'watering' && wateringTargets.length > 0;
@@ -5287,17 +5372,7 @@ function updateTabVisibility() {
         wateringPanel.classList.toggle('hidden', !showWatering);
         wateringPanel.classList.toggle('active', showWatering);
     }
-    if (showWatering && wateringPanel) {
-        var list = document.getElementById('watering-controllers');
-        list.replaceChildren();
-        wateringTargets.forEach(function(pump) {
-            var row = document.createElement('li');
-            var details = [pump.device_name || pump.host || 'Local pump', pump.room];
-            if (pump.outlets) details.push(pump.outlets + (pump.outlets === 1 ? ' outlet' : ' outlets'));
-            row.textContent = details.filter(Boolean).join(' / ');
-            list.appendChild(row);
-        });
-    }
+    if (showWatering && wateringPanel) renderPumpCards();
     var bedPanel = document.getElementById('bed-tab');
     var lightPanel = document.getElementById('light-tab');
     var bedPill = document.getElementById('bed-status-pill');

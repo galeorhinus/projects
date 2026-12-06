@@ -466,7 +466,16 @@
 
         <div id="watering-tab" class="tab-panel hidden">
             <h2>Watering</h2>
-            <ul id="watering-controllers"></ul>
+            <p class="pump-note">Manual pump test &middot; Output disconnected</p>
+            <div id="watering-controllers"></div>
+            <template id="pump-template">
+                <article class="pump-card">
+                    <header><h3></h3><small></small></header>
+                    <strong class="pump-state" aria-live="polite"></strong>
+                    <span class="pump-time"></span>
+                    <button type="button" class="pump-action"></button>
+                </article>
+            </template>
         </div>
         <div id="light-tab" class="tab-panel hidden">
             <div class="light-card light-card--header">

@@ -2914,3 +2914,15 @@ body.style-c .ghost {
     background: #7c9c4c;
     transition: width 0.15s ease;
 }
+
+#watering-controllers { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 245px),1fr)); gap: 1rem; }
+.pump-note, .pump-time { color: #b8cbc8; }
+.pump-card { display: grid; gap: .6rem; padding: 1.25rem; border: 1px solid #58746d; border-radius: 1rem; background: linear-gradient(135deg,#203c37,#16292b); }
+.pump-card header { position: static; display: block; background: transparent; padding: 0; }
+.pump-card h3 { margin: 0; overflow-wrap: anywhere; }
+.pump-card small { color: #bed2cc; }
+.pump-state { font-size: 1.9rem; line-height: 1.1; margin-top: .6rem; }
+.pump-card[data-state="running"] .pump-state { color: #a8efbc; }
+.pump-action { margin-top: .4rem; border: 0; border-radius: .65rem; padding: .8rem; cursor: pointer; font: inherit; font-weight: 700; color: #122820; background: #b9e8ca; }
+.pump-card[data-state="running"] .pump-action { background: #ffcfac; color: #322219; }
+.pump-action:disabled { opacity: .65; }

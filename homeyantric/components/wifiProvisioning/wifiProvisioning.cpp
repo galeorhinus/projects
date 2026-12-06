@@ -211,6 +211,9 @@ static void shutdownAP() {
 static void wifiEventHandler(void *arg, esp_event_base_t event_base, int32_t event_id, void *event_data)
 {
     if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_START) {
+#ifdef CONFIG_APP_ROLE_WATERING
+        if (appState.fallbackActive || !appState.hasStoredCreds) return;
+#endif
         ESP_LOGI(TAG, "STA start -> connecting…");
         esp_wifi_connect();
     }
@@ -249,6 +252,14 @@ static void wifiEventHandler(void *arg, esp_event_base_t event_base, int32_t eve
             esp_wifi_connect();
         } else {
             appState.wifiError = true;
+#ifdef CONFIG_APP_ROLE_WATERING
+            // Before the first successful join, allow the owner to correct the SSID.
+            if (!appState.provisioningDone) {
+                if (!appState.apStarted) startProvisioningFallback();
+                appState.fallbackActive = true;
+                return;
+            }
+#endif
             if (appState.hasStoredCreds) {
                 ESP_LOGW(TAG, "Too many Wi-Fi failures; sticky mode keeps STA retries without provisioning AP");
                 appState.wifiRetryCount = 0;
@@ -366,6 +377,9 @@ static void startStaConnect(const char *ssid, const char *password)
 
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_sta_config));
     appState.hasStoredCreds = true;
+#ifdef CONFIG_APP_ROLE_WATERING
+    appState.fallbackActive = false;
+#endif
 
     appState.wifiConnected = false;
     appState.wifiError = false;

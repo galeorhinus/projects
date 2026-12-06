@@ -85,7 +85,7 @@ Run from the HomeYantric firmware directory with ESP-IDF activated:
 idf.py -B build_watering_esp32s3 -D IDF_TARGET=esp32s3 -D SDKCONFIG="$PWD/build_watering_esp32s3/sdkconfig" -D SDKCONFIG_DEFAULTS="configs/sdkconfig.defaults;configs/sdkconfig.defaults.watering;configs/sdkconfig.defaults.partitions.esp32s3" build
 ```
 
-The profile defaults to one outlet. In this build's `menuconfig`, choose **Component config > Watering controller** to set the outlet count for a manifold. This profile starts shared Wi-Fi provisioning and discovery. The Watering tab lists controllers on devices running the updated UI. Pump, flow-meter, servo, and scheduling support are pending hardware bring-up.
+The profile defaults to one outlet. In this build's `menuconfig`, choose **Component config > Watering controller** to set the outlet count for a manifold. This profile starts shared Wi-Fi provisioning and discovery. The Watering tab on updated devices controls simulated runs via GET `/rpc/Watering.Status` and POST `/rpc/Watering.Command` with `{"cmd":"on"}` or `{"cmd":"off"}`. The ESP32 caps each run at 30 seconds. Repeating Start during a run preserves its deadline. No pump GPIO is driven. Flow measurement, servo selection, and schedules await hardware bring-up.
 
 ## Example flows
 ### Bed-only (ESP32-S3)

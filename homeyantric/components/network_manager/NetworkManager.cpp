@@ -1,4 +1,7 @@
 #include "NetworkManager.h"
+#ifdef CONFIG_APP_ROLE_WATERING
+#include "Pump.h"
+#endif
 #include "BoardConfig.h"
 #include "LightConfig.h"
 #include "esp_log.h"
@@ -2689,6 +2692,42 @@ static const httpd_uri_t URI_TRAY_STATUS_DISABLED = { .uri = "/rpc/Tray.Status",
 static const httpd_uri_t URI_CURTAIN_STATUS_DISABLED = { .uri = "/rpc/Curtains.Status", .method = HTTP_POST, .handler = role_disabled_handler, .user_ctx = (void*)"curtains" };
 static const httpd_uri_t URI_LEGACY_STATUS = { .uri = "/status", .method = HTTP_GET, .handler = legacy_status_handler, .user_ctx = NULL };
 static const httpd_uri_t URI_CLOSE_AP = { .uri = "/close_ap", .method = HTTP_POST, .handler = close_ap_handler, .user_ctx = NULL };
+#ifdef CONFIG_APP_ROLE_WATERING
+static esp_err_t watering_handler(httpd_req_t *req) {
+    add_cors(req);
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    watering::Status state;
+    if (req->method == HTTP_POST) {
+        char body[64];
+        if (req->content_len == 0 || req->content_len >= sizeof(body))
+            return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Expected on or off command");
+        size_t used = 0;
+        while (used < req->content_len) {
+            int n = httpd_req_recv(req, body + used, req->content_len - used);
+            if (n <= 0) return ESP_FAIL;
+            used += n;
+        }
+        body[used] = 0;
+        cJSON *json = cJSON_ParseWithOpts(body, nullptr, true);
+        const cJSON *cmd = cJSON_GetObjectItemCaseSensitive(json, "cmd");
+        bool on = cJSON_IsString(cmd) && strcmp(cmd->valuestring, "on") == 0;
+        bool off = cJSON_IsString(cmd) && strcmp(cmd->valuestring, "off") == 0;
+        cJSON_Delete(json);
+        if (!on && !off) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Unknown pump command");
+        state = watering::command(on);
+    } else {
+        state = watering::status();
+    }
+    char response[112];
+    snprintf(response, sizeof(response),
+             "{\"running\":%s,\"elapsed_s\":%u,\"max_run_s\":%u,\"simulated\":true}",
+             state.running ? "true" : "false", state.elapsedSeconds, watering::maxRunSeconds);
+    httpd_resp_set_type(req, "application/json");
+    return httpd_resp_sendstr(req, response);
+}
+static const httpd_uri_t URI_PUMP_STATUS = { .uri = "/rpc/Watering.Status", .method = HTTP_GET, .handler = watering_handler };
+static const httpd_uri_t URI_PUMP_COMMAND = { .uri = "/rpc/Watering.Command", .method = HTTP_POST, .handler = watering_handler };
+#endif
 static const httpd_uri_t URI_RESET_WIFI = { .uri = "/reset_wifi", .method = HTTP_POST, .handler = reset_wifi_handler, .user_ctx = NULL };
 static const httpd_uri_t URI_OTA = { .uri = "/rpc/Bed.OTA", .method = HTTP_POST, .handler = ota_upload_handler, .user_ctx = NULL };
 static const httpd_uri_t URI_LOG = { .uri = "/rpc/Bed.Log", .method = HTTP_POST, .handler = log_handler, .user_ctx = NULL };
@@ -6471,6 +6510,12 @@ void NetworkManager::startWebServer() {
         httpd_register_uri_handler(server, &URI_LOG_STATS);
         httpd_register_uri_handler(server, &URI_LEGACY_STATUS);
         httpd_register_uri_handler(server, &URI_CLOSE_AP);
+#ifdef CONFIG_APP_ROLE_WATERING
+        httpd_register_uri_handler(server, &URI_PUMP_STATUS);
+        httpd_register_uri_handler(server, &URI_PUMP_COMMAND);
+        static const httpd_uri_t pumpOptions = { .uri = "/rpc/Watering.Command", .method = HTTP_OPTIONS, .handler = options_cors_handler };
+        httpd_register_uri_handler(server, &pumpOptions);
+#endif
         httpd_register_uri_handler(server, &URI_RESET_WIFI);
         httpd_register_uri_handler(server, &URI_PEER_DISCOVER);
         httpd_register_uri_handler(server, &URI_PEER_LOOKUP);

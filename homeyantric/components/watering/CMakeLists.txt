@@ -1,2 +1,1 @@
-# The discovery-only profile supplies Kconfig metadata until hardware is selected.
-idf_component_register()
+idf_component_register(SRCS "Pump.cpp" INCLUDE_DIRS "." PRIV_REQUIRES esp_timer)
