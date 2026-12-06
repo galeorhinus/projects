@@ -1,6 +1,6 @@
 # Watering shared interface register
 
-Updated 2026-12-06. Status: initial coordination notes, not approval of unverified dimensions. Exact H021 source/docs remain authoritative for controller geometry once imported. Change shared interfaces only after coordinating affected owners.
+Updated 2026-12-06. Status: initial coordination notes, not approval of unverified dimensions. Exact H021 source/docs remain authoritative for controller geometry in controller/mechanical/. Change shared interfaces only after coordinating affected owners.
 
 | Interface | State / value | Status |
 | --- | --- | --- |

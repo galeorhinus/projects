@@ -1,6 +1,6 @@
 # Controller mechanical handoff
 
-2026-12-06 | Design D v7.2d / H021; original archive import pending. H021 has the full historical handoff and specifications. See ../releases/H021.md.
+2026-12-06 | Design D v7.2d / H021; exact archive imported; see release manifest for byte checks and local render limitation. H021 has the full historical handoff and specifications. See ../releases/H021.md.
 
 Confirmed by user: D017 R02 stem Ø3.40, journal Ø4.00 unchanged; D019 R02 ×4 stems Ø2.35. Dry fit reported, no reprint needed for accepted pieces. Preserve D007 R26, D016 R03, D018 R02 and all other H021 revisions. H021 digital validation is documented in the archive; not pressure or strength qualification.
 

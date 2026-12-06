@@ -12,7 +12,7 @@ Add agent instructions, this transition plan, watering controller/peripheral dir
 
 ## Phase 1 — import exact mechanical baseline (safe additive, separate commit)
 
-Obtain the existing Plant_Watering_Handover_H021.zip from the ChatGPT project. SHA-256: 4707573f6ae6cdc6856ab62aaac772eae070091523aff24315117cdec92e7296. Archive has 31 files; entry point Design_D_v7_2d_Assembly.scad, four files in lib/, 19 STL files, and seven Markdown files. See devices/watering/releases/H021.md. From homeyantric on the MacBook, verify with shasum -a 256 and unzip -t. Extract to a temporary directory, then copy the complete contents to devices/watering/controller/mechanical/ (preserve case, relative paths, names and files). Existing README there is a placeholder; replace it with exact archive README. Do not overwrite any other existing work. Review source for sensitive data before adding to this public repository. Decide whether the 15 MB uncompressed printable assets should be tracked as ordinary Git blobs or kept as release assets; preserve supplied STL checksums and provenance in either case. Do not recreate missing STL geometry from historical descriptions. Preview the assembly, export a small representative part, compare against supplied STL, and record results. Commit exact imports separately, update release manifest and handoff, and tag only after approval. No part revision increment for relocation.
+Completed by Codex on 2026-12-06 against parent `f8167404`: all 31 original archive members, including printable STLs, are ordinary Git files. See [release manifest](../devices/watering/releases/H021.md) for checksum, reproducible byte verification and limits of local CAD validation. Do not replace the original payload with generated files.
 
 ## Phase 2 — establish regression baseline before production edits
 
@@ -58,4 +58,4 @@ No phase 4 change is authorized merely by this document. Codex should propose sm
 
 ## Next handoff
 
-The source review is complete. The next owner should record the exact H021 import or its blocker, the first clean build-matrix results, and the decision on encoder pins and outlet indexing. None of the gates above authorizes moving production files, flashing devices or changing their contracts. For every meaningful checkpoint, record author/date, implementation ref, tests actually run, unverified assumptions and next action in the owning handoff. Keep unrelated writing work out of engineering commits.
+The source review is complete. Track subsequent build validation and encoder pin/indexing decisions in the active handoffs. None of the gates above authorizes moving production files, flashing devices or changing their contracts. For every meaningful checkpoint, record author/date, implementation ref, tests actually run, unverified assumptions and next action in the owning handoff. Keep unrelated writing work out of engineering commits.

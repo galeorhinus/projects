@@ -1,6 +1,6 @@
 # Watering master handoff
 
-Updated 2026-12-06 | H022 repository foundation (not a new mechanical release). Active controller CAD: Design D v7.2d / H021, exact archive import pending; see ../releases/H021.md. Foundation base: `6f4c7da2`. Local reconciliation: Codex, 2026-12-06, inspected `5bd906e1` after fetch.
+Updated 2026-12-06 | H022 repository foundation (not a new mechanical release). Active controller CAD: Design D v7.2d / H021, exact archive imported and verified; see ../releases/H021.md. Foundation base: `6f4c7da2`. Local reconciliation: Codex, 2026-12-06, inspected `5bd906e1` after fetch.
 
 ## Current state
 - Selector, servo cradle and enclosure are one ESP32 controller; external reservoir attachment is passive; weighing platform is optional wired sensor. Independent peripheral chats own their folders.
@@ -12,7 +12,7 @@ Updated 2026-12-06 | H022 repository foundation (not a new mechanical release). 
 - Reservoir adapter and weighing platform design progress not imported; their sessions must supply actual source/measurements. Do not assume geometry.
 
 ## Next actions
-1. Foundation review complete. Import exact H021 source/engineering docs and decide STL storage.
+1. H021 import complete (ordinary Git files, including STLs). Local OpenSCAD rerender outstanding; preserve released meshes.
 2. Establish safe GPIO map and isolated AS5600 lab; measure magnet status and raw angle, verify servo/gear freedom and calibration with pump disabled.
 3. Develop permanent protoboard after physical measurements. Establish baseline build matrix before production edits.
 4. Coordinate reservoir tubing and optional scale interface with peripheral sessions.
