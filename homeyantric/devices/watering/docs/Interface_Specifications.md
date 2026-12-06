@@ -8,7 +8,7 @@ Updated 2026-12-06. Status: initial coordination notes, not approval of unverifi
 | Hydraulic selector | Five outlets plus inlet; nominal logical positions 0, 60, 120, 180, 240 degrees | H021 CAD; physical phase/calibration pending |
 | Gear ratio | Encoder relative to horn: -1.4 | H021 nominal; verify measured sign/offset/wrap |
 | Tubing | Existing silicone 6.35 ID x 9.525 OD mm (1/4 x 3/8 in) | H021 recovered existing tubing; verify actual mating adapter/barbs |
-| Reservoir adapter | Passive, tubing only | User confirmed architecture; bottle geometry pending owner |
+| Reservoir adapter | Passive upright refill basin and silicone dip tube; V2.1 neck fit accepted, V3.2 integrated funnel prototype | No electrical/mechanical controller-housing dependency; actual tube grip, venting, priming and flow pending. See [owner specifications](../peripherals/reservoir-adapter/Current_Specifications.md) |
 | Weighing platform | Optional sensor cable to controller | User confirmed architecture; load cell/ADC placement and connector pinout pending |
 | ESP32-S3 board | hiBCTR N16R8, 44 pins, header spacing 25.40 mm | User measured spacing; dimensions/clearance to D015 pending |
 | AS5600 | I2C 0x36, 3.3 V proposed; DIR wiring verify unpowered | SDA GPIO1 / SCL GPIO47 proposed after role audit; actual carrier routing and pull-ups unverified |

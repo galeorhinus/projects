@@ -1,3 +1,11 @@
 # Reservoir adapter (passive peripheral)
 
-Owns bottle attachment, inlet funnel and tubing connection. No mechanical dependency on controller housing. Confirm mating tube ID/OD and actual barb/spout dimensions with controller session. Store parametric CAD, print exports and dimensions here when available; version independently.
+Owns the bottle attachment, integrated refill funnel and silicone dip-tube guide; no mechanical dependency on controller housing. Version independently from Design D.
+
+Start with [Handover.md](Handover.md), [Current_Specifications.md](Current_Specifications.md), and [Development_Log.md](Development_Log.md).
+
+- Current experimental model: [V3.2 low-support integrated saddle](cad/Reservoir_Funnel_V3.2_Low_Support.scad).
+- Last physically accepted neck fit: [V2.1 docking ring](cad/Reservoir_Adapter_V2.1_Docking_Ring.scad). Retain as baseline; integrated V3.2 not physically validated.
+- All recovered SCAD revisions in `cad/`; preserve historical files. The `prints/` and `validation/` paths are reserved for original print exports/section images; transfer still pending. See [checksum manifest](Original_Artifacts_SHA256.txt). Do not re-export a source and label it as the original.
+- For a new experimental export use OpenSCAD 2021.01+ with `pose="print"` and `section_view=false` for V3.x (V3.2 defaults to this). Example: `openscad -D 'pose="print"' -D 'section_view=false' -o /tmp/V3.2_new_export.stl cad/Reservoir_Funnel_V3.2_Low_Support.scad`. Validate resulting mesh and slicer before printing; historical exports may have mesh cleanup not in source. `pose="operating"` enables installed CAD orientation.
+- Shared tubing/architecture: [interface register](../../docs/Interface_Specifications.md). Confirm actual tube and hydraulic fit before commissioning.

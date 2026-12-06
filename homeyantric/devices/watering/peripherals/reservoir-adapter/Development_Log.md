@@ -1,0 +1,66 @@
+# Reservoir development log
+
+Chronology recovered from owner conversation, 2026-12-03 to 2026-12-06; migrated by ChatGPT on 2026-12-06, base `c8a5fa1f02fa50938325fdcef3f9e6484d87ef59`. No geometry changed. Dates below reflect conversation order, not independently timestamped tests.
+
+## Revision history
+| Revision | Change / rationale | Evidence and disposition |
+| --- | --- | --- |
+| V1.0 | Short cap catches first Ø39.6 ridge; closed top, OD44, height10, skirt6, cavity40, snap39, inner lip34.3 OD x 7 depth x 1.5 wall | User could not fit. Original STL exists; no recovered SCAD. Superseded. |
+| V1.1 | Deep cap captures second ridge; six slotted fingers; solid top; OD46.4, height15.7, cavity42.8, snap40.6, 34.1 OD x 7 inner lip | User asked for deep cap and confirmed lower neck OD38. Physical V1.1 outcome not established. |
+| V1.2 | Cut Ø31.1 through-hole for cheap fit test; retain V1.1 interface | User: thin jug bends when installing; once on rotates easily, removal difficult. |
+| V1.3 | Snap ID41.5 vs 40.6, flex wall1.5 vs 1.8, slot root1.2 vs 2.2, external grip pads ID41.7; separate retention and friction; bore31.1 | User photo and report: works and fits well. No quantitative force/rotation or leak test. |
+| V2.0 | Full bore35.2 removes inner lip, adds three bayonet lugs for detachable funnel | User wanted large refill opening; no independent fit result for V2.0. Removing lip risks neck deformation. |
+| F1.0 | Separate 55 OD x 7.7 high bayonet socket test, ID47, bore35.2, 0.4 axial clearance, 22° travel, 3 lugs | Prior conversation reported sampled collision checks; physical docking not confirmed. Superseded by one-piece decision. No detent. |
+| V2.1 | Restore thin 0.9 wall inner lip, extend 7→12, six inner lands OD34.8; bore32.3; outer grip and bayonet retained | User: "that worked." Last physically validated attachment baseline. No measured forces or load/leak tests. |
+| V3.0 | User clarified single combined funnel + ring, no feet, rest on jug and leverage recess. Keep V2.1 mating geometry minus lugs; 130 x 80 rim, 51° photo angle, 20 mm inclined tube collar at lower edge (offset10.75) | Digital render/export previously reported, original STL independently checked now. User screenshot shows abrupt transition and awkward tube insertion. No physical fit reported. |
+| V3.1 | User requested vertical access via curved guide and merged inclined sections; continuous outer hull, R35 guide, 10.8 curve bore, 20 mm grip, rim Z65, raised drainage floor | Superseded by V3.2. Original supplied STL contains disconnected zero-volume artifacts; see recheck below. No print/fit confirmed. |
+| V3.2 | User wants rim-down minimal support, willing to use ~60° from vertical. Steepen cavity/floor, rim Z65→70, rear underside lightening cavity. Same 130 x 80 footprint, neck and tube parameters | Latest candidate; prior render/export, independent stored-mesh check passes. No physical result yet. |
+
+## Decisions and rationale
+
+- Early inverted funnel/barb possibility superseded by upright refill basin and dip tube. Bottle opening not threaded. Thin flexible material bends before stiff cap flexes; use longer deep second-ridge attachment with compliant fingers. Internal lip supports neck against collapse and provides alignment/grip.
+- User originally chose modular funnel and allowed non-leak-tight docking. V2.0/F1.0 tested concept digitally; user later explicitly clarified funnel plus docking ring should be ONE component. Do not resume bayonet/drop-on designs absent new request.
+- Broad saddle instead of feet. Top/oblique images show recesses; user wants to leverage them for location and anti-rotation. No detailed body measurements confirmed. Keep shallow key to allow inclined insertion; angled assembly clearance unresolved.
+- Wide fast-refill basin, horizontal rim, unobstructed inclined throat (earlier schematic failed to show connection, corrected intent). Tube routed near right/lower edge of opening, parallel to neck there; vertical entry subsequently requested for easier feeding. Only tube passes through drain; collar ends above opening. No unnecessary hollows/sharp exterior steps; preserve functional keepouts for snap fingers, jug and water passage. Continuous shell may require material/printability tradeoff.
+
+## Migration validation (new, on available original bytes)
+
+All 9 SCAD files copied with exact Git blob SHA matches to originals; no code modifications. OpenSCAD 2021.01 CSG export checks passed for V2.1 and V3.2 (not a new full CGAL render). Trimesh 4.11.1 default mesh processing of original STL files; no mesh repair. Bounds and volumes are geometric, not as-built. Original exports are pending binary transfer; checksum manifest records exact bytes.
+
+| Original STL | XY/Z bounds mm (approx) | Volume mm³ | Watertight / consistent winding / connected components |
+| --- | --- | ---: | --- |
+| V1.0 | 44 x 44 x 10 | 7371.20 | yes / yes / 1 |
+| V1.1 | 46.4 x 46.4 x 15.7 | 9288.69 | yes / yes / 1 |
+| V1.2 | 46.4 x 46.4 x 15.7 | 7010.01 | yes / yes / 1 |
+| V1.3 | 46.4 x 46.4 x 15.7 | 6470.38 | yes / yes / 1 |
+| V2.0 | 48.898 x 48.3 x 15.7 | 4960.00 | yes / yes / 1 |
+| F1.0 | 55 x 55 x 7.7 | 5777.18 | yes / yes / 1 |
+| V2.1 | 48.898 x 48.3 x 15.7 | 6579.92 | yes / yes / 1 |
+| V3.0 | 133 x 80 x 92.656 | 109221.93 | yes / yes / 1 |
+| V3.1 | 130.01 x 80 x 92.656 | 122000.01 | **no** / yes / **9** |
+| V3.2 | 130.01 x 80 x 97.656 | 169377.67 | yes / yes / 1 |
+
+V3.1 original supplied STL contains a 23836-face watertight main body and eight separate zero-volume two-face components. Earlier conversation reported one watertight solid after artifact removal; supplied bytes contradict this. Preserve unchanged as historical evidence, not print-ready. V3.2 has 23690 faces and one watertight connected solid; no new repair applied. Earlier V3.0 and V3.1 descriptions reported artifact cleanup; export procedures/cleanup are not part of SCAD source. Do not assume re-rendered bytes identical.
+
+### Rim-down overhang recheck
+
+Compute sum of face areas for downward normals nz < -sin(threshold), excluding faces whose maximum vertex Z <= 0.001 mm (bed plane). Angles measured from build vertical. This reproduces prior V3.1/V3.2 comparison from original exports; not a slicer simulation.
+
+| Threshold | V3.1 mm² | V3.2 mm² |
+| --- | ---: | ---: |
+| 45° | 5007.21 | 6215.64 |
+| 55° | 4088.98 | 3567.19 |
+| 60° | 4078.69 | 34.14 |
+| 65° | 4068.06 | 23.48 |
+| 80° | 4047.41 | 2.83 |
+
+Above 60° area reduction ~99.16%; above 45° area increases. V3.2 solid volume ~38.83% greater than V3.1, despite rear pocket; prior stated ~39%. Temporary basin capacity reduction expected but not measured. At 100% solid, PETG mass estimates depend on actual density; sparse infill recommended. No promise of support-free print, correct bridge behavior, hydraulic sealing or physical fit.
+
+## Repository discrepancies and migration limits
+
+- At migration base, reservoir README and Handover were placeholders; master said progress not imported, interface row said bottle geometry pending. Reconcile via links/status only; preserve H021 and all other owners' content. No contradiction with existing shared nominal tubing size or passive architecture. Other sessions committed changes during import, so use current base for atomic update.
+- Original nominal tube OD 9.525 (user corrected earlier ~9.25 measurement), ID from shared interface. Keep both nominal and measured values. Grip based on nominal may be too loose on actual tube; test, no silent compensation.
+- Physical jug ridge dimensions confirmed; body geometry, 51° estimate, recess and installation path remain provisional. Earlier 38.02 inter-ridge interpretation was assumption; confirmed 38.0 below second ridge. V2.1 circumscribed 51.4 is not bounding width. V2.1 source comment calls inner fit experimental; subsequent user report confirms fit only. Do not edit historical code comments to rewrite evidence.
+- Earlier two-part bayonet proposal superseded by user direction for integrated part. V3.x copies V2.1 mating profiles without lugs; integration alters load path. No evidence of full funnel print or installed performance.
+- All SCAD source files are in cad/. V1.0 source was not recovered; exact STL is in binary transfer archive. Original ten STLs and three CAD PNGs are enumerated in manifest; connector supports text blobs but no direct local binary import, so archive must be transferred separately by owner/Codex. Household photos/screenshots excluded from public repo for privacy; measurements and design reasoning captured here.
+- No firmware, GPIO, selector, controller enclosure, scale or release checksum edits. No build of controller, no new physical testing.

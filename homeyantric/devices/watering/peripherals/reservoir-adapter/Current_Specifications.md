@@ -1,0 +1,76 @@
+# Reservoir adapter and refill funnel — current specifications
+
+2026-12-06 | Independent passive peripheral. All dimensions mm unless specified.
+Current physical reference V2.1; current source prototype V3.2. "Measured" means user caliper measurement; "fit confirmed" means user report, not quantitative retention or hydraulic qualification. CAD defaults below are not tolerances or as-printed measurements. Do not silently change them.
+
+## Requirements and shared interfaces
+
+- Upright flexible thin-walled water jug (5 L class discussed; actual capacity not remeasured here), inclined non-threaded dispenser opening. Original dispenser was pried out with a small flathead screwdriver and had an inner lip.
+- Passive attachment with a large refill opening and adjustable suction/dip tube to pump. No electrical connection to this peripheral. Existing shared silicone nominal 6.35 ID x 9.525 OD (1/4 x 3/8 in); 9.525 OD confirmed by user as nominal, approximate measured OD 9.25. ID comes from shared register, not a new measurement in this chat. No change to shared tubing size or controller barb geometry.
+- One integrated printed funnel and snap ring (user clarified after modular discussion). Funnel rests broadly on jug rather than separate feet; shallow recess key for stability. No bayonet lugs or separate twist-lock in V3.x. Insert along inclined neck; do not assume swept clearance. Retain large water passage, tube on right/lower edge, vertical accessible tube insertion with curved guide. Joint leakage was not a design driver for former modular interface; external spills and venting still matter.
+- PETG; rim-down printing for integrated funnel, minimum supports preferred. User indicated printer may handle 60° or more measured from build vertical (30° above bed), not a verified threshold. Supports acceptable if necessary.
+
+## Measured jug-neck profile
+
+Z from jug mouth seating plane positive toward jug body (not the outward adapter flange origin).
+| Feature | Start Z | End Z | Diameter / dimension | Evidence |
+| --- | ---: | ---: | --- | --- |
+| Opening at mouth | 0 | — | ID 34.5–35.0 | User measured |
+| First retaining ridge | 0 | 2.70 | OD 39.60 | User measured |
+| Inter-ridge interval | 2.70 | 6.62 | Length 3.92; OD not confirmed | Derived |
+| Second retaining ridge | 6.62 | 9.96 | OD 42.00; height 3.34 | User measured |
+| Below ridge 2 | 9.96 | 13.00 | OD 38.00 | User confirmed |
+| Neck total | 0 | 13.00 | Height 13.00 | User measured |
+| Original dispenser inner lip | — | — | Depth about 5 | User reported; deeper allowed |
+
+Earlier photographed OD readings 42.08, 39.23 and 38.02 are retained as observations; locations of latter two were not definitively assigned. Later explicit ridge measurements govern. Do not treat earlier hypothesized 38.02 inter-ridge OD as confirmed. Full bore at 12 mm depth unmeasured. Jug flexes/bends under push, especially empty.
+
+## V2.1 known-good attachment (source dimensions; same mating profiles in V3.x)
+
+| Parameter | CAD value |
+| --- | --- |
+| Main flange OD / thickness | 46.4 / 3 |
+| Outer cavity ID | 42.8 |
+| Skirt depth after seating plane / total | 12.7 / 15.7 |
+| Flexible skirt wall | 1.5 (OD 45.8 beyond flange transition) |
+| Snap ID / start / throat start / throat end | 41.5 / 9.5 / 10.6 / 11.0 (axial values relative to seating plane) |
+| Relief slots | 6 x 2.2 wide, rounded root at 1.2 above seat |
+| External friction pads | 6; grip ID 41.7, arc 8°; starts 6.2, full 7.4–8.9, ends 10.0 |
+| Inner lip OD / wall / depth | 34.1 / 0.9 / 12.0; tip chamfer 0.4 |
+| Inner friction lands | 6, effective OD 34.8, arc 10°; starts 3, full 4.5–9.5, ends 11 |
+| Clear bore | 32.3 (34.1 − 2 x 0.9) |
+| V2.1 legacy docking lugs | 3, each 20°, projection 2.5, height 3; 51.4 circumscribed diameter, NOT XY bounds. Removed in V3.x only. |
+
+Nominal radial snap interference vs 42.0 ridge 0.25, external pad interference 0.15. Inner land interference depends on actual local bore: at 34.5, radial compression 0.15; at 35.0, radial clearance 0.10. V2.1 physical fit confirmed by user; no measured torque/force or service load. Standalone CAD uses Z0 outward flange face on bed and Z3 seating plane. V3.x mirrors adapter in local Z then rotates around Y by neck_angle.
+
+## V3.2 active integrated funnel CAD (experimental)
+
+| Feature | Implemented default |
+| --- | --- |
+| Operating frame | X outward/right, Y across jug, Z upward; origin center of outward flange face, NOT mouth seat |
+| Neck axis angle from operating vertical | 51° (photo-derived; 39° above horizontal) |
+| Rim position / footprint | Z70; X -95 to +35; Y ±40; 130 x 80 |
+| Rim corner radius / nominal wall | 8 / 2.5 |
+| Transition slice | Z34; X -78 to +35; width 66 |
+| Saddle | Width 60; z-adjust 0; recess engagement 3 |
+| Saddle profile | X,Z points in source saddle_bottom; approximate longitudinal profile extruded across width. No measured transverse curvature. |
+| Lightening | lighten_saddle=true; rear underside pocket, perimeter contact rails retained |
+| Drain bore | 32.3; neck clearance cutter J+0.02 radius for new body only |
+| Tube nominal OD / neck-local offset | 9.525 / 10.75 toward lower/right edge, aligned parallel to neck at exit |
+| Guide start / bend start | 6 / 10 axial distance outward from flange |
+| Curve radius / bore / steps | 35 / 10.8 / 14 |
+| Vertical gripping collar | length 20, OD 15, bore 9.8, three 9.3 ID ribs width 1.5 with tapered flanks |
+| Guide path | Straight vertical entry at rim, smooth curve toward neck, ends before flange; tube only passes into drain |
+| Print orientation | pose="print" default; translate [0,0,rim_z] after 180° X rotation; section_view=false for complete export |
+| Mesh extents / solid volume (original STL) | 130.01 x 80 x 97.656; 169377.67 mm³ |
+| Source resolution | $fn=240; guide stations use $fn=48; rounded slice corners $fn=64 |
+
+At nominal tube OD and offset, minimum radial clearance to bore = 16.15 − 10.75 − 4.7625 = 0.6375. Ideal projected remaining flow area ~748 mm² (~91.3% of 819 mm² bore), before guide/flow losses; not a flow-rate measurement. Vertical grip is nominally 0.1125 radial interference for nominal OD, but a 9.25 measured tube may have clearance at 9.3 ribs. Actual grip, tube path, bend/kink resistance and venting untested. No dedicated vent hole or finished wet qualification in CAD; open refill basin intended to admit air.
+
+### Unconfirmed jug body dimensions / contour
+
+Side and top photographs supplied by user. Estimate overall length ~310, height ~250, highest plateau ~25 above adapter face center, angle ~51° from vertical. Earlier approximate pixel scale and contours are not metrology; dimensions have not been physically confirmed. Plan view shows molded recesses at transitions between three top panels; use near-neck recess for anti-rotation, with shallow engagement rather than full deep key. The measured neck profile alone does not establish body geometry. Source saddle points: [-94,25], [-92,25], [-87,22], [-82,22], [-77,25], [-69,25], [-51,24], [-38,17], [-32,11] at defaults; do not interpret as measured points. Verify installation and removal path along inclined axis before deeper contour/key. Jug shoulder supports weight; avoid rigidity or stress concentrated on neck.
+
+### Printing / inspection proposal, not proven
+
+PETG, rim down, 0.16–0.20 layer height, 4 walls, 15–20% gyroid, 5 mm brim; target support threshold 60° from build vertical (check slicer convention), reduced overhang speed. Inspect slice without supports first, manually support small areas if required; avoid trapped support inside curved guide. Previous adapter fit trials used PETG, 0.2 layers, 4 walls, 100% infill. 60° capability is not verified. Mesh geometry area threshold is not predicted slicer support volume. V3.2 is heavier than V3.1 in solid volume; actual print mass and water capacity not measured.
