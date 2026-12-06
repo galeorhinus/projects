@@ -1,0 +1,5 @@
+# Electronics subsystem entry point
+
+2026-12-06 | E001 | ChatGPT | base `2942a10c494135edd75eeba1436258614bb4cbec`. The existing canonical [Electronics.md](../../handoff/Electronics.md) remains the active handoff used by the master handoff; this file is its local entry point, not a competing record.
+
+Read in order: [active electronics handoff](../../handoff/Electronics.md), [current electrical requirements and decisions](Current_Specifications.md), [development history](Development_Log.md), [shared interfaces](../../docs/Interface_Specifications.md), then the actual source and diagnostic instructions linked from the handoff. Next gate remains carrier/breakout wiring verification and operator-authorized H024 sensor-only test. No hardware schematic or firmware source from this conversation is missing from this folder; none was created here. Maintain electronics records in GitHub, not duplicate ChatGPT project files.
