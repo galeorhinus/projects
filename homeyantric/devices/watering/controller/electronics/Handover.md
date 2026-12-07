@@ -5,3 +5,5 @@
 Read in order: [active electronics handoff](../../handoff/Electronics.md), [current electrical requirements and decisions](Current_Specifications.md), [development history](Development_Log.md), [shared interfaces](../../docs/Interface_Specifications.md), then the actual source and diagnostic instructions linked from the handoff. Next gate remains carrier/breakout wiring verification and operator-authorized H024 sensor-only test. No hardware schematic or firmware source from this conversation is missing from this folder; none was created here. Maintain electronics records in GitHub, not duplicate ChatGPT project files.
 
 E002: [breadboard layout and logical wiring study](Watering_Breadboard_E002.scad) added. See the latest development log for validation limits and required photos/dimensions; do not wire from the unmapped physical view.
+
+E002 photo supplement: see [carrier pin map and dimensions](Current_Specifications.md#e002-photo-evidence-supplement--2026-12-06). Actual carrier photos resolve the listing pinout discrepancy; breadboard geometry and electrical verification remain pending. E003 layout not yet released.

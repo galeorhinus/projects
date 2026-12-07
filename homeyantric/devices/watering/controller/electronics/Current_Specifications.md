@@ -51,3 +51,36 @@ Prior discussion: manual 12 V pump switch with parallel red indicator and active
 ## E002 — provisional breadboard visualization
 
 [OpenSCAD layout](Watering_Breadboard_E002.scad): two generic terminal blocks, one retained central rail strip, 2.54 mm pitch, 30 rows and provisional 15.24 mm facing-hole spacing; measured 25.40 mm header spacing retained. PCB envelope estimated 28×60 mm. Physical pin map intentionally unset; actual rail width, pin access, carrier and breakout mapping must be measured. All rails unpowered in the H024 encoder-only concept. High-current paths remain off breadboard. Not an approved schematic or production pin assignment.
+
+## E002 photo evidence supplement — 2026-12-06
+
+Owner supplied top-view and caliper photographs of the actual N16R8 dual-USB-C carrier. Caliper display reads approximately 63.79 mm across the overall board/connector/antenna envelope; use this over the conflicting listing overall value of 62.74 mm, but measure datum-to-datum offsets before changing D015. Listing-only body width 28 mm and PCB length 57 mm remain provisional; header pitch 2.54 mm nominal, 25.40 mm row spacing previously measured. The AY WHP (listing brand AYWHP) photographs/dimensional drawing depict the same pin arrangement as the owner's carrier; the listing's separate colored DevkitM-1 diagram depicts a different pinout. Vendor identity versus previously recorded hiBCTR remains unresolved; match the photographed hardware, not a vendor name.
+
+Top view, antenna up, USB connectors down; positions numbered 1–22 from antenna. Silkscreen/photo plus matching listing reconstruction (verify obscured marks and electrical routing before energizing):
+
+| Row | Left | Right |
+| --- | --- | --- |
+| 1 | 3V3 | GND |
+| 2 | 3V3 | TX |
+| 3 | RST | RX |
+| 4 | IO4 | IO1 |
+| 5 | IO5 | IO2 |
+| 6 | IO6 | IO42 |
+| 7 | IO7 | IO41 |
+| 8 | IO15 | IO40 |
+| 9 | IO16 | IO39 |
+| 10 | IO17 | IO38 |
+| 11 | IO18 | IO37 |
+| 12 | IO8 | IO36 |
+| 13 | IO3 | IO35 |
+| 14 | IO46 | IO0 |
+| 15 | IO9 | IO45 |
+| 16 | IO10 | IO48 |
+| 17 | IO11 | IO47 |
+| 18 | IO12 | IO21 |
+| 19 | IO13 | IO20 |
+| 20 | IO14 | IO19 |
+| 21 | 5V | GND |
+| 22 | GND | GND |
+
+H024 candidate physical endpoints: 3V3 L1, GND R1, SDA IO1 R4, SCL IO47 R17; GPIO4 bench PWM L4. E002 zero-based map equivalents [-1,0], [1,0], [1,3], [1,16]. Candidate only, not approval of the electrical wiring. Listing associates the onboard RGB with IO48; verify actual circuit and do not change role configuration (existing S3 indicator assignment IO8) or repurpose either pin based on the listing. Verify 3.3 V supply, actual pin routing, pull-up voltage and DIR, and breakout connector order before applying power. Breadboard length/rows, seam and rail spacing/continuity remain unknown. E002 CAD is unchanged; incorporate this photo evidence in E003 after breadboard details are supplied. No physical wiring or electrical test performed.
