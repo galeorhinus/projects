@@ -88,3 +88,5 @@ H024 candidate physical endpoints: 3V3 L1, GND R1, SDA IO1 R4, SCL IO47 R17; GPI
 ## E003 — dual-size breadboard visualization
 
 User has one pair each of 400-point and 830-point breadboards. [Watering_Breadboard_E003.scad](Watering_Breadboard_E003.scad) supports nominal 30/63 terminal rows and 25/50 holes per rail conductor, default 830. Same first-row offset and 25.40 mm header spacing; 15.24 mm facing-hole gap remains provisional. 44 labels from E002 photo evidence, antenna up, 63.79 mm overall envelope, listing-only 28×57 mm body, assumed 1 mm USB overhang and remaining 5.79 mm antenna extension. Candidate encoder nets L1/R1/R4/R17 drawn to abstract labeled terminals, not verified breakout pin order. All rails unpowered; no actuator wiring. Actual rail separation, continuity, antenna clearance and carrier/breakout electrical checks remain open.
+
+**H024 bench selection (2026-12-07, Codex, base 68fafb5d):** Both rows accessible per owner. Use the E003 four-wire map above, not the interim single-sided IO5/6 proposal. Intended lab connections only; electrical verification and production qualification remain open.
