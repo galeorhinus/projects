@@ -1,7 +1,7 @@
 # Reservoir adapter and refill funnel — current specifications
 
 2026-12-06 | Independent passive peripheral. All dimensions mm unless specified.
-Current physical reference V2.1; current source prototype V3.4. "Measured" means user caliper measurement; "fit confirmed" means user report, not quantitative retention or hydraulic qualification. CAD defaults below are not tolerances or as-printed measurements. Do not silently change them.
+Current physical reference V2.1; current source prototype V3.5. "Measured" means user caliper measurement; "fit confirmed" means user report, not quantitative retention or hydraulic qualification. CAD defaults below are not tolerances or as-printed measurements. Do not silently change them.
 
 ## Requirements and shared interfaces
 
@@ -83,6 +83,10 @@ User reports first print largely successful; photos show mounted funnel, but loc
 
 All V3.2 defaults above unchanged except underside clip and tube bores. Near-flat shelf extends 8 mm from X=-51 to -43; shoulder relief points in source, max 9 mm vertical relief at X=-32. Recess engagement stays 3 mm. Guide bore 11.4, holder bore 10.2, rib ID 9.5. Original hull seeds and basin cavity remain unchanged. Nominal curve wall 1.8 mm away from flare. No measured fit or tube force yet. Rendered and cleaned binary mesh validated as one watertight solid; see Development_Log.md for exact geometry, export procedure and SHA-256. Prior V3.2 physical print feedback remains historical evidence only.
 
-## V3.4 current CAD overrides (experimental)
+## V3.4 CAD overrides (historical reference for V3.5)
 
 V3.3 unchanged except shoulder underside clip: retain top support through X=-51 and original recess key; revised points [-48,34.9],[-38,31.0],[-32,27.5],[-25,23.5],[-19,20.0],[-17,18.7],[-12,-23/12], then original continuation. Nominal floor-to-clip minimum 2.254 mm in 2D, target approximately 3 mm; no full shell thickness audit. Original cavity definition unchanged. Actual cleaned mesh volume 148649.37 mm³, same envelope as V3.3. See development log for validation and checksum. Physical testing pending.
+
+## V3.5 current CAD overrides (experimental)
+
+V3.4 unchanged except underside clip point [-12,-23/12] replaced with [-10,9]; preceding [-17,18.7] and following [16,-20] retained. Original cavity, tube guide and adapter definitions unchanged. Small residual flange kink remains. Repaired export volume 147590.64 mm³, same overall envelope and >60° overhang area as V3.4; see development log for mesh repair and checksum. Physical fit and minimum wall thickness pending.
