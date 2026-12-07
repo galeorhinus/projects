@@ -1,7 +1,7 @@
 # Reservoir adapter and refill funnel — current specifications
 
 2026-12-07 | Independent passive peripheral. All dimensions mm unless specified.
-Current physical funnel reference V3.5 (user reports worked); standalone attachment reference V2.1; current source prototype V3.7. "Measured" means user caliper measurement; "fit confirmed" means user report, not quantitative retention or hydraulic qualification. CAD defaults below are not tolerances or as-printed measurements. Do not silently change them.
+Current physical funnel reference V3.5 (user reports worked); standalone attachment reference V2.1; current source prototype V3.8. "Measured" means user caliper measurement; "fit confirmed" means user report, not quantitative retention or hydraulic qualification. CAD defaults below are not tolerances or as-printed measurements. Do not silently change them.
 
 ## Requirements and shared interfaces
 
@@ -95,6 +95,10 @@ V3.4 unchanged except underside clip point [-12,-23/12] replaced with [-10,9]; p
 
 V3.5 unchanged except guide and front-wall extension. Horizontal +X exit, bend angle39°, R35, grip length20, other tube dimensions unchanged. Curve endpoint X36.56287 Z5.73878, exit X56.56287, front face 28 wide x16 high, tapered transition to unchanged rim and original bowl_void. No projecting cylinder. Rim remains130x80; overall mesh151.5629x80x97.6556, solid volume185892.05 mm³. New low port not sealed: test leakage/spillage around fitted tube. Actual capacity, minimum wall and support behavior unverified. See Development_Log.md for mesh checks and repair. V3.5 physical baseline retained.
 
-## V3.7 current CAD overrides (experimental)
+## V3.7 CAD overrides (historical reference for V3.8)
 
 V3.6 changed to continuous front envelope: grip length5, one midpoint rib ID9.5, nominal guide centerline length32.823. R35 curve, bores, offset and neck interface retained. Exit X41.56287 at Z5.73878; rim and transition Xmax derived from exit plane, rim length136.56287 x80, cavity expanded with rim. No separate bulge or extension into jug. V3.5 underside/saddle profile and snap-fit definitions preserved. Actual mesh136.5629x80x97.6556, solid volume178987.28 mm³. See development log for validation and checksum. Actual capacity, seating, retention, minimum wall, support and low-port leakage unverified.
+
+## V3.8 current CAD overrides (experimental)
+
+V3.7 envelope, saddle, adapter and rim unchanged. Tube offset8.75, nominal radial tube clearance2.6375, lead-out radius6.5 at neck axial t0.35 tapering to 5.7 at t6. Curve and bores unchanged. Horizontal grip actual6.25864, exit X41.56287 Z7.29307, midpoint rib ID9.5. Original V3.7 hull seed geometry preserved. Sampled mesh sections demonstrate correction of internal constriction; see development log for measured distances and validation. Actual fit, push-through, retention, print supports and spillage pending.
