@@ -1,13 +1,13 @@
 # Reservoir adapter handoff
 
-Updated 2026-12-06 | ChatGPT (reservoir owner) | Migration base `c8a5fa1f02fa50938325fdcef3f9e6484d87ef59`.
+Updated 2026-12-07 | ChatGPT (reservoir owner) | Migration base `c8a5fa1f02fa50938325fdcef3f9e6484d87ef59`.
 Independent peripheral revision series V1.x–V3.x, not controller H021. No redesign in this import.
 
 ## Resume here
 
-- **Current experimental CAD:** [V3.5 continuous-relief funnel](cad/Reservoir_Funnel_V3.5_Continuous_Relief.scad). One printed part: V2.1 neck fit + refill basin + jug-supported saddle + curved silicone dip-tube guide. No bayonet, no separate feet, no separate collar. Rim-down print pose is default. V3.2 first print largely successful but shoulder interference and difficult tube insertion prompted V3.3. V3.3 and V3.4 digitally checked; V3.4 removes further shoulder bulk, preserving the cavity and top support. Physical validation pending.
+- **Current experimental CAD:** [V3.6 flush horizontal tube exit](cad/Reservoir_Funnel_V3.6_Flush_Horizontal.scad). One printed part: V2.1 neck fit + refill basin + jug-supported saddle + curved silicone dip-tube guide. No bayonet, no separate feet, no separate collar. Rim-down print pose is default. V3.2 first print largely successful but shoulder interference and difficult tube insertion prompted V3.3. V3.3 and V3.4 digitally checked; V3.4 removes further shoulder bulk, preserving the cavity and top support. Physical validation pending.
 - **Last user-confirmed physical fit:** [V2.1 docking ring](cad/Reservoir_Adapter_V2.1_Docking_Ring.scad). V1.3 also fit well. V2.1 long thin inner lip with friction lands restored neck support after V2.0 omitted it. Preserve mating geometry, including thin lip, pads, flexible fingers and slot roots; do not assume an integrated funnel will necessarily fit as well.
-- **Next gate:** print V3.5 rim-down; verify shoulder relief, full seating, easy installation/removal and revised tube guide insertion/retention. Preserve V2.1 mating geometry. No wet or unattended system test yet.
+- **Next gate:** inspect V3.6 rim-down slicer preview for horizontal bore supports; verify tube feed and retention, fit and spillage around low front exit. V3.5 user-reported successful; preserve as physical baseline. No wet or unattended system test confirmed.
 - Read [Current_Specifications.md](Current_Specifications.md) for measured versus provisional geometry and shared interfaces; [Development_Log.md](Development_Log.md) for revision history, decisions, evidence and discrepancies. The source is the exact geometry authority. Read ../../AGENTS.md, ../../handoff/Handover.md and [shared interface register](../../docs/Interface_Specifications.md).
 - Local original print exports and three section/overhang PNGs were inspected during migration but cannot be transferred as local binary bytes through the available GitHub connector. [Original artifact checksums](Original_Artifacts_SHA256.txt) enumerate intended paths. A separate binary-only archive named Reservoir_Original_Print_Exports_2026-12-06.zip was supplied to the owner for exact import; extract into this directory, verify checksums and commit only those files. Do not regenerate and call them the originals. V1.0 STL has no recovered parametric source. Nine available SCAD files imported byte-for-byte with matching Git blob IDs. No household photographs or conversation dumps were published.
 - V3.1 historical STL has 8 disconnected zero-volume two-face artifacts in the supplied bytes; full mesh fails current watertight check despite earlier report. Its main component is watertight. Do not print V3.1 without deliberate validation/repair. V3.2 supplied STL passed current independent mesh checks. See log.
@@ -38,3 +38,7 @@ User approved floor-following exterior relief instead of jug shoulder support. T
 ## V3.5 checkpoint — 2026-12-06
 
 Approved local shoulder-to-neck trim implemented. Main abrupt transition reduced; small residual flange kink remains. Source and repaired STL digitally checked; see Development_Log.md for explicit local weld and checksum. No physical verification, binary transfer pending. V3.4 preserved.
+
+## V3.6 checkpoint — 2026-12-07
+
+User confirmed V3.5 worked. V3.6 changes only tube routing and front wall extension; physical qualification pending. See current specs and development log for exact profile, repair, increased overhang area, low-port spill concern and export checksum. Binary import pending.

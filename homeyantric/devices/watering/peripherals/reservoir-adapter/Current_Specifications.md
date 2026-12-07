@@ -1,7 +1,7 @@
 # Reservoir adapter and refill funnel — current specifications
 
-2026-12-06 | Independent passive peripheral. All dimensions mm unless specified.
-Current physical reference V2.1; current source prototype V3.5. "Measured" means user caliper measurement; "fit confirmed" means user report, not quantitative retention or hydraulic qualification. CAD defaults below are not tolerances or as-printed measurements. Do not silently change them.
+2026-12-07 | Independent passive peripheral. All dimensions mm unless specified.
+Current physical funnel reference V3.5 (user reports worked); standalone attachment reference V2.1; current source prototype V3.6. "Measured" means user caliper measurement; "fit confirmed" means user report, not quantitative retention or hydraulic qualification. CAD defaults below are not tolerances or as-printed measurements. Do not silently change them.
 
 ## Requirements and shared interfaces
 
@@ -87,6 +87,10 @@ All V3.2 defaults above unchanged except underside clip and tube bores. Near-fla
 
 V3.3 unchanged except shoulder underside clip: retain top support through X=-51 and original recess key; revised points [-48,34.9],[-38,31.0],[-32,27.5],[-25,23.5],[-19,20.0],[-17,18.7],[-12,-23/12], then original continuation. Nominal floor-to-clip minimum 2.254 mm in 2D, target approximately 3 mm; no full shell thickness audit. Original cavity definition unchanged. Actual cleaned mesh volume 148649.37 mm³, same envelope as V3.3. See development log for validation and checksum. Physical testing pending.
 
-## V3.5 current CAD overrides (experimental)
+## V3.5 CAD overrides (user-accepted physical funnel baseline)
 
 V3.4 unchanged except underside clip point [-12,-23/12] replaced with [-10,9]; preceding [-17,18.7] and following [16,-20] retained. Original cavity, tube guide and adapter definitions unchanged. Small residual flange kink remains. Repaired export volume 147590.64 mm³, same overall envelope and >60° overhang area as V3.4; see development log for mesh repair and checksum. Physical fit and minimum wall thickness pending.
+
+## V3.6 current CAD overrides (experimental)
+
+V3.5 unchanged except guide and front-wall extension. Horizontal +X exit, bend angle39°, R35, grip length20, other tube dimensions unchanged. Curve endpoint X36.56287 Z5.73878, exit X56.56287, front face 28 wide x16 high, tapered transition to unchanged rim and original bowl_void. No projecting cylinder. Rim remains130x80; overall mesh151.5629x80x97.6556, solid volume185892.05 mm³. New low port not sealed: test leakage/spillage around fitted tube. Actual capacity, minimum wall and support behavior unverified. See Development_Log.md for mesh checks and repair. V3.5 physical baseline retained.
