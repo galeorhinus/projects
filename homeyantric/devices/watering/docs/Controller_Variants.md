@@ -7,7 +7,7 @@
 | ESP32 / 12 V pump | One each | One each |
 | Flow measurement | Intended | Intended |
 | Selector / servo / encoder | Present in design | Not required |
-| LCD / LED / buzzer | Not newly mandated; consider shared interface | Owner-required |
+| OLED / status LED / buzzer | Not newly mandated; consider shared interface | Owner-required |
 | Reservoir adapter / weighing platform | Shared compatible interface; scale optional | Shared compatible interface; scale optional |
 | Mechanical source | [Design D](../controller/mechanical/) | [Single outlet](../controller/single-outlet/) |
 | Firmware | Shared components/watering/ | Shared components/watering/ |
