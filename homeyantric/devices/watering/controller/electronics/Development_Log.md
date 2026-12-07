@@ -30,3 +30,7 @@ Base `d55cab103a65ab1af1bc05ffb5f6941af0e7ca59`. User confirmed ownership of one
 ### E003 supplement — mobile review (2026-12-06, ChatGPT)
 
 Owner reports E003 opens/renders successfully in TapSCAD and looks good. User-reported mobile visual compatibility only; app version, view and breadboard-size settings not specified. No physical fit, electrical validation or wiring approval inferred. Continue using self-contained colored OpenSCAD models for mobile design review.
+
+### 2026-12-07 — proposed single-sided H024 encoder bench (ChatGPT)
+
+Owner reports servo disconnected and encoder gear can be turned manually; dual breadboard not yet assembled. Propose using left header only: 3V3 L1, GND L22, GPIO5 L5 SDA, GPIO6 L6 SCL (one-based from antenna, photographed carrier). H024 Kconfig permits configurable SDA/SCL and diagnostic.c allowed_pin accepts 5/6. This is a temporary dedicated lab override, not a production pin allocation or new firmware revision. Verify actual carrier routing, breakout 3.3 V compatibility, existing pull-ups/DIR, and support board overhang; use 3.3 V pull-ups (4.7 kΩ each if absent, subject to bus verification). USB only, pump and servo power disconnected. Use dedicated spare S3 or approved recovery plan before flashing H024; UART console 115200, record raw, MD/ML/MH, AGC, magnitude, wrap and both rotation directions. No physical readings, wiring completion or flash confirmed. Retain H024 defaults IO1/47.
