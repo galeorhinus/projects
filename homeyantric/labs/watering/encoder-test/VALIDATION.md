@@ -43,3 +43,7 @@ Verify the exact carrier pins, breakout supply/pull-ups and DIR first. Using the
 ## 2026-12-07 - dual-breadboard preflight (Codex, base 68fafb5d)
 
 Clean ESP32-S3 builds using the local IDF 5.2.2 installation and external build/sdkconfig paths. Both use the lab defaults plus CONFIG_H024_CSV=y. UART0 variant: 0x33090 bytes. Bench variant additionally enables CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y: 0x32f10 bytes in a 0x100000 app slot. Generated config confirmed 16 MB, IO1 SDA and IO47 SCL. Host CTest decoder_and_poll_session passed (1/1, fixtures only). Mac passive enumeration found a USB JTAG/serial debug unit; board identity still needs operator confirmation. No port opened, flash performed or sensor samples acquired. The native-console selection is a local build override, not a change to H024 defaults.
+
+## 2026-12-07 - first physical probe (Codex, base 23025b23)
+
+Owner authorized dedicated board flash. ESP-IDF 5.2.2 H024, native USB CSV, IO1/47, 100 kHz; esptool identified S3 rev 0.2 with 8 MB embedded PSRAM and verified writes. [Actual serial capture](captures/2026-12-07-first-probe.csv): 15 attempts, 190-11682 ms since boot, all ESP_ERR_NOT_FOUND probing 0x36. No angle or field samples; stability and rotation not tested. Powered preflight values do not establish SDA/SCL continuity. Next: isolate wiring/endpoints with power off before retrying. No actuator tested.
