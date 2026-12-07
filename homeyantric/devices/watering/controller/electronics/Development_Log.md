@@ -26,3 +26,7 @@ Base `4c2d038d48c9c6482a5441013c1e1ae92f2d360a`. Owner supplied caliper and top-
 ## E003 — 2026-12-06 — selectable breadboard sizes (ChatGPT)
 
 Base `d55cab103a65ab1af1bc05ffb5f6941af0e7ca59`. User confirmed ownership of one 400-point pair and one 830-point pair. New [visual CAD source](Watering_Breadboard_E003.scad) retains E002 as history, uses 830 default, 400 selectable; displays reconstructed 44-pin carrier and candidate H024 wiring to logical terminals. Corrects top-view orientation so antenna is up without swapping left/right. Generic rail hole grouping and seam, component envelopes and cable routes are illustrative. Local OpenSCAD CSG evaluation passed for both sizes; top-view 830 layout preview rendered and inspected. No physical fit, electrical test, netlist/ERC or firmware change. Verify actual board seam/rail continuity, actual accessible terminal holes, antenna clearance, breakout labels/order and pull-ups/DIR before energizing; keep high-current circuits off breadboards.
+
+### E003 supplement — mobile review (2026-12-06, ChatGPT)
+
+Owner reports E003 opens/renders successfully in TapSCAD and looks good. User-reported mobile visual compatibility only; app version, view and breadboard-size settings not specified. No physical fit, electrical validation or wiring approval inferred. Continue using self-contained colored OpenSCAD models for mobile design review.
