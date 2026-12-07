@@ -47,3 +47,7 @@ Prior discussion: manual 12 V pump switch with parallel red indicator and active
 - Choose audio path only after user decision; budget GPIOs, power, flash and physical speaker clearance with firmware/mechanical owners.
 - Produce actual schematic, BOM, protoboard layout and final GPIO/connector map after measurements and review. Maintain safe pump-off on boot/fault/movement; no-flow and maximum-run protection, low-water behavior, supervised testing and siphon prevention before unattended operation. Independent schedules are a proposal, not implemented.
 - Preserve current H021 CAD and H024 lab. No electronics CAD or firmware source was produced in this conversation; no physical tests, compilation, flashing or redesign performed by E001.
+
+## E002 — provisional breadboard visualization
+
+[OpenSCAD layout](Watering_Breadboard_E002.scad): two generic terminal blocks, one retained central rail strip, 2.54 mm pitch, 30 rows and provisional 15.24 mm facing-hole spacing; measured 25.40 mm header spacing retained. PCB envelope estimated 28×60 mm. Physical pin map intentionally unset; actual rail width, pin access, carrier and breakout mapping must be measured. All rails unpowered in the H024 encoder-only concept. High-current paths remain off breadboard. Not an approved schematic or production pin assignment.
