@@ -47,3 +47,6 @@ Owner requested complete overnight print set. [Trial source and validation](mech
 
 ## C02 integrated mount trial — 2026-12-08
 Owner reports fragile C01 cartridge junction broke removing supports; requests integral servo ear gusset, side-printed integrated carrier with box columns, thicker bridge and raised magnet, concave servo-centred clearance. [C02 trial](mechanical/trials/C02_Dry_Fit/README.md) implements three replacement parts, seven total, no changes to gear/hydraulic/servo mounting datum. Full replacement mesh renders, sampled nominal insertion/retraction/extraction checks passed; physical fit, supports, screw head/field and strength pending. H021/C01 preserved. Base `d6e502d02354423695e60e02bdcbf4d69e79202c`.
+
+## C02a carrier chamfer — 2026-12-08
+Owner approved 45-degree inner flange relief to increase nominal vertical tooth clearance from0.2 to1.0 mm. [C02a trial](mechanical/trials/C02a_Dry_Fit/README.md) changes only carrier, preserving C02 base/insert and C01 gear/axle. Full mesh render and sampled subtractive/gear insertion checks passed; physical and strength tests pending. Base `38b6f9b57b72ad7067bb257ccebbfdff2c0d7898`.
