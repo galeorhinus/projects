@@ -59,3 +59,6 @@ Owner approved axial holes and conical lower hub. [C02c](mechanical/trials/C02c_
 
 ## C02d 23T packaging study — 2026-12-08
 [Plan study](mechanical/studies/C02d_Packaging/README.md) compares 23:23 gears, existing clamp holes, 3mm shorter right rail, retained left rail and profiled carrier. Nominal right rail Y34.592 vs gear Y34.716. Existing PCB orientation limits proposed wall to ~Y37.31; optional shell-aligned PCB permits Y36 subject to support, connector and service redesign. Plan only; no solid/print revision or physical validation. Base `7cc20d9f61f9b7e2b27fc8da746a463b149f73fb`.
+
+## C02d shell-axis orientation refinement — 2026-12-08
+Owner proposes shell-aligned rails/servo cradle and shifting encoder right toward90 degrees. [Study brief](mechanical/studies/C02d_Orientation/BRIEF.md) records approved investigation of 23:23 gears with independent rail and gear axes, fixed hydraulic mounts/pump and service constraints. Commit before numerical study as requested. No orientation frozen or geometry changed. Base `bdeea820ac175f019eed04bcd5d9f619a3150e19`.
