@@ -41,3 +41,6 @@ Owner authorized revised compact approach. [C01 study results](mechanical/studie
 
 ## C01 dry-fit print trial — 2026-12-07
 Owner requested complete overnight print set. [Trial source and validation](mechanical/trials/C01_Dry_Fit/README.md): actual compact common base with original pump collar, removable near ear bridge, sliding cartridge, PCB bridge; C01 rotor/adapter/encoder gear/axle/insert reused. Encoder angle105 (was90), third independent mount reduced seat with proposed M3×12 CS screw; other mounts and four hydraulic clamps unchanged. Nine watertight parts and sampled clearance checks passed; actual fasteners, strength and physical fit pending. Base exceeds old shell depth; shell/control tray excluded, unpowered dry-fit only. User received ZIP with nine individual STLs and arranged plate; GitHub source/export script reproducible, binary bytes not transferred. No released geometry or firmware changes. Base `885939525be3f8f3ec25826b16a8f77e5097b68f`.
+
+## C01 fastener schedule — 2026-12-08
+[Fastener schedule](mechanical/trials/C01_Dry_Fit/Fastener_Schedule.md) derives candidate lengths and retention from actual C01 source, including washer stack to avoid rail screw protrusion, short PCB screws and provisional disc fastening. No geometry or release changes, physical verification pending.
