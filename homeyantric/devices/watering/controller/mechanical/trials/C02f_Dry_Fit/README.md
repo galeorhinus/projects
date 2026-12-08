@@ -12,3 +12,6 @@ Native C02e source reconstructed from standalone matches Git blob459997fd8dbe875
 
 ## Export
 Run bash export_stl.sh to export base and carrier only. All other C02d/C02e parts reused. Inspect print and perform dry fit before next checkpoint. Do not treat digital render as physical validation.
+
+## Subsequent owner hardware clarification — 2026-12-08
+Owner has standard M3 and M2.5 socket-head cap screws only. The countersunk selector mount 3 and axle fastener proposals above are superseded as hardware requirements, but their C02f geometry is unchanged. Next trial must provide suitable flat seating and recessed head clearance, verify engagement, carrier travel and PCB/gear clearance with actual standard heads. Magnetic compatibility remains untested. Do not print C02f expecting socket-head compatibility at these two seats.
