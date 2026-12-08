@@ -4,4 +4,4 @@ Independent ESP-IDF experiments, following labs/bed-rf precedent. Proposed seque
 
 Encoder: [H024 read-only diagnostic, wiring and operator instructions](encoder-test/README.md). See the lab validation record for actual stationary, wrap and manual return captures.
 
-[Coupled valve bench](coupled-bench/README.md): separate native USB app for live angle and explicitly confirmed one-shot servo commands. Not deployed.
+[Coupled valve bench](coupled-bench/README.md): separate native USB app for live angle and explicitly confirmed one-shot servo commands. Deployed on bench; passive encoder telemetry verified, waveform unverified.
