@@ -50,3 +50,6 @@ Owner reports fragile C01 cartridge junction broke removing supports; requests i
 
 ## C02a carrier chamfer — 2026-12-08
 Owner approved 45-degree inner flange relief to increase nominal vertical tooth clearance from0.2 to1.0 mm. [C02a trial](mechanical/trials/C02a_Dry_Fit/README.md) changes only carrier, preserving C02 base/insert and C01 gear/axle. Full mesh render and sampled subtractive/gear insertion checks passed; physical and strength tests pending. Base `38b6f9b57b72ad7067bb257ccebbfdff2c0d7898`.
+
+## C02b flared one-piece adapter trial — 2026-12-08
+Owner confirms M3 threaded metal disc and requests one-piece flared adapter. [C02b trial](mechanical/trials/C02b_Dry_Fit/README.md) uses bottom-up candidate M3x4, four radial access pockets, Ø15 neck and Ø24 flare; no gear cuts. Nominal head/key sweeps and watertight mesh checked; pocket-reduced key section, short thread engagement, real wrench/hardware fit and torque capacity unverified. Unpowered trial only; C02a carrier and remaining components unchanged. Base `6510ce4d820a28e0287e236bb8f618b01646af13`.
