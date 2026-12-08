@@ -1,0 +1,12 @@
+# C02e — profiled common base dry-fit revision
+
+2026-12-08 | ChatGPT | Base 0569f3a20b70c99fb90791ea3b871ebe88771fe4. Owner requested trimming the left servo support projection and slightly rounding enclosure columns. Interpreted the latter as the two pump-side enclosure fastening lugs visible in C02d plan view. Only common base changes. Existing shell/cap source, C02d carrier and both 23T gears, rotor, axle, magnet insert, servo42°, encoder100°, rail axis90°, pump collar and hydraulic interfaces unchanged. No production release or firmware changes.
+
+## Geometry
+Subtract global X < -26 mm from common base (Z28..70), including the left tower/rib projection. Existing servo pilots remain at original coordinates; nearest near-ear pilot edge to new cut plane nominal10.343 mm. Cut is remote from the rail and hydraulic mounting holes. Apply R1.5 rounding in XY to the two outward corners of each of the two pump-side enclosure lugs, via hull of unchanged inboard rectangular portion and two Ø3 cylinders. Lug external extrema X58.01258..64.01258, Y centre ±4, Z29..37 unchanged. Preserve 5 mm nominal flat width of outboard screw seating face, Ø2.6 horizontal pilot axis at Y±14.5, Z33 and original 5.45 cutter depth; inboard roots and links remain. No change to actual enclosure cap columns; revise them separately if required. Radius selected as a modest candidate, not owner-measured.
+
+## Validation
+Local C02d native file Git blob 1e9aa7084d88743858151da7b43998eedfa2d5ad verified. C02e native source blob 459997fd8dbe87503bf9c01a5f153b3257deaf49 matches locally modified source. Standalone source modified identically at base. Full OpenSCAD --hardwarnings CGAL render of base passed, Simple yes; assembly CSG compiled. Trimesh: 9984 triangles, single connected watertight consistently wound solid; bounds X[-26,64.0126], Y[-27,34.1506], print Z[0,37.25]. Print dimensions90.0126×61.1506×37.25 vs C02d92.2551×61.1506×37.25. Volume23932.0003 vs24135.8375 mm³, removed203.8372 mm³ (~0.84%). No added features or altered holes; no repeat complete assembly collision sweep, stress analysis or physical fit. Earlier C02d limitations remain. Keep shell off and unpowered. Width recovery2.2425 mm is base only, not a guaranteed complete electronics enclosure reduction. No actual revised shell frozen.
+
+## Export
+Run bash export_stl.sh for base only. Standalone assembly and STL provided in chat. Reuse all other C02d parts. For any hardware fit issue use original C02d as fallback.

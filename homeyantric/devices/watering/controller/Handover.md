@@ -71,3 +71,6 @@ Owner proposes shell-aligned rails/servo cradle and shifting encoder right towar
 
 ## C02d shell-aligned 23T dry-fit trial — 2026-12-08
 Owner approved proceeding. [C02d trial](mechanical/trials/C02d_Dry_Fit/README.md) implements 23:23 gears, encoder100°, Y-aligned rails/PCB, Ø19 axial-screw neck, retained servo42° tower and shortened rails. Four replacements; rotor/axle/insert unchanged. Four watertight meshes, sampled gear and nominal clearance/insertion checks completed; tiny numerical stop contact reported, actual fasteners/strength/physical fit pending. Target enclosure120×67×145 remains provisional. Shell-off unpowered trial only. Base `f9465e59c55a66a5ac7820f48f48b546e5e63979`.
+
+## C02e profiled common base — 2026-12-08
+Owner requests left support trim and slightly rounded enclosure lugs. [C02e trial](mechanical/trials/C02e_Dry_Fit/README.md) clips global X at−26, rounds outboard lug corners R1.5, preserves axes and C02d remaining parts. Base90.0126×61.1506×37.25, full CGAL/watertight mesh and assembly CSG checked; actual strength/fit and shell pending. Only base reprint. Base `0569f3a20b70c99fb90791ea3b871ebe88771fe4`.
