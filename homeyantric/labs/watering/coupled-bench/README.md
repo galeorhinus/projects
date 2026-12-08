@@ -16,3 +16,15 @@ Build from this directory with IDF 5.2.2 active (no flash):
 Chat/terminal example for passive verification after a separately approved deployment: open the USB serial console and observe SENSOR lines only. No application command needed. This image would replace H024; do not flash automatically.
 
 Validation (Codex, 2026-12-07; base 6e1ea73c): ESP-IDF v5.2.2 ESP32-S3 build passed, app 0x3b350 bytes in a 0x100000 slot. Host gate assertions passed. Software-only; no port opened, flash, waveform measurement or physical motion test.
+
+## Unloaded GPIO4 to GPIO10 loopback
+
+Keep the servo signal, servo supply and pump disconnected. Fit only a jumper from IO4 (output) to IO10 (input; carrier row L16 in the documented antenna-up orientation). Do not connect 5 V. Loopback is an optional build configuration, not part of the earlier deployed image. Use a fresh build/config directory and add this argument to the build command above:
+
+    -D 'SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.loopback'
+
+After approved flash, observe LOOP GPIO10=0 and a stable edge count without sending commands. After a deliberately confirmed unloaded test width, expect six alternating edges, three measured high intervals at that width, two rising-edge intervals near 20000 us, and final level low. The input must have been quiet low for 250 ms first; the check includes 100 ms after TX completion. The software tolerance of 50 us is a bench screening criterion, not servo accuracy. The weak input pulldown reads low even with a missing jumper: idle alone is not evidence of a working output. Keep the servo disconnected for this test even if the waveform passes.
+
+Timestamps are taken in a GPIO interrupt on the same ESP32; interrupt latency affects accuracy. This can detect missing, extra or badly timed pulses after observer startup, not analog voltage, rise times or ROM/reset behavior before capture starts. Unexpected edges outside the test window appear in the cumulative counter; investigate before connecting a servo.
+
+Loopback validation (2026-12-07, base d393b428): IDF 5.2.2 ESP32-S3 build passed (244976 bytes); host gate tests passed. No flash or physical pulse capture in this checkpoint.

@@ -1,0 +1,5 @@
+menu "Coupled valve bench"
+config BENCH_LOOPBACK
+    bool "Measure unloaded GPIO4 at GPIO10"
+    default n
+endmenu

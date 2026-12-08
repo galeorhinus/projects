@@ -2,6 +2,7 @@
 #include <unistd.h>
 #include "as5600.h"
 #include "gate.h"
+#include "loopback.h"
 #include "driver/i2c_master.h"
 #include "driver/rmt_tx.h"
 #include "esp_random.h"
@@ -20,6 +21,9 @@ static int reg_read(void *dev, uint8_t reg, uint8_t *out, size_t n)
 
 void app_main(void)
 {
+#if CONFIG_BENCH_LOOPBACK
+    loopback_init();
+#endif
     rmt_channel_handle_t tx;
     rmt_encoder_handle_t enc;
     rmt_tx_channel_config_t t = {.gpio_num=4, .clk_src=RMT_CLK_SRC_DEFAULT,
@@ -50,6 +54,9 @@ void app_main(void)
             if (err) printf("SENSOR error=%d\n",err);
             else printf("SENSOR raw=%u deg=%.2f MD=%d ML=%d MH=%d AGC=%u magnitude=%u\n",
                 s.raw,as5600_degrees(s.raw),s.detected,s.weak,s.strong,s.agc,s.magnitude);
+#if CONFIG_BENCH_LOOPBACK
+            loopback_status();
+#endif
             next_report=now+250;
         }
         // IDF's default USB Serial/JTAG console VFS reads without blocking.
@@ -70,8 +77,17 @@ void app_main(void)
                     for (int j=0;j<3;++j) wave[j]=(rmt_symbol_word_t){
                         .level0=1,.duration0=pulse,.level1=0,.duration1=20000-pulse};
                     rmt_transmit_config_t once={.loop_count=0};
+#if CONFIG_BENCH_LOOPBACK
+                    if (!loopback_ready()) {
+                        puts("Refused: GPIO10 not idle low for 250 ms.");
+                        break;
+                    }
+#endif
                     ESP_ERROR_CHECK(rmt_transmit(tx,enc,wave,sizeof wave,&once));
                     ESP_ERROR_CHECK(rmt_tx_wait_all_done(tx,200));
+#if CONFIG_BENCH_LOOPBACK
+                    loopback_report(pulse);
+#endif
                     printf("BURST complete width_us=%u frames=3 output=idle\n",pulse);
                     break;
                 } else if (gate.pulse) printf("PREVIEW %u us; within 15 s enter CONFIRM %08X\n",gate.pulse,gate.token);
