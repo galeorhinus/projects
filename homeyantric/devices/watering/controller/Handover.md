@@ -62,3 +62,6 @@ Owner approved axial holes and conical lower hub. [C02c](mechanical/trials/C02c_
 
 ## C02d shell-axis orientation refinement — 2026-12-08
 Owner proposes shell-aligned rails/servo cradle and shifting encoder right toward90 degrees. [Study brief](mechanical/studies/C02d_Orientation/BRIEF.md) records approved investigation of 23:23 gears with independent rail and gear axes, fixed hydraulic mounts/pump and service constraints. Commit before numerical study as requested. No orientation frozen or geometry changed. Base `bdeea820ac175f019eed04bcd5d9f619a3150e19`.
+
+## C02d orientation screening results — 2026-12-08
+[45-case envelope study](mechanical/studies/C02d_Orientation/README.md) recommends encoder100°, global Y rails and shell-aligned PCB, retaining servo42° with shell-profiled cradle. Nominal third pad-to-axle sweep1.394mm, Ø19 neck/PCB1.651mm, local engaged wall Y36.2 candidate; 95/90 overlap pad/axle. Servo180 possible only with new supports, increases width; 0/90/270 blocked for sampled direct columns. No final orientation approved; actual solid CAD, fasteners, electronics and physical tests pending. Base `cdf4171607f4bdd918d5a01af38a9f0a365b5f97`.
