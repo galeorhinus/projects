@@ -74,3 +74,6 @@ Owner approved proceeding. [C02d trial](mechanical/trials/C02d_Dry_Fit/README.md
 
 ## C02e profiled common base — 2026-12-08
 Owner requests left support trim and slightly rounded enclosure lugs. [C02e trial](mechanical/trials/C02e_Dry_Fit/README.md) clips global X at−26, rounds outboard lug corners R1.5, preserves axes and C02d remaining parts. Base90.0126×61.1506×37.25, full CGAL/watertight mesh and assembly CSG checked; actual strength/fit and shell pending. Only base reprint. Base `0569f3a20b70c99fb90791ea3b871ebe88771fe4`.
+
+## C02f reinforced base and asymmetric clamp — 2026-12-08
+Owner's C02e dry-fit feedback: missing rib notch, unsupported overhang, oversized screw clearance and clamp overlap. [C02f trial](mechanical/trials/C02f_Dry_Fit/README.md) restores candidate rib relief, adds curved full-depth ribs and ear, reduces screw-tip relief to Ø3.4, shifts left clamp +7 mm and updates carrier. Two replacement meshes verified, sampled base/carrier near-zero stop contact, actual strength and fit pending. Candidate nonferromagnetic brass M2.5×6 CS axle screw, head/washer OD5.5 max candidate for rail clamps; magnetic verification pending. No other parts/shared interfaces change. Base `7991bdc42edd4ec59ce78067227beb79b776b604`.
