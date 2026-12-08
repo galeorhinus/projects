@@ -2,4 +2,6 @@
 
 Independent ESP-IDF experiments, following labs/bed-rf precedent. Proposed sequence: encoder-test, servo-test, selector-test, flow-test, load-cell-test, pump-test. H024 is the first standalone diagnostic here. The existing [servo-center bench](../servo-center/README.md) already covers servo/selector calibration and optional timed pump experiments; reuse it rather than duplicating or moving it. First agree on actual board pins and electrical safety. See ../../devices/watering/handoff/Firmware.md and ../../docs/Repository_Transition.md. Keep build artifacts and credentials out of Git; share production drivers when appropriate. Do not flash/erase without owner approval.
 
-Encoder: [H024 read-only diagnostic, wiring and operator instructions](encoder-test/README.md). Host-tested and compiled, not yet physically validated.
+Encoder: [H024 read-only diagnostic, wiring and operator instructions](encoder-test/README.md). See the lab validation record for actual stationary, wrap and manual return captures.
+
+[Coupled valve bench](coupled-bench/README.md): separate native USB app for live angle and explicitly confirmed one-shot servo commands. Not deployed.
