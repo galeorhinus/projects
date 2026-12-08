@@ -38,3 +38,7 @@ H024 lab-only interface (2026-12-06): read-only 7-bit 0x36 at 100 kHz. Human-rea
 ## Single-outlet local UI — 2026-12-07
 
 Owner requires an OLED display, status LED and buzzer on the direct single-outlet controller. Component models, voltages, GPIOs, I2C address, mounting and behavior remain open. Candidate 0.96-inch 128×64 SSD1306 I2C blue/yellow OLED (owner-supplied listing image supersedes 20×4 LCD), RGB LED, passive piezo; ensure 3.3 V-compatible logic/pull-ups or suitable level shifting, current limiting and appropriate drivers. Local indicators must not delay safety handling. Reuse in Design D is a proposal, not a new requirement for H021. See [variant register](Controller_Variants.md) and [single-outlet requirements](../controller/single-outlet/Current_Specifications.md). No existing interface changed.
+
+## P01 servo/encoder prototype — 2026-12-07
+
+Independent prototype uses candidate 26:26 gears, module1.25, centre32.5, external ratio -1.0. H021 ratio -1.4 remains released interface; do not apply H021 calibration coefficients to P01. Preserve existing hydraulic selector mounting axes and rotor key/axial interfaces. PCB/magnet hardware and field not validated. See [trial record](../controller/mechanical/trials/Servo_Encoder_P01/README.md). No firmware, GPIO or hydraulic interface change; final enclosure deferred. Coordinate actual hardware and calibration before promotion.
