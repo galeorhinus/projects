@@ -68,3 +68,6 @@ Owner proposes shell-aligned rails/servo cradle and shifting encoder right towar
 
 ## C02d enclosure dimensions — 2026-12-08
 [45-case enclosure estimate](mechanical/studies/C02d_Orientation/Enclosure_Dimensions.md) includes verified H021 fixed bounds and provisional compact electronics reserves. Encoder100/servo42 estimated118.013×65.651×145 with compact supports,118.255×65.987×145 with retained tower; servo180 estimated130.013×65.651×145. Proposed envelope target120×67×145, not final shell. Actual electronics, service, round corners and solid design pending. Base `09f6149c226d8a9144108d9b7ebd1d6bf582abb3`.
+
+## C02d shell-aligned 23T dry-fit trial — 2026-12-08
+Owner approved proceeding. [C02d trial](mechanical/trials/C02d_Dry_Fit/README.md) implements 23:23 gears, encoder100°, Y-aligned rails/PCB, Ø19 axial-screw neck, retained servo42° tower and shortened rails. Four replacements; rotor/axle/insert unchanged. Four watertight meshes, sampled gear and nominal clearance/insertion checks completed; tiny numerical stop contact reported, actual fasteners/strength/physical fit pending. Target enclosure120×67×145 remains provisional. Shell-off unpowered trial only. Base `f9465e59c55a66a5ac7820f48f48b546e5e63979`.
