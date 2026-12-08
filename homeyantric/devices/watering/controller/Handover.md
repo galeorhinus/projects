@@ -56,3 +56,6 @@ Owner confirms M3 threaded metal disc and requests one-piece flared adapter. [C0
 
 ## C02c axial through-screw bench trial — 2026-12-08
 Owner approved axial holes and conical lower hub. [C02c](mechanical/trials/C02c_Dry_Fit/README.md) uses candidate M3x20 and extended Ø22 lower hub, nominal 1 mm cover gap; watertight full mesh and sampled printed body clearances passed. **Integration blocked:** nominal M3 shank tangency to PCB and ~0.1 mm gear-root ligament; bench fastening fit only, no powered operation. Actual hardware measurement and redesign pending. C02b preserved. Base `7087bef82049cdc74dfd47cfd53497fd00fbecac`.
+
+## C02d 23T packaging study — 2026-12-08
+[Plan study](mechanical/studies/C02d_Packaging/README.md) compares 23:23 gears, existing clamp holes, 3mm shorter right rail, retained left rail and profiled carrier. Nominal right rail Y34.592 vs gear Y34.716. Existing PCB orientation limits proposed wall to ~Y37.31; optional shell-aligned PCB permits Y36 subject to support, connector and service redesign. Plan only; no solid/print revision or physical validation. Base `7cc20d9f61f9b7e2b27fc8da746a463b149f73fb`.
