@@ -53,3 +53,6 @@ Owner approved 45-degree inner flange relief to increase nominal vertical tooth 
 
 ## C02b flared one-piece adapter trial — 2026-12-08
 Owner confirms M3 threaded metal disc and requests one-piece flared adapter. [C02b trial](mechanical/trials/C02b_Dry_Fit/README.md) uses bottom-up candidate M3x4, four radial access pockets, Ø15 neck and Ø24 flare; no gear cuts. Nominal head/key sweeps and watertight mesh checked; pocket-reduced key section, short thread engagement, real wrench/hardware fit and torque capacity unverified. Unpowered trial only; C02a carrier and remaining components unchanged. Base `6510ce4d820a28e0287e236bb8f618b01646af13`.
+
+## C02c axial through-screw bench trial — 2026-12-08
+Owner approved axial holes and conical lower hub. [C02c](mechanical/trials/C02c_Dry_Fit/README.md) uses candidate M3x20 and extended Ø22 lower hub, nominal 1 mm cover gap; watertight full mesh and sampled printed body clearances passed. **Integration blocked:** nominal M3 shank tangency to PCB and ~0.1 mm gear-root ligament; bench fastening fit only, no powered operation. Actual hardware measurement and redesign pending. C02b preserved. Base `7087bef82049cdc74dfd47cfd53497fd00fbecac`.
