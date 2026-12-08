@@ -58,3 +58,5 @@ Codex, 2026-12-06: [five-profile build results](../../../docs/validation/Product
 **C02d orientation study authorized — ChatGPT, 2026-12-08, base `bdeea820ac175f019eed04bcd5d9f619a3150e19`:** [brief](../controller/mechanical/studies/C02d_Orientation/BRIEF.md) records owner proposal for shell-aligned rails/servo and rightward encoder shift. No released/shared interface change. Numerical and geometry study to follow separately.
 
 **C02d orientation results — ChatGPT, 2026-12-08, base `cdf4171607f4bdd918d5a01af38a9f0a365b5f97`:** [45-case screen](../controller/mechanical/studies/C02d_Orientation/README.md) favors encoder100° and shell-aligned rails/PCB with existing servo42°; 180° alternate at width cost. Numerical hardware envelopes only; no printable solid, released geometry or shared interface change.
+
+**C02d enclosure comparison — ChatGPT, 2026-12-08, base `09f6149c226d8a9144108d9b7ebd1d6bf582abb3`:** [45-case estimates](../controller/mechanical/studies/C02d_Orientation/Enclosure_Dimensions.md) favor 100/42 at ~118×66×145 nominal with compact electronics reserve. No final enclosure geometry or shared interface changes.

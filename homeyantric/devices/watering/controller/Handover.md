@@ -65,3 +65,6 @@ Owner proposes shell-aligned rails/servo cradle and shifting encoder right towar
 
 ## C02d orientation screening results — 2026-12-08
 [45-case envelope study](mechanical/studies/C02d_Orientation/README.md) recommends encoder100°, global Y rails and shell-aligned PCB, retaining servo42° with shell-profiled cradle. Nominal third pad-to-axle sweep1.394mm, Ø19 neck/PCB1.651mm, local engaged wall Y36.2 candidate; 95/90 overlap pad/axle. Servo180 possible only with new supports, increases width; 0/90/270 blocked for sampled direct columns. No final orientation approved; actual solid CAD, fasteners, electronics and physical tests pending. Base `cdf4171607f4bdd918d5a01af38a9f0a365b5f97`.
+
+## C02d enclosure dimensions — 2026-12-08
+[45-case enclosure estimate](mechanical/studies/C02d_Orientation/Enclosure_Dimensions.md) includes verified H021 fixed bounds and provisional compact electronics reserves. Encoder100/servo42 estimated118.013×65.651×145 with compact supports,118.255×65.987×145 with retained tower; servo180 estimated130.013×65.651×145. Proposed envelope target120×67×145, not final shell. Actual electronics, service, round corners and solid design pending. Base `09f6149c226d8a9144108d9b7ebd1d6bf582abb3`.
