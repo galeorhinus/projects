@@ -44,3 +44,6 @@ Owner requested complete overnight print set. [Trial source and validation](mech
 
 ## C01 fastener schedule — 2026-12-08
 [Fastener schedule](mechanical/trials/C01_Dry_Fit/Fastener_Schedule.md) derives candidate lengths and retention from actual C01 source, including washer stack to avoid rail screw protrusion, short PCB screws and provisional disc fastening. No geometry or release changes, physical verification pending.
+
+## C02 integrated mount trial — 2026-12-08
+Owner reports fragile C01 cartridge junction broke removing supports; requests integral servo ear gusset, side-printed integrated carrier with box columns, thicker bridge and raised magnet, concave servo-centred clearance. [C02 trial](mechanical/trials/C02_Dry_Fit/README.md) implements three replacement parts, seven total, no changes to gear/hydraulic/servo mounting datum. Full replacement mesh renders, sampled nominal insertion/retraction/extraction checks passed; physical fit, supports, screw head/field and strength pending. H021/C01 preserved. Base `d6e502d02354423695e60e02bdcbf4d69e79202c`.
