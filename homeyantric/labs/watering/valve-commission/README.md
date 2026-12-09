@@ -1,0 +1,28 @@
+# Assembled valve commissioning (VC1)
+
+Separate ESP-IDF 5.2.2 bench image; no production services, pump GPIO, automatic correction or jig profile required. The default local bench page now serves this workflow. The previous servo-center firmware and records are untouched; use /jig.html for that UART-based tool.
+
+## Operator workflow
+
+Use the dedicated ESP32-S3, encoder installed and magnet detected. Retain the validated H024 IO1 SDA / IO47 SCL, 3.3 V AS5600 wiring and shared ground. GPIO4 is the servo signal, not a power source. Disconnect the pump; do not use this app to clear a binding valve. Verify free travel unpowered with the servo disengaged. Native USB Serial/JTAG, not the UART socket used by servo-center. Output is idle at boot; opening the page does not request a move.
+
+1. For a new assembly only, index the unloaded servo at nominal 1500 us (logical 120 midpoint estimate), remove servo power and fit the horn on the nearest tooth with the chamfer toward the far end of the case. No jig measurements or reverse captures. If already indexed, skip.
+2. With the valve assembled, use a known safe starting pulse for this hardware; visually align the hole at outlet 1, trim, then save. Repeat at outlet 5. Maintain continuous encoder tracking while moving between the two. No assumed pulse direction. All pulse commands, including trims, are bounded in duration (40 frames at 50 Hz); PWM off does not guarantee that a digital servo releases or stops instantly.
+3. Test outlet 3, then 2 and 4 from both sides as needed. The firmware linearly interpolates the pulse estimate and the **signed, unwrapped encoder target** independently. A settled report describes encoder position, not verified hydraulic alignment. If visibly off, investigate geometry, play, or nonlinearity; no automatic retrimming.
+4. Export the JSON record (enter assembly ID). The live teach points are RAM-only. A reset, invalid field, read failure, ambiguous half-turn or sample gap >150 ms invalidates them. JSON is an offline record, not a deployment profile. A future production workflow needs validated persistence and turn re-registration after restart.
+
+The five outlet angles are 0/60/120/180/240; 0 is outlet 1. Different port patterns require design-specific angle tables, not merely dividing by outlet count. The firmware accepts measured endpoint encoder spans near 240 or 336 degrees for the current 1:1/28:20 gears (bench plausibility margin +/-20 degrees, not alignment acceptance). A shortest-path delta is not appropriate. Endpoint settling requires 400 ms within a three-count tracking band and a completed command. On a test move starting >24 counts off target, failure to reduce error by eight counts after 400 ms aborts output. This is a gross-motion check, not certified stall protection, and is not applied to uncalibrated manual moves. No current sensing. Keep the servo cutoff within reach.
+
+## Build and validation
+
+With IDF 5.2.2 active, from this directory:
+
+    D=$(mktemp -d)
+    idf.py -B "$D/build" -D IDF_TARGET=esp32s3 -D SDKCONFIG="$D/sdkconfig" build
+    cc -std=c11 -Wall -Wextra -Werror -Imain -I../encoder-test/components/as5600/include tests/targets.c main/model.c ../encoder-test/components/as5600/as5600.c -lm -o "$D/targets"
+    "$D/targets"
+    python3 ../../servo-center/tests/commission-smoke.py
+
+Serve the existing bench UI directory on loopback port 8765 as in the servo-center README. The VC1 page listens for protocol-specific telemetry before enabling motion. Old servo-center, H024 and coupled-bench images cannot operate it. Do not flash automatically: this standalone app uses the default single-app partition table and would replace the servo-center layout.
+
+2026-12-09, Codex, base 833611ad: clean ESP32-S3 build passed (0x384c0 bytes / 0x100000 app slot). Host tests cover both signs, both design spans, zero crossings, rejected endpoints, and all five interpolated targets. Headless Chrome simulated commissioning and legacy jig smoke tests passed. No serial port opened, hardware flashed, motion command sent, or valve/pump tested for VC1. Next gate: approved install with servo supply off, verify passive telemetry and unloaded bounded waveform/fault handling before coupled teaching.

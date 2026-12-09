@@ -10,7 +10,7 @@ From this directory:
 python3 -m http.server 8765 --bind 127.0.0.1 --directory ui
 ```
 
-Open http://127.0.0.1:8765 in desktop Chrome or Edge. Close any serial monitor, then use **Connect USB**. Use the same browser profile, host and port to recover local records. Create an assembly ID or load an existing assembly. Edits and captures autosave locally. Use **Back up draft** for recovery outside this browser; clearing site data removes local records.
+The default page is now [assembled valve commissioning](../watering/valve-commission/README.md), which requires different firmware. For this historical servo-center jig and hydraulic tool open http://127.0.0.1:8765/jig.html in desktop Chrome or Edge. Close any serial monitor, then use **Connect USB**. Use the same browser profile, host and port to recover local records. Create an assembly ID or load an existing assembly. Edits and captures autosave locally. Use **Back up draft** for recovery outside this browser; clearing site data removes local records.
 
 Output starts disabled. **Disable PWM** drives the signal low and the servo may release its holding torque. Closing the browser or disconnecting USB communications does not itself send OFF; use Disable PWM before changing the mechanical setup. Power the servo from its rated supply, share ground with the ESP32, and keep the valve unloaded for initial setup.
 

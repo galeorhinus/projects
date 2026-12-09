@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design D calibration · HomeYantric</title><link rel="stylesheet" href="style.css">
+<script defer src="profile.js"></script><script defer src="stators.js"></script><script defer src="serial.js"></script><script defer src="hydraulic.js"></script><script defer src="app.js"></script><script defer src="lab.js"></script></head>
+<body><main>
+<header><span>HomeYantric / Bench</span><a href="index.html">Valve commissioning</a><button id="connect">Connect USB</button></header>
+<h1>Selector calibration</h1>
+<p class="subtitle">Design D rotary selector · Jig v1.0i</p>
+<section class="sheet"><h2>Assembly record</h2>
+<div class="fields"><label>Sticker ID <input id="identity" placeholder="Assembly ID" maxlength="100"></label><button id="create">Create assembly</button>
+<label>Saved assemblies <select id="profiles"></select></label><label>Import JSON <input id="import" type="file" accept=".json,application/json"></label></div>
+<div class="fields"><label>Assembly name <input id="displayName" placeholder="Optional name"></label><label>Servo model <input id="model"></label><label>Operator notes <textarea id="notes" rows="2"></textarea></label></div>
+<div class="actions"><button id="saveProfile">Save</button><button id="duplicate">Duplicate as new ID</button><button id="reset">Reset readings</button></div><p id="saved"></p></section>
+
+<section class="sheet"><h2>Calibrate a mark</h2>
+<div class="fields"><label>Jig angle <select id="mark"><option>0</option><option>60</option><option selected>120</option><option>180</option><option>240</option></select></label>
+<button id="goto"></button><button id="flip">Flip estimate direction</button></div>
+<div id="marks" class="trim"></div><p id="guide"></p><div id="fine" class="trim"></div>
+<div class="fields"><button id="record">Record · increasing PWM</button><button id="reverseRecord">Record · decreasing PWM</button></div>
+<p>For new profiles, finish one alignment by increasing PWM and the other by decreasing PWM. The two capture buttons label your visual observations; neither measures the physical angle.</p>
+<div class="scroll"><table><thead><tr><th>Logical / CAD</th><th id="forwardLabel">Increasing µs</th><th id="reverseLabel">Decreasing µs</th><th>Curve µs</th><th>Hysteresis µs</th></tr></thead><tbody id="measurements"></tbody></table></div></section>
+<section class="bench">
+<div class="instrument"><div id="dial" aria-hidden="true"><i id="needle"></i><b></b></div>
+<p>Acknowledged PWM</p><output id="held">—</output><small id="pulse">GPIO4 · 50 Hz</small></div>
+<div id="controls"><label for="raw">Target pulse · µs</label>
+<div class="entry"><input id="raw" type="number" step="1" value="1500" required></div>
+<input id="slider" type="range" step="1" aria-label="Preview pulse width"><div class="scale"><span id="loLegend"></span><span id="hiLegend"></span></div>
+<div class="actions"><button id="move" data-motion>Move</button><button id="center" data-motion>Center · 1500</button></div>
+
+<div class="fields"><label>Logical angle · ° <input id="logical" type="number" value="120" min="0" max="240" step="any"></label><button id="test">Move to interpolated angle</button></div><button id="off">Disable PWM</button></div></section>
+<p id="status" role="status">Connect the ESP32 to read its current command.</p>
+<section class="sheet"><div class="fields"><label>Safe minimum · µs <input id="min" type="number" min="500" max="2500" step="1"></label><label>Safe maximum · µs <input id="max" type="number" min="500" max="2500" step="1"></label><button id="limits">Apply limits</button></div>
+<details><summary>Nominal servo angle diagnostic</summary><p>Zero commands electrical neutral. The selector idle mark has its own measured pulse.</p>
+<div class="fields"><label>Nominal offset · ° <input id="angle" type="number" min="-135" max="135" step="0.1" value="0"></label><button id="diagnostic" data-motion>Move by nominal angle</button></div></details></section>
+
+<section class="sheet"><h2>Index the disc</h2>
+<ol><li>Mount the servo in the jig and command <strong>Center · 1500</strong>.</li>
+<li>Attach the temporary pointer to the metal 25T disc. Coarsely fit the disc on the spline near the <strong>logical 120° mark (CAD 240°, shaft up)</strong>.</li>
+<li>Tighten the central retaining screw with the pointer attached. Leave the disc on this spline for the remaining steps.</li>
+<li>Tweak the pulse until the pointer matches the 120° mark, then choose <strong>Record mark</strong>.</li></ol></section>
+
+<section class="sheet"><h2>Measured response</h2><svg id="chart" viewBox="0 0 680 245" role="img" aria-label="Measured PWM by logical selector angle"></svg><label><input id="nominal" type="checkbox"> Compare nominal 270° servo slope through captured midpoint</label><div id="slopes" class="segments"></div>
+<p>Differences of 10 µs or more are flagged for review. New profiles use the mean of the directional measurements. Legacy profiles retain the primary curve.</p></section>
+<section class="sheet"><h2>Test selector positions</h2>
+<div class="fields"><label>Stator <select id="stator"></select></label></div>
+<p id="statorInfo"></p><details><summary>Create or edit stator profile</summary>
+<p>Edit the fields below and save under a unique ID. Manual logical angles override equal spacing; CAD holes are independent measurements. Travel reserve is descriptive, not extra servo travel.</p>
+<label>Stator configuration (JSON)<textarea id="statorEdit" rows="12" style="width:100%"></textarea></label><button id="saveStator">Save stator</button></details>
+<div class="fields"><label>Outlet count <select id="outlets"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+</div>
+<div class="scroll"><table><thead><tr><th>Selector</th><th>Logical angle</th><th>Predicted rotor CAD °</th><th>Stator hole CAD °</th><th>Interpolated µs</th><th>Test</th></tr></thead><tbody id="targets"></tbody></table></div></section>
+<section class="sheet"><h2>Hydraulic alignment bench</h2>
+<p>Pump support is opt-in. Keep its supply off during manual alignment. The board reports PWM, not rotor position.</p>
+<div class="fields"><label>Outlet <select id="port"></select></label><button id="alignMove">Move to target</button>
+<label>Jog µs <select id="jogStep"><option>1</option><option selected>5</option><option>10</option><option>50</option></select></label>
+<button id="jogDown">−</button><button id="jogUp">+</button></div>
+<details><summary>Experimental overrides</summary><p>Session only. Changing a transform uses known hole CAD to solve for the target; a manual outlet angle takes precedence. Reserve excludes travel above 240° minus reserve.</p>
+<div class="fields"><label>Phase ° <input id="expPhase" type="number" step="any" placeholder="Nominal"></label>
+<label>Direction <select id="expDir"><option value="">Nominal</option><option value="1">Positive</option><option value="-1">Negative</option></select></label>
+<label>Selected outlet angle ° <input id="expAngle" type="number" step="any" placeholder="Nominal"></label>
+<label>End reserve ° <input id="expReserve" type="number" step="any" placeholder="Nominal"></label><button id="applyExp">Apply override</button><button id="clearExp">Reset to nominal</button></div></details>
+<p id="alignmentInfo"></p><div class="fields"><label>Final approach <select id="approached"><option value="increasing">Increasing PWM</option><option value="decreasing">Decreasing PWM</option></select></label>
+<label>First visible µs (optional)<input id="windowFirst" type="number" step="1"></label><label>Last visible µs (optional)<input id="windowLast" type="number" step="1"></label><label>Conditions / notes <textarea id="observations"></textarea></label>
+<button id="observe">Record visually aligned opening</button></div>
+<p id="lastObservation"></p><div class="actions"><button id="resultsJson">Export bench JSON</button><button id="resultsCsv">Export observations CSV</button></div></section>
+<section class="sheet"><h2>Timed pump test</h2><p>Optional active-high MOSFET hardware only. No speed PWM. Keep a physical power cutoff within reach; the browser stop requires working USB.</p>
+<div class="fields"><button id="pumpCheck">Check pump capability</button><button id="pumpPrepare">Stop pump, move &amp; settle</button>
+<label>Duration ms <input id="duration" type="number" min="100" max="3000" step="1" value="500"></label><button id="pumpRun">Visually aligned · run pump</button><button id="pumpStop">Emergency pump stop</button></div><p id="pumpState"></p></section>
+<section class="sheet"><h2>Compare assemblies</h2><p>Five curve points, directional hysteresis and interval slopes. Outlet summaries group repeated observations by assembly, stator, outlet, approach and experimental settings. Spread is max minus min, not an accuracy rating.</p>
+<div class="scroll"><table><thead><tr><th>Assembly</th><th>Curve µs · 0/60/120/180/240°</th><th>Hysteresis µs</th><th>Interval slopes µs/°</th></tr></thead><tbody id="compare"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Assembly / stator / outlet</th><th>Approach / settings</th><th>Attempts</th><th>Mean aligned µs</th><th>Mean error °</th><th>Spread µs</th><th>Min. travel margin µs</th></tr></thead><tbody id="groups"></tbody></table></div></section>
+<section class="sheet"><h2>Production handoff</h2><p id="validation"></p><div class="fields">
+<button id="complete">Complete calibration</button><button id="json">Export JSON</button><button id="csv">Export CSV</button><button id="c">Export C arrays</button><button id="draft">Back up draft</button></div>
+<ol id="handoff" hidden><li>Leave the central screw and 25T disc untouched.</li><li>Remove only the four temporary-pointer screws.</li><li>Install the production horn adapter in the same angular orientation.</li><li>Attach sticker <strong id="sticker"></strong> to this adapter. This profile belongs to this assembly.</li></ol></section>
+</main></body></html>

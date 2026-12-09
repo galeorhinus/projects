@@ -75,7 +75,7 @@ test = """
 """
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
-    html = (ui/"index.html").read_text()
+    html = (ui/"jig.html").read_text()
     html = html.replace('<script defer src="profile.js">', '<script>'+mock+'</script><script defer src="profile.js">')
     # Run after all deferred application scripts have executed.
     html = html.replace('</body>', '<script>addEventListener("DOMContentLoaded",()=>{'+test+'});</script></body>')
