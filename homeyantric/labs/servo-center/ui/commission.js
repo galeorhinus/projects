@@ -97,15 +97,12 @@ document.querySelector('main').addEventListener('click',e=>{
     return;
   }
   if(b.dataset.test){
-    if(confirm('Move to outlet '+b.dataset.test+' with the pump disconnected?'))send('TEST '+b.dataset.test);
+    send('TEST '+b.dataset.test);
     return;
   }
   if(!['index','move'].includes(a) && !b.dataset.step)return;
   const us=b.dataset.step?state.pulse+Number(b.dataset.step):a==='index'?1500:el('width').valueAsNumber;
   if(!Number.isInteger(us)||us<500||us>2500){notify('Enter an integer pulse within 500–2500 µs and verified mechanical travel.');return;}
-  if(a==='index'){
-    if(!confirm('Move to nominal 120° (1500 µs)? Keep the shaft clear and pump disconnected. This will not clear calibration.'))return;
-  }else if(!b.dataset.step && !confirm('Command '+us+' µs? Keep the horn clear and pump disconnected.'))return;
   el('width').value=us;send('MOVE '+us,a==='index');
 });
 el('export').onclick=()=>{

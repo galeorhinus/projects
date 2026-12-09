@@ -12,7 +12,7 @@ addEventListener('DOMContentLoaded',async()=>{
   const first=button('[data-action=first]'),last=button('[data-action=last]');
   check(first.disabled && last.hidden && button('[data-test]').disabled,'offline');
   const cmds=[]; writer={write:async data=>cmds.push(new TextDecoder().decode(data).trim())};
-  window.confirm=()=>true;
+  window.confirm=msg=>!msg.toLowerCase().includes('pump');
   ingest('ACK ca13 0 0 1500 500 2500');check(first.disabled,'reject old firmware');
   ingest('VC1 STATE 1 0 0 0 500 500 32 72 0 0 0 0 0 0');
   check(first.disabled && !button('[data-action=index]').disabled,'ready');
