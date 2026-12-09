@@ -2,6 +2,7 @@
 const el = id => document.getElementById(id);
 let port, reader, writer, stream, state, lastSeen=0, pending=false, sent=0, connecting=false;
 let indexRequested=false;
+let selected=null, observation=null, syncWidth=false;
 let results=[], trial=null, waitingAck='', previousPair='';
 const angles=[0,60,120,180,240];
 const displayDeg=c=>(c*360/4096).toFixed(2)+'°';
@@ -9,6 +10,23 @@ const freshSession=()=>!!writer && !!state && performance.now()-lastSeen<900;
 const notify=text=>{el('message').textContent=text;};
 for (const [i,a] of angles.entries()) {
   const b=document.createElement('button'); b.dataset.test=i+1;b.textContent='Outlet '+(i+1)+' · '+a+'°';el('outlets').append(b);
+}
+function route(row){return (row.from??'—')+' → '+row.outlet;}
+function showHistory(){
+  const body=el('approaches');body.replaceChildren();
+  for(const row of results.slice(-12).reverse()){
+    const tr=body.insertRow();
+    for(const value of [route(row),displayDeg(row.errorCounts),
+          row.center?row.center.pulse+' µs':'—',row.center?displayDeg(row.center.raw):'—']){
+      tr.insertCell().textContent=value;
+    }
+  }
+  const centered=results.filter(r=>r.outlet===3 && r.center);
+  const via1=centered.filter(r=>r.from===1).pop(), via5=centered.filter(r=>r.from===5).pop();
+  el('comparison').textContent=via1 && via5?
+    'At visual center, 1 → 3 minus 5 → 3: '+displayDeg(via1.center.counts-via5.center.counts)+
+    ' encoder · '+(via1.center.pulse-via5.center.pulse)+' µs (latest pair).':'';
+
 }
 function render() {
   const online=freshSession(), ready=online && state.valid && !state.on && !pending;
@@ -18,8 +36,8 @@ function render() {
   el('field').textContent=online?'Magnet '+(state.status&32?'detected':'not detected')+' · '+(state.status&16?'too weak':state.status&8?'too strong':'no strength flags')+' · AGC '+state.agc:'Waiting for VC1 telemetry';
   el('reading').textContent=online?'Last commanded pulse: '+(state.pulse?state.pulse+' µs':'none')+' · Tracking '+(state.valid?'valid':'invalid'):'Use valve-commission firmware on native USB.';
   const taughtFirst=online && !!state.a, taughtLast=online && !!state.b;
-  el('step').textContent=taughtLast?'Both endpoints saved':taughtFirst?'Align outlet 5':'Align outlet 1';
-  el('hint').textContent=taughtLast?'Use the outlet buttons below to verify the valve. Clear the session to reteach.':
+  el('step').textContent=taughtLast?(selected?'Check outlet '+selected.outlet:'Choose an outlet'):taughtFirst?'Align outlet 5':'Align outlet 1';
+  el('hint').textContent=taughtLast?'Choose an outlet, wait for settling, then trim and record the visual center.':
     'Look through outlet '+(taughtFirst?'5':'1')+'. Move near it, trim until the rotor hole is centered, then save.';
   document.querySelector('[data-action="first"]').hidden=!!taughtFirst;
   document.querySelector('[data-action="last"]').hidden=!taughtFirst || taughtLast;
@@ -32,12 +50,31 @@ function render() {
   el('first').textContent=online && state.a?state.a+' µs · '+state.ac+' counts':'Not taught';
   el('last').textContent=online && state.b?state.b+' µs · '+state.bc+' counts':'Not taught';
   el('reset').disabled=!online || pending;el('export').disabled=!online || !state.b;
-  el('result').textContent=online && state.g?'Encoder target '+displayDeg(state.gc)+' · measured '+displayDeg(state.pos)+' (unwrapped) · error '+displayDeg(state.pos-state.gc)+' · '+(state.settled?'settled':'not settled'):
-    'Outlet positions are calculated from the two assembled-valve endpoints.';
+  el('outlets').hidden=!taughtLast;
+  for(const b of el('outlets').children){
+    b.setAttribute('aria-pressed',String(Number(b.dataset.test)===selected?.outlet));
+  }
+  const baseline=online && (state.g?state.gc:selected?.targetCounts);
+  el('result').textContent=online && selected && Number.isFinite(baseline)?
+    'Route '+route(selected)+' · nominal '+selected.nominal+' µs · encoder target '+displayDeg(baseline)+
+    ' · measured '+displayDeg(state.pos)+' · error '+displayDeg(state.pos-baseline)+' · '+(state.settled?'settled':'not settled'):
+    'Outlet targets come from the two saved endpoints.';
+  el('captureCenter').hidden=!taughtLast;
+  el('captureCenter').disabled=!ready || !state?.settled || !observation || !!observation.center;
+  for(const b of document.querySelectorAll('[data-step]')){
+    const next=(state?.pulse||0)+Number(b.dataset.step);
+    if(next<500 || next>2500 || (trial && !state?.settled)) b.disabled=true;
+  }
 }
 function ingest(line) {
   if(line.startsWith('VC1 ACK ')) {
-    const ack=line.slice(8); if(ack==='TEST' && waitingAck.startsWith('TEST '))trial=Number(waitingAck.slice(5));
+    const ack=line.slice(8); if(ack==='TEST' && waitingAck.startsWith('TEST ')){
+      trial=Number(waitingAck.slice(5));
+      selected={outlet:trial,from:observation?.outlet??null};
+      observation=null;
+    }
+    if(ack==='MOVE' || ack==='TEST')syncWidth=true;
+    if(ack==='OFF' || indexRequested){selected=observation=null;}
     if(ack==='MOVE' || ack==='OFF') trial=null;
     notify(({MOVE:'Pulse sent. Check physical alignment.',TEST:'Testing outlet. Observe alignment.',SAVED:'Endpoint recorded.',OFF:'PWM disabled.',INVALID_SPAN:'Sweep rejected. Check direction, gear pair and endpoint alignment.',NOT_SETTLED:'Wait for the encoder to settle before saving.'})[ack] || ack);
     if(ack==='MOVE' && indexRequested){
@@ -48,13 +85,20 @@ function ingest(line) {
     // Wait for the state report that follows the ACK before enabling buttons.
     waitingAck='';return;
   }
-  if(line.startsWith('VC1 EVENT ')){notify('Stopped: '+line.slice(10)+'. Inspect the mechanism; do not push harder.');trial=null;return;}
+  if(line.startsWith('VC1 EVENT ')){notify('Stopped: '+line.slice(10)+'. Inspect the mechanism; do not push harder.');trial=selected=observation=null;return;}
   if(!line.startsWith('VC1 STATE '))return;
   const v=line.slice(10).split(' ').map(Number);if(v.length!==14 || !v.every(Number.isSafeInteger))return;
   const [valid,on,settled,pulse,raw,pos,status,agc,a,ac,b,bc,g,gc]=v;
+  const changed=pulse!==state?.pulse;
   state={valid,on,settled,pulse,raw,pos,status,agc,a,ac,b,bc,g,gc};lastSeen=performance.now();
-  const pair=[a,ac,b,bc].join('/');if(pair!==previousPair){results=[];trial=null;previousPair=pair;}
-  if(trial && g && settled){results.push({outlet:trial,targetCounts:gc,actualCounts:pos,errorCounts:pos-gc,at:new Date().toISOString()});trial=null;}
+  const pair=[a,ac,b,bc].join('/');if(pair!==previousPair){results=[];trial=selected=observation=null;previousPair=pair;showHistory();}
+  if((syncWidth || changed) && pulse)el('width').value=pulse;
+  syncWidth=false;
+  if(selected && g){selected.nominal=g;selected.targetCounts=gc;}
+  if(trial && g && settled){
+    observation={...selected,targetCounts:gc,actualCounts:pos,errorCounts:pos-gc,at:new Date().toISOString()};
+    results.push(observation);trial=null;showHistory();
+  }
   if(!waitingAck)pending=false;render();
 }
 async function listen(r) {
@@ -68,7 +112,7 @@ async function listen(r) {
 }
 async function closeUSB(){
   try {await reader?.cancel();await stream;writer?.releaseLock();await port?.close();}
-  finally {reader=writer=port=state=null;pending=false;waitingAck='';results=[];trial=null;previousPair='';render();}
+  finally {reader=writer=port=state=null;pending=false;waitingAck='';results=[];trial=null;previousPair='';selected=observation=null;syncWidth=false;showHistory();render();}
 }
 el('usb').onclick=async()=>{
   connecting=true;render();
@@ -90,6 +134,11 @@ async function send(cmd,index=false){
 document.querySelector('main').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b || b.disabled)return;
   const a=b.dataset.action;
+  if(b.id==='captureCenter'){
+    if(!freshSession() || pending || !state.valid || !state.settled || !observation || observation.center)return;
+    observation.center={pulse:state.pulse,raw:state.raw,counts:state.pos,errorCounts:state.pos-observation.targetCounts,at:new Date().toISOString()};
+    showHistory();render();notify('Visual center recorded for '+route(observation)+'. Endpoints unchanged.');return;
+  }
   if(b.id==='off')return send('OFF');
   if(b.id==='reset')return send('RESET');
   if(a==='first' || a==='last'){
@@ -103,7 +152,7 @@ document.querySelector('main').addEventListener('click',e=>{
   if(!['index','move'].includes(a) && !b.dataset.step)return;
   const us=b.dataset.step?state.pulse+Number(b.dataset.step):a==='index'?1500:el('width').valueAsNumber;
   if(!Number.isInteger(us)||us<500||us>2500){notify('Enter an integer pulse within 500–2500 µs and verified mechanical travel.');return;}
-  el('width').value=us;send('MOVE '+us,a==='index');
+  send('MOVE '+us,a==='index');
 });
 el('export').onclick=()=>{
   const assembly=el('identity').value.trim();if(!assembly){notify('Enter an assembly ID for the report.');return;}

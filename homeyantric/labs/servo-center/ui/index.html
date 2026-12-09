@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Valve commissioning · HomeYantric</title><link rel="stylesheet" href="style.css"><script defer src="commission.js?v=3"></script></head>
+<title>Valve commissioning · HomeYantric</title><link rel="stylesheet" href="style.css?v=4"><script defer src="commission.js?v=4"></script></head>
 <body><main>
 <header><a href="index.html">HomeYantric / Bench</a><button id="usb">Connect USB</button></header>
 <h1>Calibrate the valve</h1><p class="subtitle">Assembled Design D · encoder installed · pump disconnected</p>
@@ -27,12 +27,15 @@
 <p>Reset commands the nominal midpoint (1500 µs); it does not erase endpoints or verify physical angle. After PWM is off, cut servo power and fit the nearest spline tooth without turning the shaft. If you reindex a previously taught assembly, clear the session and teach both ends again.</p>
 </details></section>
 <section class="sheet"><h2 id="step">Align outlet 1</h2><p id="hint">Look through the outlet. Move near the mark, trim until the rotor hole is centered, then save.</p>
+<div id="outlets" class="fields" aria-label="Test an outlet"></div>
+<p id="result">Teach both endpoints to calculate targets.</p>
 <div class="fields"><label>Target pulse · µs <input id="width" type="number" value="1500" min="500" max="2500" step="1"></label>
-<button data-action="move">Move to pulse</button><button data-step="-10">−10 µs</button><button data-step="-1">−1 µs</button><button data-step="1">+1 µs</button><button data-step="10">+10 µs</button></div>
+<button data-action="move">Move to pulse</button></div>
+<div class="trim" aria-label="Trim from last commanded pulse"><button data-step="-50">−50 µs</button><button data-step="-20">−20 µs</button><button data-step="-10">−10 µs</button><button data-step="10">+10 µs</button><button data-step="20">+20 µs</button><button data-step="50">+50 µs</button></div>
 <div class="fields"><button data-action="first">Save outlet 1 · 0°</button><button data-action="last">Save outlet 5 · 240°</button></div>
-</section>
-<section class="sheet"><h2>Check outlet alignment</h2><p>Once both ends are saved, select outlet 3 and check that the hole is centered. You can check 2 and 4 as well; no additional calibration points are needed.</p>
-<div class="fields" id="outlets"></div><p id="result">Teach both endpoints to calculate targets.</p>
-<details><summary>Measurements &amp; session record</summary><p>Saved outlet 1: <output id="first">Not taught</output><br>Saved outlet 5: <output id="last">Not taught</output></p><div class="fields"><label>Assembly ID <input id="identity" maxlength="80" placeholder="Servo / valve ID"></label><button id="export">Export measurements</button><button id="reset">Clear endpoints and tests</button></div>
+<button id="captureCenter" disabled>Record visual center</button></section>
+<section class="sheet"><h2>Approach readings</h2><p>Select 1 then 3, wait for settling, and trim until the hole is centered. Record that center. Repeat from 5. These readings do not change the endpoint calibration.</p>
+<div class="scroll"><table><thead><tr><th>Route</th><th>Initial error</th><th>Centered pulse</th><th>Encoder at center</th></tr></thead><tbody id="approaches"></tbody></table></div>
+<p id="comparison"></p><details><summary>Measurements &amp; session record</summary><p>Saved outlet 1: <output id="first">Not taught</output><br>Saved outlet 5: <output id="last">Not taught</output></p><div class="fields"><label>Assembly ID <input id="identity" maxlength="80" placeholder="Servo / valve ID"></label><button id="export">Export measurements</button><button id="reset">Clear endpoints and tests</button></div>
 <small>Live endpoints belong to this tracking session. Export before power-off. A tracking gap clears the teach points rather than guessing the turn.</small></details></section><footer><span>HomeYantric · local bench</span><a href="jig.html">Legacy jig &amp; hydraulic tools</a></footer>
 </main></body></html>

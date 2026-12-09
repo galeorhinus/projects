@@ -28,6 +28,30 @@ addEventListener('DOMContentLoaded',async()=>{
   button('[data-test="3"]').click();check(cmds.pop()==='VC1 TEST 3','outlet 3');
   ingest('VC1 ACK TEST');ingest('VC1 STATE 1 0 1 1495 1869 1869 32 70 690 500 2300 3231 1495 1866');
   check(results.length===1 && results[0].errorCounts===3,'settled error');
+  check(el('width').value==='1495','TEST telemetry synchronizes editable target');
+  el('width').value=1499;
+  ingest('VC1 STATE 1 0 1 1495 1869 1869 32 70 690 500 2300 3231 1495 1866');
+  check(el('width').value==='1499','idle frames preserve manual edits');
+  function testOutlet(k,us,goal,actual){
+    button('[data-test="'+k+'"]').click();check(cmds.pop()==='VC1 TEST '+k,'one test command');
+    ingest('VC1 ACK TEST');
+    ingest('VC1 STATE 1 0 1 '+us+' '+actual+' '+actual+' 32 70 690 500 2300 3231 '+us+' '+goal);
+    check(el('width').value===String(us),'pulse synced');
+  }
+  for(const [via,step,center] of [[1,20,1860],[5,-50,1850]]){
+    testOutlet(via,via===1?690:2300,via===1?500:3231,via===1?500:3231);
+    testOutlet(3,1495,1866,via===1?1762:1860);
+    button('[data-step="'+step+'"]').click();check(cmds.pop()==='VC1 MOVE '+(1495+step),'trim from acknowledged pulse');
+    ingest('VC1 ACK MOVE');
+    ingest('VC1 STATE 1 1 0 '+(1495+step)+' '+center+' '+center+' 32 70 690 500 2300 3231 0 0');
+    check(el('captureCenter').disabled,'no capture in motion');
+    ingest('VC1 STATE 1 0 1 '+(1495+step)+' '+center+' '+center+' 32 70 690 500 2300 3231 0 0');
+    el('captureCenter').click();
+    check(!cmds.length && results.at(-1).from===via && results.at(-1).center.counts===center,'capture route without sending command');
+    check(results.at(-1).errorCounts===(via===1?-104:-6),'preserve initial error');
+  }
+  check(el('comparison').textContent.includes('0.88°'),'directional comparison');
+  check([...document.querySelectorAll('[data-step]')].map(b=>b.dataset.step).join(',')==='-50,-20,-10,10,20,50','trim sizes');
   ingest('VC1 STATE 0 0 0 0 0 0 0 0 0 0 0 0 0 0');
   check(first.disabled && button('[data-test="3"]').disabled,'field loss');
   document.body.dataset.test='PASS';
