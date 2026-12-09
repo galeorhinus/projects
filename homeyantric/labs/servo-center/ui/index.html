@@ -1,14 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Valve commissioning · HomeYantric</title><link rel="stylesheet" href="style.css?v=4"><script defer src="commission.js?v=4"></script></head>
+<title>Valve commissioning · HomeYantric</title><link rel="stylesheet" href="style.css?v=5"><script defer src="commission.js?v=5"></script></head>
 <body><main>
 <header><a href="index.html">HomeYantric / Bench</a><button id="usb">Connect USB</button></header>
-<h1>Calibrate the valve</h1><p class="subtitle">Assembled Design D · encoder installed · pump disconnected</p>
+<h1>Valve bench</h1><p class="subtitle">Assembled Design D · encoder installed · pump disconnected</p>
 <section class="bench"><div class="instrument"><p>Live encoder angle</p><output id="angle">—</output><p id="field">Waiting for sensor</p></div>
 <div id="controls"><strong id="drive">Not connected</strong><p id="reading">Use the native USB port and valve-commission firmware.</p>
 <button id="off" disabled>Disable PWM</button></div></section>
 <p role="status" id="message">Bench only. Each move sends PWM for at most 0.8 s. Keep the physical cutoff accessible.</p>
-<section class="sheet"><h2>Set the horn direction</h2>
+<nav class="workflow" aria-label="Assembly workflow">
+<button data-view="initialize" aria-controls="initialize">01 · Initialize</button>
+<button data-view="calibrate" aria-controls="calibrate">02 · Calibrate</button>
+<button data-view="verify" aria-controls="verify">03 · Verify</button></nav>
+<p id="sessionStatus" role="status">Waiting for controller · endpoints unknown.</p>
+<section id="initialize" class="sheet" data-panel><small>Assembly · new or reindexed horn</small><h2>Index the horn</h2>
+<p>Skip this step if the horn is already indexed. Opening this page does not move it. If this assembly already has a live calibration, export it and explicitly clear the endpoints in Calibrate before reindexing.</p>
 <button data-action="index" disabled>Reset servo to 120°</button>
 <details id="orientation"><summary>Adapter orientation · shaft-side view</summary>
 <figure style="margin:1em 0">
@@ -25,17 +31,24 @@
 </svg>
 <figcaption>Look at the shaft, not the back of the servo. Point the large chamfer down the length of the case, away from the nearby short edge. This reference rotates with the servo; do not add the mount’s 42°.</figcaption></figure>
 <p>Reset commands the nominal midpoint (1500 µs); it does not erase endpoints or verify physical angle. After PWM is off, cut servo power and fit the nearest spline tooth without turning the shaft. If you reindex a previously taught assembly, clear the session and teach both ends again.</p>
-</details></section>
-<section class="sheet"><h2 id="step">Align outlet 1</h2><p id="hint">Look through the outlet. Move near the mark, trim until the rotor hole is centered, then save.</p>
-<div id="outlets" class="fields" aria-label="Test an outlet"></div>
-<p id="result">Teach both endpoints to calculate targets.</p>
-<div class="fields"><label>Target pulse · µs <input id="width" type="number" value="1500" min="500" max="2500" step="1"></label>
+</details><p><button data-view="calibrate">Go to Calibrate</button></p></section>
+<section id="calibrate" class="sheet" data-panel hidden><small>Assembly · teach or reteach the two end outlets</small><h2 id="step">Align outlet 1</h2><p id="hint">Look through the outlet. Move near the mark, trim until the rotor hole is centered, then save.</p>
+<div id="calTrims"><div id="manualControls"><div class="fields"><label>Target pulse · µs <input id="width" type="number" value="1500" min="500" max="2500" step="1"></label>
 <button data-action="move">Move to pulse</button></div>
 <div class="trim" aria-label="Trim from last commanded pulse"><button data-step="-50">−50 µs</button><button data-step="-20">−20 µs</button><button data-step="-10">−10 µs</button><button data-step="10">+10 µs</button><button data-step="20">+20 µs</button><button data-step="50">+50 µs</button></div>
-<div class="fields"><button data-action="first">Save outlet 1 · 0°</button><button data-action="last">Save outlet 5 · 240°</button></div>
-<button id="captureCenter" disabled>Record visual center</button></section>
-<section class="sheet"><h2>Approach readings</h2><p>Select 1 then 3, wait for settling, and trim until the hole is centered. Record that center. Repeat from 5. These readings do not change the endpoint calibration.</p>
+</div></div><div class="fields"><button data-action="first">Save outlet 1 · 0°</button><button data-action="last">Save outlet 5 · 240°</button></div>
+<p>Outlet 1: <output id="first">Unknown</output><br>Outlet 5: <output id="last">Unknown</output></p>
+<button data-view="verify">Go to Verify</button>
+<details><summary>Start a new calibration</summary><p>Clearing removes both live endpoints and this run’s readings. Export first. Simply visiting this step does not clear anything.</p><button id="reset">Clear endpoints and tests</button></details></section>
+<section id="verify" class="sheet" data-panel hidden><small>Assembly · check physical alignment</small>
+<h2>Verify outlets</h2><p id="verifyHint"></p><div id="outlets" class="fields" aria-label="Test an outlet"></div>
+<p id="result">Teach both endpoints to calculate targets.</p>
+
+<details id="analysisTools"><summary>Design diagnostics · compare approaches</summary><p>For design validation rather than routine assembly: approach outlet 3 from 1, trim to visual center and record. Repeat from 5. This measures directional variation; it never reteaches an endpoint.</p>
+<div id="verifyTrims"></div><button id="captureCenter" disabled>Record visual center</button>
 <div class="scroll"><table><thead><tr><th>Route</th><th>Initial error</th><th>Centered pulse</th><th>Encoder at center</th></tr></thead><tbody id="approaches"></tbody></table></div>
-<p id="comparison"></p><details><summary>Measurements &amp; session record</summary><p>Saved outlet 1: <output id="first">Not taught</output><br>Saved outlet 5: <output id="last">Not taught</output></p><div class="fields"><label>Assembly ID <input id="identity" maxlength="80" placeholder="Servo / valve ID"></label><button id="export">Export measurements</button><button id="reset">Clear endpoints and tests</button></div>
-<small>Live endpoints belong to this tracking session. Export before power-off. A tracking gap clears the teach points rather than guessing the turn.</small></details></section><footer><span>HomeYantric · local bench</span><a href="jig.html">Legacy jig &amp; hydraulic tools</a></footer>
+<p id="comparison"></p></details>
+<p><button data-view="calibrate">Return to Calibrate</button></p></section>
+<section class="sheet"><details><summary>Export assembly record</summary><div class="fields"><label>Assembly ID <input id="identity" maxlength="80" placeholder="Servo / valve ID"></label><button id="export">Export measurements</button></div>
+<small>Live endpoints belong to the controller tracking session. A tracking gap clears them. The last complete run in this browser tab remains exportable as a record, not a live calibration. Export before starting a different run.</small></details></section><footer><span>HomeYantric · local bench</span><a href="jig.html">Legacy jig &amp; hydraulic tools</a></footer>
 </main></body></html>

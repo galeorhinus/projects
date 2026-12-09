@@ -10,3 +10,7 @@ tr.selected{background:#e8eee2}#chart text{font:13px Menlo,monospace;fill:var(--
 #outlets button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 #captureCenter{margin-top:1em}
 #approaches td{font-variant-numeric:tabular-nums}
+.workflow{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:2rem}
+.workflow button[aria-current="step"]{background:var(--ink);color:var(--paper)}
+[data-panel][hidden]{display:none}
+#sessionStatus{font: .9rem/1.5 Menlo,monospace}

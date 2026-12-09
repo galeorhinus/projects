@@ -19,12 +19,17 @@ addEventListener('DOMContentLoaded',async()=>{
   button('[data-action=index]').click();check(cmds.pop()==='VC1 MOVE 1500','reset commands midpoint');
   ingest('VC1 ACK MOVE');check(el('orientation').open && el('message').textContent.includes('far end'),'orientation reminder');
   ingest('VC1 STATE 1 0 1 690 500 500 32 72 0 0 0 0 0 0');
+  button('nav [data-view=calibrate]').click();check(!cmds.length && !el('calibrate').hidden,'Calibrate navigation only');
   first.click();check(cmds.pop()==='VC1 FIRST','save first');
   ingest('VC1 ACK SAVED');ingest('VC1 STATE 1 0 1 690 500 500 32 72 690 500 0 0 0 0');
   check(first.hidden && !last.hidden && !last.disabled,'second endpoint');
   ingest('VC1 STATE 1 0 1 2300 3231 3231 32 72 690 500 0 0 0 0');last.click();
   check(cmds.pop()==='VC1 LAST','save last');
   ingest('VC1 ACK SAVED');ingest('VC1 STATE 1 0 1 2300 3231 3231 32 72 690 500 2300 3231 0 0');
+  for(const name of ['verify','initialize','calibrate','verify']){
+    button('nav [data-view='+name+']').click();check(!el(name).hidden && !cmds.length && state.a===690 && state.b===2300,'navigation preserves endpoints');
+  }
+  el('analysisTools').open=true;
   button('[data-test="3"]').click();check(cmds.pop()==='VC1 TEST 3','outlet 3');
   ingest('VC1 ACK TEST');ingest('VC1 STATE 1 0 1 1495 1869 1869 32 70 690 500 2300 3231 1495 1866');
   check(results.length===1 && results[0].errorCounts===3,'settled error');
@@ -54,6 +59,10 @@ addEventListener('DOMContentLoaded',async()=>{
   check([...document.querySelectorAll('[data-step]')].map(b=>b.dataset.step).join(',')==='-50,-20,-10,10,20,50','trim sizes');
   ingest('VC1 STATE 0 0 0 0 0 0 0 0 0 0 0 0 0 0');
   check(first.disabled && button('[data-test="3"]').disabled,'field loss');
+  check(!el('verify').hidden && el('export').disabled===false && snapshot.results.length>0,'loss retains view and offline record');
+  ingest('VC1 STATE 1 0 0 0 500 500 32 72 0 0 0 0 0 0');
+  check(!el('verify').hidden && el('sessionStatus').textContent.includes('lost'),'tracking recovery does not navigate');
+  lastSeen=-2000;render();check(el('sessionStatus').textContent.includes('unknown') && !el('verify').hidden,'stale telemetry is not loss');
   document.body.dataset.test='PASS';
  }catch(e){document.body.dataset.test='FAIL '+e.message}
 });

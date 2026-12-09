@@ -2,6 +2,20 @@
 const el = id => document.getElementById(id);
 let port, reader, writer, stream, state, lastSeen=0, pending=false, sent=0, connecting=false;
 let indexRequested=false;
+const views=['initialize','calibrate','verify'];
+let view=views.includes(sessionStorage.getItem('vc1.view'))?sessionStorage.getItem('vc1.view'):'initialize';
+let lostEndpoints=false, savedEndpoint=false, snapshot=null;
+try{snapshot=JSON.parse(sessionStorage.getItem('vc1.snapshot'));}catch(_){}
+function rememberRun(){
+  if(!state?.b)return;
+  snapshot={schema:'VC1',assembly:el('identity').value.trim(),at:new Date().toISOString(),angles,
+    first:{us:state.a,counts:state.ac},last:{us:state.b,counts:state.bc},results:structuredClone(results)};
+  try{sessionStorage.setItem('vc1.snapshot',JSON.stringify(snapshot));}catch(_){}
+}
+function selectView(next){
+  if(!views.includes(next))return;
+  view=next;sessionStorage.setItem('vc1.view',next);render();
+}
 let selected=null, observation=null, syncWidth=false;
 let results=[], trial=null, waitingAck='', previousPair='';
 const angles=[0,60,120,180,240];
@@ -36,20 +50,34 @@ function render() {
   el('field').textContent=online?'Magnet '+(state.status&32?'detected':'not detected')+' · '+(state.status&16?'too weak':state.status&8?'too strong':'no strength flags')+' · AGC '+state.agc:'Waiting for VC1 telemetry';
   el('reading').textContent=online?'Last commanded pulse: '+(state.pulse?state.pulse+' µs':'none')+' · Tracking '+(state.valid?'valid':'invalid'):'Use valve-commission firmware on native USB.';
   const taughtFirst=online && !!state.a, taughtLast=online && !!state.b;
-  el('step').textContent=taughtLast?(selected?'Check outlet '+selected.outlet:'Choose an outlet'):taughtFirst?'Align outlet 5':'Align outlet 1';
-  el('hint').textContent=taughtLast?'Choose an outlet, wait for settling, then trim and record the visual center.':
-    'Look through outlet '+(taughtFirst?'5':'1')+'. Move near it, trim until the rotor hole is centered, then save.';
+  for(const panel of document.querySelectorAll('[data-panel]'))panel.hidden=panel.id!==view;
+  for(const tab of document.querySelectorAll('nav [data-view]'))tab.setAttribute('aria-current',tab.dataset.view===view?'step':'false');
+  const slot=el(view==='verify'?'verifyTrims':'calTrims');
+  if(el('manualControls').parentNode!==slot)slot.append(el('manualControls'));
+  el('sessionStatus').textContent=!online?'No live telemetry · endpoint state unknown.':
+    !state.valid?'Encoder tracking interrupted · motion unavailable.':
+    taughtLast?'Assembly calibrated · both endpoints live.':
+    lostEndpoints?'Live endpoints lost · reteach in Calibrate. Reindexing the horn is not required.':
+    taughtFirst?'Calibration in progress · outlet 1 saved.':'Controller reports no taught endpoints.';
+  el('step').textContent=!online?'Calibration status unknown':!state.valid?'Waiting for tracking':taughtLast?'Endpoints taught':taughtFirst?'Align outlet 5':'Align outlet 1';
+  el('hint').textContent=!online?'Connect to see the current endpoints.':taughtLast?'Switch to Verify to check alignment. Start a new calibration only if you need to replace the endpoints.':
+    'Look through outlet '+(taughtFirst?'5':'1')+'. Trim until visually centered, then save.';
+  el('verifyHint').textContent=!online?'Waiting for controller telemetry.':!state.valid?'Tracking unavailable.':!taughtLast?'Two live endpoints are required. Go to Calibrate; initialization is not required.':'Choose an outlet, wait for settling, then check the physical hole. No additional calibration points are needed.';
   document.querySelector('[data-action="first"]').hidden=!!taughtFirst;
   document.querySelector('[data-action="last"]').hidden=!taughtFirst || taughtLast;
   el('off').disabled=!writer;
   for (const b of document.querySelectorAll('[data-action],[data-step],[data-test]')) {
-    b.disabled=!ready || (b.dataset.step && !state?.pulse) ||
+    b.disabled=!ready || (b.dataset.action==='index' && (view!=='initialize' || taughtFirst)) ||
+      (['first','last'].includes(b.dataset.action) && view!=='calibrate') ||
+      (b.dataset.test && view!=='verify') ||
+      ((b.dataset.step || b.dataset.action==='move') && (view==='initialize' || (view==='verify' && !taughtLast))) || (b.dataset.step && !state?.pulse) ||
       (['first','last'].includes(b.dataset.action) && !state?.settled) ||
       (b.dataset.action==='last' && !state?.a) || (b.dataset.test && !state?.b);
   }
-  el('first').textContent=online && state.a?state.a+' µs · '+state.ac+' counts':'Not taught';
-  el('last').textContent=online && state.b?state.b+' µs · '+state.bc+' counts':'Not taught';
-  el('reset').disabled=!online || pending;el('export').disabled=!online || !state.b;
+  el('first').textContent=online && state.a?state.a+' µs · '+state.ac+' counts':(online?'Not taught':'Unknown');
+  el('last').textContent=online && state.b?state.b+' µs · '+state.bc+' counts':(online?'Not taught':'Unknown');
+  el('reset').disabled=view!=='calibrate' || !ready || !taughtFirst;el('export').disabled=!snapshot && !taughtLast;
+  el('export').textContent=taughtLast && (results.length || !snapshot)?'Export measurements':'Export last recorded run';
   el('outlets').hidden=!taughtLast;
   for(const b of el('outlets').children){
     b.setAttribute('aria-pressed',String(Number(b.dataset.test)===selected?.outlet));
@@ -60,7 +88,7 @@ function render() {
     ' · measured '+displayDeg(state.pos)+' · error '+displayDeg(state.pos-baseline)+' · '+(state.settled?'settled':'not settled'):
     'Outlet targets come from the two saved endpoints.';
   el('captureCenter').hidden=!taughtLast;
-  el('captureCenter').disabled=!ready || !state?.settled || !observation || !!observation.center;
+  el('captureCenter').disabled=view!=='verify' || !ready || !state?.settled || !observation || !!observation.center;
   for(const b of document.querySelectorAll('[data-step]')){
     const next=(state?.pulse||0)+Number(b.dataset.step);
     if(next<500 || next>2500 || (trial && !state?.settled)) b.disabled=true;
@@ -83,21 +111,26 @@ function ingest(line) {
     }
     indexRequested=false;
     // Wait for the state report that follows the ACK before enabling buttons.
+    if(ack==='SAVED')savedEndpoint=true;
+    if(ack==='CLEARED'){state=null;lostEndpoints=false;}
     waitingAck='';return;
   }
   if(line.startsWith('VC1 EVENT ')){notify('Stopped: '+line.slice(10)+'. Inspect the mechanism; do not push harder.');trial=selected=observation=null;return;}
   if(!line.startsWith('VC1 STATE '))return;
   const v=line.slice(10).split(' ').map(Number);if(v.length!==14 || !v.every(Number.isSafeInteger))return;
   const [valid,on,settled,pulse,raw,pos,status,agc,a,ac,b,bc,g,gc]=v;
+  if(state?.a && !a)lostEndpoints=true;
+  if(a || waitingAck==='RESET')lostEndpoints=false;
   const changed=pulse!==state?.pulse;
   state={valid,on,settled,pulse,raw,pos,status,agc,a,ac,b,bc,g,gc};lastSeen=performance.now();
   const pair=[a,ac,b,bc].join('/');if(pair!==previousPair){results=[];trial=selected=observation=null;previousPair=pair;showHistory();}
+  if(savedEndpoint){rememberRun();savedEndpoint=false;}
   if((syncWidth || changed) && pulse)el('width').value=pulse;
   syncWidth=false;
   if(selected && g){selected.nominal=g;selected.targetCounts=gc;}
   if(trial && g && settled){
     observation={...selected,targetCounts:gc,actualCounts:pos,errorCounts:pos-gc,at:new Date().toISOString()};
-    results.push(observation);trial=null;showHistory();
+    results.push(observation);trial=null;rememberRun();showHistory();
   }
   if(!waitingAck)pending=false;render();
 }
@@ -133,11 +166,12 @@ async function send(cmd,index=false){
 }
 document.querySelector('main').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b || b.disabled)return;
+  if(b.dataset.view){selectView(b.dataset.view);return;}
   const a=b.dataset.action;
   if(b.id==='captureCenter'){
     if(!freshSession() || pending || !state.valid || !state.settled || !observation || observation.center)return;
     observation.center={pulse:state.pulse,raw:state.raw,counts:state.pos,errorCounts:state.pos-observation.targetCounts,at:new Date().toISOString()};
-    showHistory();render();notify('Visual center recorded for '+route(observation)+'. Endpoints unchanged.');return;
+    rememberRun();showHistory();render();notify('Visual center recorded for '+route(observation)+'. Endpoints unchanged.');return;
   }
   if(b.id==='off')return send('OFF');
   if(b.id==='reset')return send('RESET');
@@ -155,10 +189,13 @@ document.querySelector('main').addEventListener('click',e=>{
   send('MOVE '+us,a==='index');
 });
 el('export').onclick=()=>{
-  const assembly=el('identity').value.trim();if(!assembly){notify('Enter an assembly ID for the report.');return;}
-  const data={schema:'VC1',assembly,at:new Date().toISOString(),angles,first:{us:state.a,counts:state.ac},last:{us:state.b,counts:state.bc},results};
+  if(freshSession() && state.b && (results.length || !snapshot))rememberRun();
+  if(!snapshot)return;
+  const assembly=el('identity').value.trim() || snapshot.assembly;if(!assembly){notify('Enter an assembly ID for the report.');return;}
+  const data={...snapshot,assembly};
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   const link=document.createElement('a');link.href=url;link.download='valve-commission.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
+el('identity').addEventListener('change',rememberRun);
 setInterval(()=>{if(pending && performance.now()-sent>2000 && waitingAck){notify('No acknowledgement. Disconnect and verify firmware before retrying.');}render();},250);
 render();
