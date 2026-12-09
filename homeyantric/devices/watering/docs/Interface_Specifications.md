@@ -42,3 +42,7 @@ Owner requires an OLED display, status LED and buzzer on the direct single-outle
 ## P01 servo/encoder prototype — 2026-12-07
 
 Independent prototype uses candidate 26:26 gears, module1.25, centre32.5, external ratio -1.0. H021 ratio -1.4 remains released interface; do not apply H021 calibration coefficients to P01. Preserve existing hydraulic selector mounting axes and rotor key/axial interfaces. PCB/magnet hardware and field not validated. See [trial record](../controller/mechanical/trials/Servo_Encoder_P01/README.md). No firmware, GPIO or hydraulic interface change; final enclosure deferred. Coordinate actual hardware and calibration before promotion.
+
+## Actuator mutual exclusion — 2026-12-09
+
+Owner requires pump and servo never run simultaneously. Selector-equipped controller must keep pump off during repositioning, require valid settled alignment before pumping, and stop pumping before any subsequent move. Servo holding current/power-off retention under wet load not established. This is a requirement for future implementation and verification, not a change to existing simulated RPC or commissioned behavior. See [electronics power implications](../controller/electronics/Current_Specifications.md#2026-12-09--mutually-exclusive-actuator-operation).

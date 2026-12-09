@@ -46,3 +46,7 @@ Next gate: document actual breakout supply compatibility, isolated pull-ups, DIR
 ### 2026-12-09 — owner-reported reduced-voltage pump test (ChatGPT)
 
 Base `ad723045baac1336d20c2107e267815b9eb6fe1a`. Owner reports 12 V 385 diaphragm pump works at approximately 5.25 V with decent flow at ~9 ft lift. Record qualitative success and single nominal 5 V power architecture as a proposal; see [specifications](Current_Specifications.md#2026-12-09--reduced-voltage-pump-trial-owner-report) for qualification gates. No quantitative flow/current, loaded voltage, endurance or complete selector system test supplied. No design or shared interface change.
+
+### 2026-12-09 — mutually exclusive motor operation (ChatGPT)
+
+Base `be4b273b0dad7f831305e9d8aac2ae0ab3b40e73`. Owner confirmed pump and servo will never run simultaneously. Record interlock requirement and revised conditional supply budget in [specifications](Current_Specifications.md#2026-12-09--mutually-exclusive-actuator-operation); holding current and ability to remove servo power safely remain unverified. USB-C 5 V/3 A candidate, not selected; no current measurements or implementation.

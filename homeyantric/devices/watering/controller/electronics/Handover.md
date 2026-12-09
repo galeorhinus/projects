@@ -11,3 +11,5 @@ E002 photo supplement: see [carrier pin map and dimensions](Current_Specificatio
 E003: [selectable 400/830 breadboard visual model](Watering_Breadboard_E003.scad) is the current breadboard study. See latest log and specifications for limits; E002 preserved. Candidate encoder lines are logical, not approved wiring. Next gate remains physical breadboard and breakout checks.
 
 2026-12-09: [reduced-voltage pump trial](Current_Specifications.md#2026-12-09--reduced-voltage-pump-trial-owner-report) owner report supports investigation of single nominal 5 V rail. Existing nominal 12 V rating retained; qualify before changing design.
+
+2026-12-09: [mutual exclusion requirement](Current_Specifications.md#2026-12-09--mutually-exclusive-actuator-operation) confirmed by owner; use non-overlapping motor operation in future power sizing and control logic. Verify servo holding and actual peak current before selecting supply.
