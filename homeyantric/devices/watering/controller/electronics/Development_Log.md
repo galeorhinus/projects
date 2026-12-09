@@ -50,3 +50,7 @@ Base `ad723045baac1336d20c2107e267815b9eb6fe1a`. Owner reports 12 V 385 diaphrag
 ### 2026-12-09 — mutually exclusive motor operation (ChatGPT)
 
 Base `be4b273b0dad7f831305e9d8aac2ae0ab3b40e73`. Owner confirmed pump and servo will never run simultaneously. Record interlock requirement and revised conditional supply budget in [specifications](Current_Specifications.md#2026-12-09--mutually-exclusive-actuator-operation); holding current and ability to remove servo power safely remain unverified. USB-C 5 V/3 A candidate, not selected; no current measurements or implementation.
+
+### 2026-12-09 — quantitative reduced-voltage pump baseline (ChatGPT)
+
+Base `6088b9dfad4511c515c5b2fc8068ed89c04e0996`. Owner reports 750 g of water delivered in 60 s at 5.25 V, with no elevation. Approximately 750 mL/min (0.75 L/min, 45 L/h), assuming water density near 1 g/mL. The 12 V rated pump is operated at 43.75% of nominal voltage. Development supply previously identified by owner as 5.25 V / 3.5 A; this is its rated capacity, not measured pump current. Tubing, sensor/selector inclusion, priming state, terminal voltage under load, current and repeatability not specified. No quantified elevated-head performance yet; earlier ~9 ft lift report remains qualitative. Next: repeat at actual head, then with flow sensor and selector as applicable; measure startup/running current and terminal voltage, qualify 5.0 V operation for candidate USB-C supply. No production rating or interface changes. User-reported physical test; no independent measurement or firmware test.

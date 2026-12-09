@@ -13,3 +13,5 @@ E003: [selectable 400/830 breadboard visual model](Watering_Breadboard_E003.scad
 2026-12-09: [reduced-voltage pump trial](Current_Specifications.md#2026-12-09--reduced-voltage-pump-trial-owner-report) owner report supports investigation of single nominal 5 V rail. Existing nominal 12 V rating retained; qualify before changing design.
 
 2026-12-09: [mutual exclusion requirement](Current_Specifications.md#2026-12-09--mutually-exclusive-actuator-operation) confirmed by owner; use non-overlapping motor operation in future power sizing and control logic. Verify servo holding and actual peak current before selecting supply.
+
+2026-12-09: [quantitative pump baseline](Current_Specifications.md#2026-12-09--quantitative-reduced-voltage-pump-baseline): owner reports 750 g in 60 s at 5.25 V, no elevation; approximately 0.75 L/min. Current and actual-head flow remain pending.
