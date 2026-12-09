@@ -9,7 +9,7 @@ try{snapshot=JSON.parse(sessionStorage.getItem('vc1.snapshot'));}catch(_){}
 function rememberRun(){
   if(!state?.b)return;
   snapshot={schema:'VC1',assembly:el('identity').value.trim(),at:new Date().toISOString(),angles,
-    first:{us:state.a,counts:state.ac},last:{us:state.b,counts:state.bc},results:structuredClone(results)};
+    first:{us:state.a,counts:state.ac},last:{us:state.b,counts:state.bc},results:structuredClone(results),directionalTests:structuredClone(directionalTests)};
   try{sessionStorage.setItem('vc1.snapshot',JSON.stringify(snapshot));}catch(_){}
 }
 function selectView(next){
@@ -18,6 +18,41 @@ function selectView(next){
 }
 let selected=null, observation=null, syncWidth=false;
 let results=[], trial=null, waitingAck='', previousPair='';
+let syncCandidate=false, run=null, directionalTests=[], approachMessage='';
+function phasePlan(side){
+  const target=el('candidate').valueAsNumber, max=el('approachMax').valueAsNumber;
+  const low=Math.min(state?.a,state?.b), via=side==='lower'?target-200:max;
+  if(![target,max,via].every(Number.isInteger) || max>2500 || low<500 ||
+      target<low || target>max || via<low || via===target)return null;
+  return [target,via,target];
+}
+function abortRun(reason){
+  if(!run)return;
+  run=null;approachMessage='Test stopped: '+reason+'. No further moves scheduled.';
+}
+function advanceRun(){
+  if(!run)return;
+  if(!state.valid || !state.b || performance.now()-sent>5000){abortRun('tracking or timeout');return;}
+  if(!run.ack)return;
+  const i=run.positions.length, pulse=run.pulses[i];
+  if(state.pulse!==pulse){abortRun('unexpected pulse');return;}
+  if(state.on){run.active=true;return;}
+  if(!run.active || !state.settled)return;
+  const delta=state.pos-run.positions[i-1];
+  const sign=Math.sign((state.bc-state.ac)/(state.b-state.a)) * Math.sign(pulse-run.pulses[i-1]);
+  if(i && delta*sign<=3){abortRun('no clear encoder movement in the requested direction');return;}
+  run.positions.push(state.pos);
+  if(i===2){
+    const {outlet,side,pulses,positions}=run;
+    directionalTests.push({outlet,side,pulses,positions,raw:state.raw,at:new Date().toISOString()});
+    approachMessage='Outlet '+outlet+' from '+side+': '+pulses.join(' → ')+' µs. Final encoder '+displayDeg(state.raw)+'. Check visual alignment.';
+    const opposite=directionalTests.slice().reverse().find(t=>t.outlet===outlet && t.pulses[0]===pulses[0] && t.side!==side);
+    if(opposite)approachMessage+=' Compared with the last test from '+opposite.side+': '+displayDeg(state.pos-opposite.positions[2])+' difference.';
+    run=null;rememberRun();return;
+  }
+  run.active=run.ack=false;send('MOVE '+run.pulses[i+1]);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)abortRun('bench tab hidden');});
 const angles=[0,60,120,180,240];
 const displayDeg=c=>(c*360/4096).toFixed(2)+'°';
 const freshSession=()=>!!writer && !!state && performance.now()-lastSeen<900;
@@ -43,7 +78,14 @@ function showHistory(){
 
 }
 function render() {
-  const online=freshSession(), ready=online && state.valid && !state.on && !pending;
+  const online=freshSession(), ready=online && state.valid && !state.on && !pending && !run;
+  for(const b of document.querySelectorAll('[data-approach]')){
+    const steps=phasePlan(b.dataset.approach);
+    b.disabled=!ready || !state?.b || view!=='verify' || !steps;
+    b.textContent='Test from '+b.dataset.approach+(steps?' · '+steps.join(' → '):' · outside limits');
+  }
+  for(const id of ['candidate','approachMax','approachOutlet'])el(id).disabled=!!run;
+  el('approachStatus').textContent=run?'Outlet '+run.outlet+' · step '+(run.positions.length+1)+'/3 · awaiting settled '+run.pulses[run.positions.length]+' µs.':approachMessage;
   el('usb').textContent=port?'Disconnect':'Connect USB'; el('usb').disabled=connecting;
   el('drive').textContent=!online?'Awaiting valve controller':state.on?'PWM active':'PWM off';
   el('angle').textContent=online && state.valid?displayDeg(state.raw):'—';
@@ -96,8 +138,12 @@ function render() {
 }
 function ingest(line) {
   if(line.startsWith('VC1 ACK ')) {
-    const ack=line.slice(8); if(ack==='TEST' && waitingAck.startsWith('TEST ')){
-      trial=Number(waitingAck.slice(5));
+    const ack=line.slice(8); if(run){
+      if(ack==='MOVE' && waitingAck==='MOVE '+run.pulses[run.positions.length])run.ack=true;
+      else abortRun('unexpected acknowledgement: '+ack);
+    }
+    if(ack==='TEST' && waitingAck.startsWith('TEST ')){
+      syncCandidate=true;trial=Number(waitingAck.slice(5));el('approachOutlet').value=trial;
       selected={outlet:trial,from:observation?.outlet??null};
       observation=null;
     }
@@ -115,24 +161,26 @@ function ingest(line) {
     if(ack==='CLEARED'){state=null;lostEndpoints=false;}
     waitingAck='';return;
   }
-  if(line.startsWith('VC1 EVENT ')){notify('Stopped: '+line.slice(10)+'. Inspect the mechanism; do not push harder.');trial=selected=observation=null;return;}
+  if(line.startsWith('VC1 EVENT ')){abortRun(line.slice(10));notify('Stopped: '+line.slice(10)+'. Inspect the mechanism; do not push harder.');trial=selected=observation=null;return;}
   if(!line.startsWith('VC1 STATE '))return;
   const v=line.slice(10).split(' ').map(Number);if(v.length!==14 || !v.every(Number.isSafeInteger))return;
   const [valid,on,settled,pulse,raw,pos,status,agc,a,ac,b,bc,g,gc]=v;
   if(state?.a && !a)lostEndpoints=true;
   if(a || waitingAck==='RESET')lostEndpoints=false;
+  if(run && !freshSession())abortRun('telemetry gap');
   const changed=pulse!==state?.pulse;
   state={valid,on,settled,pulse,raw,pos,status,agc,a,ac,b,bc,g,gc};lastSeen=performance.now();
-  const pair=[a,ac,b,bc].join('/');if(pair!==previousPair){results=[];trial=selected=observation=null;previousPair=pair;showHistory();}
+  const pair=[a,ac,b,bc].join('/');if(pair!==previousPair){abortRun('endpoints changed');directionalTests=[];el('approachMax').value=b?Math.max(a,b):'';el('candidate').value=b?Math.round(a+(b-a)*(Number(el('approachOutlet').value)-1)/4):'';results=[];trial=selected=observation=null;previousPair=pair;showHistory();}
   if(savedEndpoint){rememberRun();savedEndpoint=false;}
   if((syncWidth || changed) && pulse)el('width').value=pulse;
   syncWidth=false;
+  if(syncCandidate && g){el('candidate').value=g;syncCandidate=false;}
   if(selected && g){selected.nominal=g;selected.targetCounts=gc;}
   if(trial && g && settled){
     observation={...selected,targetCounts:gc,actualCounts:pos,errorCounts:pos-gc,at:new Date().toISOString()};
     results.push(observation);trial=null;rememberRun();showHistory();
   }
-  if(!waitingAck)pending=false;render();
+  if(!waitingAck)pending=false;advanceRun();render();
 }
 async function listen(r) {
   let buffer='';const decoder=new TextDecoder();
@@ -141,9 +189,10 @@ async function listen(r) {
     const lines=(buffer+decoder.decode(value,{stream:true})).split('\n');buffer=lines.pop().slice(-512);
     lines.forEach(l=>ingest(l.trim()));
   }} catch(e){notify('Connection lost: '+e.message);}
-  finally {r.releaseLock();state=null;render();}
+  finally {abortRun('USB closed');r.releaseLock();state=null;render();}
 }
 async function closeUSB(){
+  abortRun('disconnected');
   try {await reader?.cancel();await stream;writer?.releaseLock();await port?.close();}
   finally {reader=writer=port=state=null;pending=false;waitingAck='';results=[];trial=null;previousPair='';selected=observation=null;syncWidth=false;showHistory();render();}
 }
@@ -162,18 +211,25 @@ async function send(cmd,index=false){
   if(!writer || (cmd!=='OFF' && (!freshSession() || pending)))return;
   indexRequested=index;pending=true;sent=performance.now();waitingAck=cmd;render();
   try{await writer.write(new TextEncoder().encode('VC1 '+cmd+'\n'));}
-  catch(e){notify(e.message);state=null;render();}
+  catch(e){abortRun('serial write failed');notify(e.message);state=null;render();}
 }
 document.querySelector('main').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b || b.disabled)return;
-  if(b.dataset.view){selectView(b.dataset.view);return;}
+  if(b.id==='off'){abortRun('PWM disabled');return send('OFF');}
+  if(b.dataset.view){abortRun('left test');selectView(b.dataset.view);return;}
+  if(run)return;
+  if(b.dataset.approach){
+    const side=b.dataset.approach,pulses=phasePlan(side);
+    if(!pulses || !freshSession() || !state.valid || !state.b || state.on || pending)return;
+    run={outlet:Number(el('approachOutlet').value),side,pulses,positions:[],ack:false,active:false};
+    trial=observation=selected=null;send('MOVE '+pulses[0]);return;
+  }
   const a=b.dataset.action;
   if(b.id==='captureCenter'){
     if(!freshSession() || pending || !state.valid || !state.settled || !observation || observation.center)return;
     observation.center={pulse:state.pulse,raw:state.raw,counts:state.pos,errorCounts:state.pos-observation.targetCounts,at:new Date().toISOString()};
     rememberRun();showHistory();render();notify('Visual center recorded for '+route(observation)+'. Endpoints unchanged.');return;
   }
-  if(b.id==='off')return send('OFF');
   if(b.id==='reset')return send('RESET');
   if(a==='first' || a==='last'){
     send(a.toUpperCase());
@@ -197,5 +253,9 @@ el('export').onclick=()=>{
   const link=document.createElement('a');link.href=url;link.download='valve-commission.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 el('identity').addEventListener('change',rememberRun);
-setInterval(()=>{if(pending && performance.now()-sent>2000 && waitingAck){notify('No acknowledgement. Disconnect and verify firmware before retrying.');}render();},250);
+for(const id of ['candidate','approachMax','approachOutlet'])el(id).oninput=()=>{
+  if(id==='approachOutlet' && state?.b)el('candidate').value=Math.round(state.a+(state.b-state.a)*(Number(el(id).value)-1)/4);
+  approachMessage='';render();
+};
+setInterval(()=>{if(run && (!freshSession() || performance.now()-sent>5000))abortRun('telemetry or settle timeout');if(pending && performance.now()-sent>2000 && waitingAck){notify('No acknowledgement. Disconnect and verify firmware before retrying.');}render();},250);
 render();

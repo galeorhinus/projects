@@ -57,6 +57,23 @@ addEventListener('DOMContentLoaded',async()=>{
   }
   check(el('comparison').textContent.includes('0.88°'),'directional comparison');
   check([...document.querySelectorAll('[data-step]')].map(b=>b.dataset.step).join(',')==='-50,-20,-10,10,20,50','trim sizes');
+  const lower=button('[data-approach=lower]'),higher=button('[data-approach=higher]');
+  el('approachOutlet').value=5;el('candidate').value=2300;el('approachMax').value=2400;render();
+  function leg(us,pos){
+    check(cmds.shift()==='VC1 MOVE '+us && !cmds.length,'only expected move '+us);
+    ingest('VC1 ACK MOVE');
+    const frame=' '+us+' '+pos+' '+pos+' 32 70 690 500 2300 3231 0 0';
+    ingest('VC1 STATE 1 1 0'+frame);check(!cmds.length,'no next move while active');
+    ingest('VC1 STATE 1 0 1'+frame);
+  }
+  lower.click();leg(2300,3231);leg(2100,2900);leg(2300,3227);
+  check(!cmds.length && snapshot.directionalTests.at(-1).positions[2]===3227,'record lower approach');
+  el('candidate').value=2320;render();higher.click();leg(2320,3240);leg(2400,3350);leg(2320,3250);
+  check(!cmds.length && snapshot.directionalTests.at(-1).outlet===5 && el('candidate').value==='2320','repeat with edited pulse');
+  lower.click();leg(2320,3250);leg(2120,3251);check(!cmds.length && !run && directionalTests.length===2,'blocked excursion stops');
+  lower.click();check(cmds.pop()==='VC1 MOVE 2320','started');el('off').click();
+  check(!run && cmds.pop()==='VC1 OFF','cancel');ingest('VC1 ACK OFF');
+  el('candidate').value=2400;render();check(higher.disabled,'cannot approach from equal maximum');
   ingest('VC1 STATE 0 0 0 0 0 0 0 0 0 0 0 0 0 0');
   check(first.disabled && button('[data-test="3"]').disabled,'field loss');
   check(!el('verify').hidden && el('export').disabled===false && snapshot.results.length>0,'loss retains view and offline record');

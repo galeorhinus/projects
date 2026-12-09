@@ -44,6 +44,14 @@
 <h2>Verify outlets</h2><p id="verifyHint"></p><div id="outlets" class="fields" aria-label="Test an outlet"></div>
 <p id="result">Teach both endpoints to calculate targets.</p>
 
+<fieldset><legend>Test a pulse from both directions</legend>
+<div class="fields"><label>Outlet <select id="approachOutlet"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label>
+<label>Test pulse · µs <input id="candidate" type="number" min="500" max="2500" step="1"></label>
+<label>Verified maximum · µs <input id="approachMax" type="number" min="500" max="2500" step="1"></label></div>
+<p>The maximum starts at the higher taught pulse. Only raise it within verified mechanical travel.</p>
+<button data-approach="lower" disabled>Test from lower</button>
+<button data-approach="higher" disabled>Test from higher</button>
+<p id="approachStatus" role="status"></p></fieldset>
 <details id="analysisTools"><summary>Design diagnostics · compare approaches</summary><p>For design validation rather than routine assembly: approach outlet 3 from 1, trim to visual center and record. Repeat from 5. This measures directional variation; it never reteaches an endpoint.</p>
 <div id="verifyTrims"></div><button id="captureCenter" disabled>Record visual center</button>
 <div class="scroll"><table><thead><tr><th>Route</th><th>Initial error</th><th>Centered pulse</th><th>Encoder at center</th></tr></thead><tbody id="approaches"></tbody></table></div>
