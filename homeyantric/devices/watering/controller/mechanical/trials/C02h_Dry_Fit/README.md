@@ -1,0 +1,12 @@
+# C02h — slotted encoder axle dry-fit trial
+
+2026-12-08 | ChatGPT | Base 9d7ea74ff0a270ba110ae00c756a6c02bc730ddf. Owner reports axle and screw rotate together during tightening; requests screwdriver notch in axle head and diameter increase by 0.1 mm. Interpret default increase as journal diameter; alternate interpretation (screw pilot diameter) supplied as separate fit candidate. No change to C02g base, carrier, gears, magnet insert, rotor, screw envelope, hydraulic or electrical interfaces. Only axle reprint.
+
+## Geometry
+Default journal Ø4.1 (was 4.0), existing driven gear bore Ø4.3 yields nominal diametral clearance0.2 instead of0.3. Head Ø5.5, thickness0.7, installed Z33.5..37.3 unchanged. Closed-end screwdriver slot nominal4.5 long ×0.9 wide ×0.4 deep, subtract rectangular box Z36.9..37.4. Candidate dimensions selected for a small flat blade; no measured tool size provided. Leaves nominal0.3mm head thickness beneath slot outside journal and0.6mm material axially between slot floor and blind pilot roof Z36.3. Do not apply high torque. Slot is accessible through driven gear before magnet insert and PCB installation. Pilot default Ø2.2; alternative axle Ø4.0 journal and Ø2.3 pilot to test easier screw insertion if diameter request meant pilot. Parametric controls allow independent selection. M2.5×4 socket-head screw, installed engagement2.4 and bottom margin0.4 remain nominal. Existing head-down print pose retained; small slot bridge on bed-facing head, inspect slicer and clean slot if necessary. No claim of strength, actual screw fit or magnetic performance.
+
+## Validation
+Locally reconstructed C02g native source verified exact Git blob8c7db901ca863cc18b0227265e47b86df1f04851. New native C02h blob0e307c34e979a7b19e9e1886ce541fd7d9340fb5. OpenSCAD --hardwarnings CGAL renders of default and alternate axle simple; assembly CSG compile passed using standalone equivalent. Trimesh4.11.1: both one connected watertight consistently wound mesh,1164 faces, bounds5.5×5.5×3.8 mm, print bottom within0.000001mm of Z0, volumes45.26147 and42.30189 mm³ respectively. Nominal fit calculation only; no physical, slicer, thread strength, torque or magnetic qualification. Use unpowered dry fit, verify free gear rotation and endplay. Retain previous C02g axle as fallback.
+
+## Export
+Run bash export_stl.sh for both fit alternatives. Default print file C02h_axle.stl; alternate C02h_axle_pilot_2p3.stl. Standalone assembly supplied in chat.

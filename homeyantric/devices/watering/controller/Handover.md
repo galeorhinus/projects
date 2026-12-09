@@ -83,3 +83,6 @@ Owner confirms only standard M3 and M2.5 socket-head cap screws are available. D
 
 ## C02g socket-head-only trial — 2026-12-08
 Owner approved socket-head-compatible models including encoder gear retention. [C02g](mechanical/trials/C02g_Dry_Fit/README.md) replaces mount3 and axle countersinks with flat seats, adds swept M3 head clearance, deepens printed axle pilot0.3, and models ordinary M2.5 PCB and M3 clamp heads. Three replacement parts; gear inset remains for printed axle, not screw. Full meshes and sampled nominal clearance checks passed with prior near-zero stop contact; clamp-to-gear min0.25mm at retreat, real screw fit and magnetic/strength tests pending. No release/shared interface change. Base `5ded8f31e434a679a54920e75e26e7ae631a0023`.
+
+## C02h slotted axle — 2026-12-08
+Owner reports axle spins during tightening; requests screwdriver notch and +0.1mm diameter. [C02h](mechanical/trials/C02h_Dry_Fit/README.md) adds closed-end4.5×0.9×0.4 slot, defaults journal4.1/pilot2.2; alternate journal4.0/pilot2.3 addresses ambiguous diameter. Only axle changes. Both meshes rendered and watertight, nominal gear clearance0.2 on default. Slot torque, printed fit and magnetic performance pending; tighten before installing magnet insert/PCB. Base `9d7ea74ff0a270ba110ae00c756a6c02bc730ddf`.
