@@ -86,3 +86,6 @@ Owner approved socket-head-compatible models including encoder gear retention. [
 
 ## C02h slotted axle — 2026-12-08
 Owner reports axle spins during tightening; requests screwdriver notch and +0.1mm diameter. [C02h](mechanical/trials/C02h_Dry_Fit/README.md) adds closed-end4.5×0.9×0.4 slot, defaults journal4.1/pilot2.2; alternate journal4.0/pilot2.3 addresses ambiguous diameter. Only axle changes. Both meshes rendered and watertight, nominal gear clearance0.2 on default. Slot torque, printed fit and magnetic performance pending; tighten before installing magnet insert/PCB. Base `9d7ea74ff0a270ba110ae00c756a6c02bc730ddf`.
+
+## C02j wider axle slot — 2026-12-08
+Owner clarified width1.3mm and depth>=0.6mm rather than deep narrow slot. [C02j](mechanical/trials/C02j_Dry_Fit/README.md) implements3.6×1.3×0.6, pilot2.4 ending Z36.2, 0.5 nominal web, journal4.1/default or4.0/alternate. Both rendered and watertight; physical grip/torque/fit untested. Supersedes C02i chat candidate. Axle only, no shared interface change. Base `14ac20562e7916e7f78094802f02f1947123056d`.
