@@ -16,6 +16,8 @@ addEventListener('DOMContentLoaded',async()=>{
   ingest('ACK ca13 0 0 1500 500 2500');check(first.disabled,'reject old firmware');
   ingest('VC1 STATE 1 0 0 0 500 500 32 72 0 0 0 0 0 0');
   check(first.disabled && !button('[data-action=index]').disabled,'ready');
+  button('[data-action=index]').click();check(cmds.pop()==='VC1 MOVE 1500','reset commands midpoint');
+  ingest('VC1 ACK MOVE');check(el('orientation').open && el('message').textContent.includes('far end'),'orientation reminder');
   ingest('VC1 STATE 1 0 1 690 500 500 32 72 0 0 0 0 0 0');
   first.click();check(cmds.pop()==='VC1 FIRST','save first');
   ingest('VC1 ACK SAVED');ingest('VC1 STATE 1 0 1 690 500 500 32 72 690 500 0 0 0 0');

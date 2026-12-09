@@ -8,7 +8,24 @@
 <div id="controls"><strong id="drive">Not connected</strong><p id="reading">Use the native USB port and valve-commission firmware.</p>
 <button id="off" disabled>Disable PWM</button></div></section>
 <p role="status" id="message">Bench only. Each move sends PWM for at most 0.8 s. Keep the physical cutoff accessible.</p>
-<details class="sheet"><summary>First assembly only · index the horn</summary><p>This is a mounting step, not a separate calibration. Before fitting the horn, command nominal midpoint. Cut servo power, then fit the nearest spline tooth so the chamfer points from the shaft toward the far end of the case. Complete assembly before teaching either outlet.</p><button data-action="index">Index at 120° · 1500 µs</button></details>
+<section class="sheet"><h2>Set the horn direction</h2>
+<button data-action="index" disabled>Reset servo to 120°</button>
+<details id="orientation"><summary>Adapter orientation · shaft-side view</summary>
+<figure style="margin:1em 0">
+<svg viewBox="0 0 390 125" style="display:block;width:100%;max-width:440px" role="img" aria-labelledby="shaftTitle shaftDesc">
+<title id="shaftTitle">Chamfer points along the servo toward the far end</title>
+<desc id="shaftDesc">Looking at the output shaft, its center is near one end of the rectangular case. Point the wide flat corner along the case centerline toward the opposite end.</desc>
+<rect x="12" y="12" width="364" height="100" rx="12" fill="#e8eee2" stroke="#183b38" stroke-width="2"/>
+<circle cx="72" cy="62" r="40" fill="#faf8ef" stroke="#738a81"/>
+<path d="M72 30 L95 53 V71 L72 94 L40 62 Z" fill="#b8c6ba" stroke="#183b38" stroke-width="2"/>
+<circle cx="72" cy="62" r="3" fill="#183b38"/>
+<path d="M95 53 V71" stroke="#b44829" stroke-width="5"/>
+<path d="M104 62 H342 m-12 -8 12 8 -12 8" fill="none" stroke="#b44829" stroke-width="3"/>
+<text x="208" y="49" text-anchor="middle" fill="#183b38" font-size="15">Toward far end of case</text>
+</svg>
+<figcaption>Look at the shaft, not the back of the servo. Point the large chamfer down the length of the case, away from the nearby short edge. This reference rotates with the servo; do not add the mount’s 42°.</figcaption></figure>
+<p>Reset commands the nominal midpoint (1500 µs); it does not erase endpoints or verify physical angle. After PWM is off, cut servo power and fit the nearest spline tooth without turning the shaft. If you reindex a previously taught assembly, clear the session and teach both ends again.</p>
+</details></section>
 <section class="sheet"><h2 id="step">Align outlet 1</h2><p id="hint">Look through the outlet. Move near the mark, trim until the rotor hole is centered, then save.</p>
 <div class="fields"><label>Target pulse · µs <input id="width" type="number" value="1500" min="500" max="2500" step="1"></label>
 <button data-action="move">Move to pulse</button><button data-step="-10">−10 µs</button><button data-step="-1">−1 µs</button><button data-step="1">+1 µs</button><button data-step="10">+10 µs</button></div>

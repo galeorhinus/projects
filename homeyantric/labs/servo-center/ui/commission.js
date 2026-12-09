@@ -1,6 +1,7 @@
 'use strict';
 const el = id => document.getElementById(id);
 let port, reader, writer, stream, state, lastSeen=0, pending=false, sent=0, connecting=false;
+let indexRequested=false;
 let results=[], trial=null, waitingAck='', previousPair='';
 const angles=[0,60,120,180,240];
 const displayDeg=c=>(c*360/4096).toFixed(2)+'°';
@@ -39,6 +40,11 @@ function ingest(line) {
     const ack=line.slice(8); if(ack==='TEST' && waitingAck.startsWith('TEST '))trial=Number(waitingAck.slice(5));
     if(ack==='MOVE' || ack==='OFF') trial=null;
     notify(({MOVE:'Pulse sent. Check physical alignment.',TEST:'Testing outlet. Observe alignment.',SAVED:'Endpoint recorded.',OFF:'PWM disabled.',INVALID_SPAN:'Sweep rejected. Check direction, gear pair and endpoint alignment.',NOT_SETTLED:'Wait for the encoder to settle before saving.'})[ack] || ack);
+    if(ack==='MOVE' && indexRequested){
+      el('orientation').open=true;
+      notify('Midpoint commanded. When PWM is off, cut servo power. Fit the adapter with its large chamfer pointing toward the far end of the case, as shown.');
+    }
+    indexRequested=false;
     // Wait for the state report that follows the ACK before enabling buttons.
     waitingAck='';return;
   }
@@ -75,9 +81,9 @@ el('usb').onclick=async()=>{
   }catch(e){notify(e.message);try{await closeUSB();}catch(_){}}
   finally{connecting=false;render();}
 };
-async function send(cmd){
+async function send(cmd,index=false){
   if(!writer || (cmd!=='OFF' && (!freshSession() || pending)))return;
-  pending=true;sent=performance.now();waitingAck=cmd;render();
+  indexRequested=index;pending=true;sent=performance.now();waitingAck=cmd;render();
   try{await writer.write(new TextEncoder().encode('VC1 '+cmd+'\n'));}
   catch(e){notify(e.message);state=null;render();}
 }
@@ -97,8 +103,10 @@ document.querySelector('main').addEventListener('click',e=>{
   if(!['index','move'].includes(a) && !b.dataset.step)return;
   const us=b.dataset.step?state.pulse+Number(b.dataset.step):a==='index'?1500:el('width').valueAsNumber;
   if(!Number.isInteger(us)||us<500||us>2500){notify('Enter an integer pulse within 500–2500 µs and verified mechanical travel.');return;}
-  if(!b.dataset.step && !confirm('Command '+us+' µs? Keep the horn clear and pump disconnected.'))return;
-  el('width').value=us;send('MOVE '+us);
+  if(a==='index'){
+    if(!confirm('Move to nominal 120° (1500 µs)? Keep the shaft clear and pump disconnected. This will not clear calibration.'))return;
+  }else if(!b.dataset.step && !confirm('Command '+us+' µs? Keep the horn clear and pump disconnected.'))return;
+  el('width').value=us;send('MOVE '+us,a==='index');
 });
 el('export').onclick=()=>{
   const assembly=el('identity').value.trim();if(!assembly){notify('Enter an assembly ID for the report.');return;}
