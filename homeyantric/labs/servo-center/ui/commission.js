@@ -91,9 +91,9 @@ document.querySelector('main').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b || b.disabled)return;
   const a=b.dataset.action;
   if(b.id==='off')return send('OFF');
-  if(b.id==='reset' && confirm('Clear both live endpoints and test results?'))return send('RESET');
+  if(b.id==='reset')return send('RESET');
   if(a==='first' || a==='last'){
-    if(confirm('Rotor hole visibly centered at outlet '+(a==='first'?1:5)+'?'))send(a.toUpperCase());
+    send(a.toUpperCase());
     return;
   }
   if(b.dataset.test){

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Valve commissioning · HomeYantric</title><link rel="stylesheet" href="style.css"><script defer src="commission.js"></script></head>
+<title>Valve commissioning · HomeYantric</title><link rel="stylesheet" href="style.css"><script defer src="commission.js?v=3"></script></head>
 <body><main>
 <header><a href="index.html">HomeYantric / Bench</a><button id="usb">Connect USB</button></header>
 <h1>Calibrate the valve</h1><p class="subtitle">Assembled Design D · encoder installed · pump disconnected</p>
@@ -33,6 +33,6 @@
 </section>
 <section class="sheet"><h2>Check outlet alignment</h2><p>Once both ends are saved, select outlet 3 and check that the hole is centered. You can check 2 and 4 as well; no additional calibration points are needed.</p>
 <div class="fields" id="outlets"></div><p id="result">Teach both endpoints to calculate targets.</p>
-<details><summary>Measurements &amp; session record</summary><p>Saved outlet 1: <output id="first">Not taught</output><br>Saved outlet 5: <output id="last">Not taught</output></p><div class="fields"><label>Assembly ID <input id="identity" maxlength="80" placeholder="Servo / valve ID"></label><button id="export">Export measurements</button><button id="reset">Clear session</button></div>
+<details><summary>Measurements &amp; session record</summary><p>Saved outlet 1: <output id="first">Not taught</output><br>Saved outlet 5: <output id="last">Not taught</output></p><div class="fields"><label>Assembly ID <input id="identity" maxlength="80" placeholder="Servo / valve ID"></label><button id="export">Export measurements</button><button id="reset">Clear endpoints and tests</button></div>
 <small>Live endpoints belong to this tracking session. Export before power-off. A tracking gap clears the teach points rather than guessing the turn.</small></details></section><footer><span>HomeYantric · local bench</span><a href="jig.html">Legacy jig &amp; hydraulic tools</a></footer>
 </main></body></html>

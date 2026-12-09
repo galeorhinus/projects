@@ -283,7 +283,8 @@ $('complete').onclick=()=>{
   try {
     C.validate(profile);
     if (profile.measured_us.some((v,i)=>profile.reverse_us[i]!==null && Math.abs(profile.reverse_us[i]-v)>=10) &&
-        !confirm('Significant backlash is flagged. Have you reviewed it and accepted this assembly?')) return;
+        !$('reviewed').checked) return notify('Review the backlash and select Accept flagged backlash.');
+    $('reviewed').checked=false;
     profile.calibrated_at=new Date().toISOString();persist();render();
   } catch(e){notify(e.message);}
 };
@@ -305,7 +306,8 @@ $('import').onchange=async e=>{
     const incoming=C.importProfile(JSON.parse(await file.text()));
     if(incoming.calibrated_at!==null) C.production(incoming);
     const old=localStorage.getItem(key(incoming.assembly_id));
-    if(old!==null && !confirm('Replace existing profile '+incoming.assembly_id+'?')) return;
+    if(old!==null && !$('replaceProfile').checked) return notify('Enable profile overwrite before importing this ID.');
+    $('replaceProfile').checked=false;
     profile=incoming;storedText=old;persist();fill();notify('Imported assembly '+profile.assembly_id+'.');
   });
 };

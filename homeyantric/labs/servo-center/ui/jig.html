@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Design D calibration · HomeYantric</title><link rel="stylesheet" href="style.css">
-<script defer src="profile.js"></script><script defer src="stators.js"></script><script defer src="serial.js"></script><script defer src="hydraulic.js"></script><script defer src="app.js"></script><script defer src="lab.js"></script></head>
+<script defer src="profile.js"></script><script defer src="stators.js"></script><script defer src="serial.js"></script><script defer src="hydraulic.js"></script><script defer src="app.js?v=3"></script><script defer src="lab.js?v=3"></script></head>
 <body><main>
 <header><span>HomeYantric / Bench</span><a href="index.html">Valve commissioning</a><button id="connect">Connect USB</button></header>
 <h1>Selector calibration</h1>
 <p class="subtitle">Design D rotary selector · Jig v1.0i</p>
 <section class="sheet"><h2>Assembly record</h2>
 <div class="fields"><label>Sticker ID <input id="identity" placeholder="Assembly ID" maxlength="100"></label><button id="create">Create assembly</button>
-<label>Saved assemblies <select id="profiles"></select></label><label>Import JSON <input id="import" type="file" accept=".json,application/json"></label></div>
+<label>Saved assemblies <select id="profiles"></select></label><label><input type="checkbox" id="replaceProfile"> Permit profile overwrite</label><label>Import JSON <input id="import" type="file" accept=".json,application/json"></label></div>
 <div class="fields"><label>Assembly name <input id="displayName" placeholder="Optional name"></label><label>Servo model <input id="model"></label><label>Operator notes <textarea id="notes" rows="2"></textarea></label></div>
-<div class="actions"><button id="saveProfile">Save</button><button id="duplicate">Duplicate as new ID</button><button id="reset">Reset readings</button></div><p id="saved"></p></section>
+<div class="actions"><button id="saveProfile">Save</button><label>New copy ID <input id="copyId" maxlength="100"></label><button id="duplicate">Duplicate as new ID</button><label><input type="checkbox" id="permitClear"> Permit clearing readings</label><button id="reset">Reset readings</button></div><p id="saved"></p></section>
 
 <section class="sheet"><h2>Calibrate a mark</h2>
 <div class="fields"><label>Jig angle <select id="mark"><option>0</option><option>60</option><option selected>120</option><option>180</option><option>240</option></select></label>
@@ -45,7 +45,7 @@
 <div class="fields"><label>Stator <select id="stator"></select></label></div>
 <p id="statorInfo"></p><details><summary>Create or edit stator profile</summary>
 <p>Edit the fields below and save under a unique ID. Manual logical angles override equal spacing; CAD holes are independent measurements. Travel reserve is descriptive, not extra servo travel.</p>
-<label>Stator configuration (JSON)<textarea id="statorEdit" rows="12" style="width:100%"></textarea></label><button id="saveStator">Save stator</button></details>
+<label>Stator configuration (JSON)<textarea id="statorEdit" rows="12" style="width:100%"></textarea></label><label><input type="checkbox" id="replaceStator"> Permit stator overwrite</label><button id="saveStator">Save stator</button></details>
 <div class="fields"><label>Outlet count <select id="outlets"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
 </div>
 <div class="scroll"><table><thead><tr><th>Selector</th><th>Logical angle</th><th>Predicted rotor CAD °</th><th>Stator hole CAD °</th><th>Interpolated µs</th><th>Test</th></tr></thead><tbody id="targets"></tbody></table></div></section>
@@ -70,6 +70,6 @@
 <div class="scroll"><table><thead><tr><th>Assembly</th><th>Curve µs · 0/60/120/180/240°</th><th>Hysteresis µs</th><th>Interval slopes µs/°</th></tr></thead><tbody id="compare"></tbody></table></div>
 <div class="scroll"><table><thead><tr><th>Assembly / stator / outlet</th><th>Approach / settings</th><th>Attempts</th><th>Mean aligned µs</th><th>Mean error °</th><th>Spread µs</th><th>Min. travel margin µs</th></tr></thead><tbody id="groups"></tbody></table></div></section>
 <section class="sheet"><h2>Production handoff</h2><p id="validation"></p><div class="fields">
-<button id="complete">Complete calibration</button><button id="json">Export JSON</button><button id="csv">Export CSV</button><button id="c">Export C arrays</button><button id="draft">Back up draft</button></div>
+<label><input type="checkbox" id="reviewed"> Accept flagged backlash</label><button id="complete">Complete calibration</button><button id="json">Export JSON</button><button id="csv">Export CSV</button><button id="c">Export C arrays</button><button id="draft">Back up draft</button></div>
 <ol id="handoff" hidden><li>Leave the central screw and 25T disc untouched.</li><li>Remove only the four temporary-pointer screws.</li><li>Install the production horn adapter in the same angular orientation.</li><li>Attach sticker <strong id="sticker"></strong> to this adapter. This profile belongs to this assembly.</li></ol></section>
 </main></body></html>

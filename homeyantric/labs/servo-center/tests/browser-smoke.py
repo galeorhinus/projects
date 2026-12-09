@@ -53,7 +53,7 @@ test = """
  }
  ok(!document.getElementById('test').disabled,'valid table');
  ok(document.getElementById('json').disabled,'export before completion');
- window.confirm=()=>true;await click('complete');ok(!document.getElementById('json').disabled,'export after completion');
+ window.confirm=window.alert=window.prompt=()=>{throw Error('Unexpected popup')};$('reviewed').checked=true;await click('complete');ok(!document.getElementById('json').disabled,'export after completion');
  ok(document.querySelectorAll('#targets tr').length===4,'outlet count');
  set('stator','D-001 R11');$('stator').onchange();
  ok(Hydraulic.target(stator,1,overrides).angle===70,'R11 logical convention');

@@ -43,7 +43,8 @@ $('saveStator').onclick=()=>{
     const s=Stators.validate(JSON.parse($('statorEdit').value));
     if(Stators.presets.some(x=>x.id===s.id))throw Error('Give your custom stator a new ID; supplied revisions are read-only.');
     const saved=JSON.parse(localStorage.getItem(customKey)||'[]');
-    if(saved.some(x=>x.id===s.id)&&!confirm('Replace this custom stator definition?'))return;
+    if(saved.some(x=>x.id===s.id)&&!$('replaceStator').checked)return notify('Enable stator overwrite first.');
+    $('replaceStator').checked=false;
     customs=saved.filter(x=>x.id!==s.id).concat(s);localStorage.setItem(customKey,JSON.stringify(customs));
     localStorage.setItem('designD.stator',s.id);initLab();render();
   }catch(e){notify(e.message);}
@@ -64,12 +65,13 @@ $('applyExp').onclick=()=>{
 $('clearExp').onclick=()=>{overrides=Hydraulic.empty();syncOverrides();render();};
 $('saveProfile').onclick=()=>{persist();render();};
 $('duplicate').onclick=()=>{
-  const id=prompt('Unique sticker ID for the draft copy:')?.trim();
-  if(!id)return;if(localStorage.getItem(key(id))!==null)return notify('ID already exists.');
+  const id=$('copyId').value.trim();
+  if(!id)return notify('Enter a new copy ID first.');if(localStorage.getItem(key(id))!==null)return notify('ID already exists.');
   profile={...structuredClone(profile),assembly_id:id,calibrated_at:null};storedText=null;persist();fill();
 };
 $('reset').onclick=()=>{
-  if(!confirm('Clear all readings for '+profile.assembly_id+'? Historical test records will be retained.'))return;
+  if(!$('permitClear').checked)return notify('Select Permit clearing readings first.');
+  $('permitClear').checked=false;
   edit(()=>Object.assign(profile,{schema_version:2,measured_us:Array(5).fill(null),reverse_us:Array(5).fill(null),pulse_direction:null,approach:'untracked'}));
 };
 function withinTest(p){
