@@ -1,3 +1,5 @@
 # Weighing platform handoff
 
-2026-12-06 | Optional sensor peripheral. Actual load-cell hardware, mounting dimensions, source and test state not imported from its separate session. Owner should record these and cable/connector requirements. Controller must support operation without weight sensing; define safe fault behavior before integration. Shared interface: ../../docs/Interface_Specifications.md.
+2026-12-10 | ChatGPT | Independent optional wired peripheral W1.0.
+
+Current [CAD](cad/Weighing_Platform_W1.0_Frame_Study.scad) is an unloaded geometry study only, two identical halves. Read [specifications](Current_Specifications.md) and [development log](Development_Log.md). User approved handle-located narrow H-frame, central HX711 in one half, wiring between halves and single cable to controller above jug. Actual load cells still unmeasured; sensor mounts, overload stops, cover/retention, cable strain relief and stability qualification pending. Do not use with filled jug yet. Controller must support operation without weight sensing; define safe fault behavior before integration. Shared interface ../../docs/Interface_Specifications.md unchanged. Next obtain sensor photographs and dimensions and verify fit of empty jug. STL binary transfer pending.
