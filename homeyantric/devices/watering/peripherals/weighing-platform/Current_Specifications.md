@@ -9,3 +9,6 @@ Two M4 stop mounting locations per half X±30/Y=-100; bore4.5, captive hex7.3 AF
 
 ## W1.2-T01 preliminary sensor geometry
 Photo readings (mm): width25.97, length25.89, sheet0.97, central tongue18.07, internal U width21.46, slot1.76, rear crossbar5.46, overall height7.63; three wires. Actual bearing plane offsets and sensor ratings unknown. Coupon slot26.4×26.3×1.3, lip1.2×2, central cavity22×4, rear ledge3, wire exit5, M2.5 pilot2.1 and candidate washer7 OD. Physical fit pending. Full W1.2 candidate: M5 stops, bottom-loaded captive nut, plastic web, recessed upper locknut; final screw length and dimensions not approved. No qualified load limit.
+
+## W1.2-T02 override
+Rail roof angle30° above bed, rise0.693 mm across1.2 mm overlap, minimum slot1.3, tip thickness1.307; all other T01 values retained. Physical printability and retention pending.
