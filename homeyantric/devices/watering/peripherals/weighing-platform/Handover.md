@@ -11,3 +11,6 @@ W1.2-T01: [single sensor unloaded coupon](cad/W1.2-T01_Sensor_Mount.scad) availa
 Latest coupon: [W1.2-T02](cad/W1.2-T02_Sensor_Mount.scad), 30° slot roof replaces T01 flat overhang. Print and unloaded fit pending. Full frame unchanged.
 
 Latest coupon [T03](cad/W1.2-T03_Sensor_Mount.scad) extends right slot through retaining column; M2.5×8 candidate screw crosses slot. Physical fit, floor clearance, retention and original bearing verification pending. Full frame W1.1 unchanged.
+
+## W1.2 integrated fit prototype — 2026-12-10
+Latest [source](cad/Weighing_Platform_W1.2.scad) integrates T03 side-entry geometry, M5 bottom-loaded captive nuts and removable covers with captive heat-shrink cable collar. Owner reports heat shrink worked, measured cable3.1 and sleeve4.7 OD; sleeve length and pull force unmeasured. Print one frame half and cover first, then unloaded sensor/fastener/cable/PCB fit; verify actual foot height and support stability before load calibration. Outer footprint preserved but lateral sensor pitch reduced to approximately64, local mount depth increased3.5, ears and cable side pod added. M5 screw length16 candidate. See specs/log for provisional dimensions and validation. Full W1.2 is not rated or commissioned. W1.1 and T01–T03 preserved. No controller-side changes; shared interface remains provisional.
