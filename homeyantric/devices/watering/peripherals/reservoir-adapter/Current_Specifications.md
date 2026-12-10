@@ -1,7 +1,7 @@
 # Reservoir adapter and refill funnel — current specifications
 
 2026-12-10 | Independent passive peripheral. All dimensions mm unless specified.
-Current physical funnel reference V3.5 (user reports worked); standalone attachment reference V2.1; current source prototype V3.9. "Measured" means user caliper measurement; "fit confirmed" means user report, not quantitative retention or hydraulic qualification. CAD defaults below are not tolerances or as-printed measurements. Do not silently change them.
+Current physical funnel reference V3.5 (user reports worked); standalone attachment reference V2.1; current source prototype V4.0. "Measured" means user caliper measurement; "fit confirmed" means user report, not quantitative retention or hydraulic qualification. CAD defaults below are not tolerances or as-printed measurements. Do not silently change them.
 
 ## Requirements and shared interfaces
 
@@ -103,6 +103,10 @@ V3.6 changed to continuous front envelope: grip length5, one midpoint rib ID9.5,
 
 V3.7 envelope, saddle, adapter and rim unchanged. Tube offset8.75, nominal radial tube clearance2.6375, lead-out radius6.5 at neck axial t0.35 tapering to 5.7 at t6. Curve and bores unchanged. Horizontal grip actual6.25864, exit X41.56287 Z7.29307, midpoint rib ID9.5. Original V3.7 hull seed geometry preserved. Sampled mesh sections demonstrate correction of internal constriction; see development log for measured distances and validation. Actual fit, push-through, retention, print supports and spillage pending.
 
-## V3.9 current CAD overrides (experimental)
+## V3.9 CAD overrides (historical rear-guide alternative)
 
 Rear-facing horizontal guide exit X=-95, Z30.5; rear saddle contacts X<=-51 lowered 3.5 mm, recess key and shoulder relief definition retained; interior drainage floor and snap-fit definitions unchanged. R25 curve, main arc161° plus descending tangent30.42644 and return arc20°; total guide centerline160.255 mm from t6. Curve bore13, OD17, collar bore10.5, single rib ID9.8 width1.5, straight collar length5. Neck offset8.75, lead-out radius6.5, bore32.3 unchanged. Rib is nominal clearance rather than interference. Rim136.56287x80 at Z70 retained; rear seed and central3 mm web added, no old front opening. Nominal exit center ~9 mm above corrected plateau, actual fit unverified. Actual mesh bounds136.5629x80x97.6556, volume195143.049 mm³. Sampled clearance and mesh checks in development log; substantial overhang increase. No wall-thickness audit, slicer, physical or hydraulic qualification. Proposed controller on jug needs separate mount, actual pump inlet position and gross weighing load verification; no new shared interface.
+
+## V4.0 current CAD overrides (experimental)
+
+V3.9 rim136.56287x80, snap-fit, shoulder profile and saddle drop3.5 retained. Oblique tube tangent10° from vertical, offset -6.7 neck-local and Y5.5 toward sidewall. R25 main120° and reverse20° arcs, guide length112.878, rear exit X=-95/Y5.5/Z32.8. Ø13 circular clearance with adaptive peaked roof (33° target at horizontal), OD17 nominal circular section with peak extension; collar ID10.5, one rib ID9.8 x1.5, grip5. Sidewall fillet and floor keel integrated, cavity occupancy increased; lid lip reserve5.2 provisional. Actual mesh136.5629x80x97.6556, solid volume212777.189 mm³. See Development_Log.md for clearance/mesh validation and residual overhangs. Support-free printing target, not verified. Physical tube feed, seating, retention, suction, refill performance and controller mounting remain pending.
