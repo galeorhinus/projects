@@ -12,3 +12,6 @@ Photo readings (mm): width25.97, length25.89, sheet0.97, central tongue18.07, in
 
 ## W1.2-T02 override
 Rail roof angle30° above bed, rise0.693 mm across1.2 mm overlap, minimum slot1.3, tip thickness1.307; all other T01 values retained. Physical printability and retention pending.
+
+## W1.2-T03 override
+Right column X11.3–20.1, Y−5 to0.2. Slot cut continues through column with 30° roof. Screw axis X12.5/Y−2.5, M2.5×8, pilot2.1, no washer required in nominal geometry. Main slot and bearing dimensions unchanged. Verify floor clearance, screw fit, sensor withdrawal and roof printability physically.

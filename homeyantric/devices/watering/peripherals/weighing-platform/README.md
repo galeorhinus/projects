@@ -6,3 +6,5 @@ Current [W1.1 unloaded frame study with overload stop provisions](cad/Weighing_P
 Latest isolated trial: [W1.2-T01 sensor mount](cad/W1.2-T01_Sensor_Mount.scad), unloaded fit only. Full frame remains W1.1 until fit verified.
 
 Latest coupon [T02 inclined roof](cad/W1.2-T02_Sensor_Mount.scad) supersedes T01 for next fit test.
+
+Latest isolated trial [T03 slotted retainer](cad/W1.2-T03_Sensor_Mount.scad), supersedes T02 for next fit test.
