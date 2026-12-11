@@ -29,3 +29,6 @@ Latest [source](cad/Weighing_Platform_W1.2.scad) integrates T03 side-entry geome
 
 ## W1.3d exposed mirrored joint — 2026-12-10
 [Source](cad/Weighing_Platform_W1.3d.scad). Owner approved exposed fastening lugs with hex recesses on both halves and four mirrored cover screws, right pair closer to cable collar. Two exact mirrored halves restored. Nominal axial tool clearance and cover/frame intersection checks passed, physical access/fastener fit and joint strength unverified. Gauge relief and load qualification blockers remain. No STL until explicit approval.
+
+## W1.3e flange, cable and hollow cover CAD review — 2026-12-10
+[Source](cad/Weighing_Platform_W1.3e.scad). Owner visual review found blocky lugs and blocked cable outlet. Rounded and lowered lugs, extended outlet relief, hollow cover and two sensor-wire notches. Added isolated underside and exploded poses. Nominal cable/PCB clearance checked; actual wire bundle, hex recess strength and fastener fit, gauge clearance, printability and load qualification pending. No STL until explicit approval.

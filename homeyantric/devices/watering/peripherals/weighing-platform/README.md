@@ -20,3 +20,5 @@ Latest [W1.3b CAD review](cad/Weighing_Platform_W1.3b.scad): mirrored closed sen
 Latest [W1.3c CAD review](cad/Weighing_Platform_W1.3c.scad) reduces cover screws to two, optional third via extra_cover_screw. STL export only after explicit approval.
 
 Latest [W1.3d CAD review](cad/Weighing_Platform_W1.3d.scad): exposed mirrored hex-recess lugs, four mirrored cover screws. No STL until explicit approval.
+
+Latest [W1.3e CAD review](cad/Weighing_Platform_W1.3e.scad) rounds lugs, opens outlet, hollows cover with wire entries and adds cover_underside/exploded views. No STL until approval.
