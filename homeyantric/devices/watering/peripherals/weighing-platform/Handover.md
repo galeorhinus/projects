@@ -38,3 +38,6 @@ Owner explicitly authorized STL exports. Same W1.3e source, no geometry modifica
 
 ## W1.3f printability CAD review — 2026-12-10
 [Source](cad/Weighing_Platform_W1.3f.scad). Owner slicer preview W1.3e shows tall tree supports and local notch supports; not a physical print. Added tapered lug/pod lead-ins, inclined sensor shoulders, lower lip chamfers, tapered stop recess entry and sensor_coupon_45/stop_section poses. Layer comparison improves at 30 degrees, not at 45 degrees; residual sensor notch support risk remains. Re-slice after explicit export approval. No STL this revision. No filled jug before qualification. W1.3e cover unchanged.
+
+## W1.4 modular side-entry cartridge CAD review — 2026-12-10
+[Source](cad/Weighing_Platform_W1.4.scad). Owner identified floating left lip in W1.3e slicer preview and requested four separate sensor blocks, chassis at45°, reversed5° taper in vertical section and horizontal insertion. Wider top/narrower bottom captures cartridge vertically; no axial taper or additional cartridge retaining screws. Nominal fit checks passed sampled withdrawal positions; actual friction, sensor relief, chassis roof strength and printability pending. No STL until explicit approval. W1.3f and W1.3e retained.

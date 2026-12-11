@@ -26,3 +26,5 @@ Latest [W1.3e CAD review](cad/Weighing_Platform_W1.3e.scad) rounds lugs, opens o
 W1.3e now explicitly approved for unloaded print trial; see [print record](W1.3e_Print_Record.md) for exact export commands, checksums and limitations. Source unchanged.
 
 Latest [W1.3f CAD review](cad/Weighing_Platform_W1.3f.scad) addresses slicer support feedback; includes sensor_coupon_45 and stop_section. Explicit approval required for STL; W1.3e cover unchanged.
+
+Latest [W1.4 modular cartridge CAD review](cad/Weighing_Platform_W1.4.scad); two chassis halves, four identical side-entry cartridges and unchanged cover. Explicit approval required before STL.
