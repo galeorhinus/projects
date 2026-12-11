@@ -41,3 +41,6 @@ Owner explicitly authorized STL exports. Same W1.3e source, no geometry modifica
 
 ## W1.4 modular side-entry cartridge CAD review — 2026-12-10
 [Source](cad/Weighing_Platform_W1.4.scad). Owner identified floating left lip in W1.3e slicer preview and requested four separate sensor blocks, chassis at45°, reversed5° taper in vertical section and horizontal insertion. Wider top/narrower bottom captures cartridge vertically; no axial taper or additional cartridge retaining screws. Nominal fit checks passed sampled withdrawal positions; actual friction, sensor relief, chassis roof strength and printability pending. No STL until explicit approval. W1.3f and W1.3e retained.
+
+## W1.4 print authorization — 2026-12-10
+Owner visually approved W1.4 and explicitly requested STLs. Four print-oriented binary STL files and complete ZIP delivered locally, unchanged source. [Print record](W1.4_Print_Record.md) gives quantities, checksums and checks. Mesh validation passed; slicer and unloaded physical fit pending. Print one cartridge first; verify fit and retention before printing all parts. No filled jug or load qualification. Repository binary import pending.
