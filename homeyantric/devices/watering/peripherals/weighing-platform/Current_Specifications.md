@@ -39,3 +39,6 @@ Lug plan corners R1.5, top chamfer0.5, height9 (was11), bolt Z4.5 (was5.5); X po
 
 ## W1.3e print authorization
 Owner approved W1.3e for printing, superseding SCAD-only status for this revision only. Print poses print_45, print_45_B, cover_underside; one each. Geometry unchanged. Approval is for unloaded physical fit, not operational load qualification. Future CAD revisions still require explicit STL approval.
+
+## W1.3f printability override
+Lead-in run24, radius1.5, lug floor0.4 (nominal tool clearance starts Z0.5), tapered cable pod lead-in height11.5. Upper sensor lands2 wide, plate slot26.4×26.4×1.3 and central18×2 relief retained; shallow shoulder0.6 over2.2 horizontal run, approximate minimum print slope29.74 degrees; lower lip opening widens0.4 per side near seat over0.4 rise, reducing unloaded retaining land only. M5 head entry transitions over1.2 mm into union of hex profile and Ø8.8 circle; nut recess and upper bearing roof retained. Cover unchanged; joint bolt axes and footprint unchanged. Sensor coupon is clipped frame region, not standalone release. Physical fit and existing loaded gauge clearance concern remain.
