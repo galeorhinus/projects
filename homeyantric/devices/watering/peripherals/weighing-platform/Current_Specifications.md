@@ -48,3 +48,6 @@ Four identical cartridges rotated into position (not mirrored); two mirrored cha
 
 ## W1.4 print authorization
 Approval for unloaded fit trial only; print_45 (1), print_45_B (1), cartridge_print (4), cover_underside (1; W1.3e cover reusable). No geometry changes. Future revisions still require explicit STL approval. Support-free printing, cartridge retention and previous gauge/stop/load concerns unresolved.
+
+## W1.4 physical fit observations — 2026-12-11
+Owner confirms satisfactory printing and qualitative cartridge-to-chassis friction fit; keep existing 5° cross-section and 0.15mm nominal horizontal clearance per side for next study. Metal frame fit slightly loose, axis and magnitude unmeasured. No new numerical fit spec or operational load qualification adopted. W1.4 remains the printed baseline; proposed W1.4a refinements are under discussion.

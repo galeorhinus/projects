@@ -44,3 +44,6 @@ Owner explicitly authorized STL exports. Same W1.3e source, no geometry modifica
 
 ## W1.4 print authorization — 2026-12-10
 Owner visually approved W1.4 and explicitly requested STLs. Four print-oriented binary STL files and complete ZIP delivered locally, unchanged source. [Print record](W1.4_Print_Record.md) gives quantities, checksums and checks. Mesh validation passed; slicer and unloaded physical fit pending. Print one cartridge first; verify fit and retention before printing all parts. No filled jug or load qualification. Repository binary import pending.
+
+## W1.4 physical print feedback — 2026-12-11
+Owner reports all parts printed as expected, cartridge-to-chassis fit good and friction judged sufficient to hold it. Preserve existing 5° dovetail and nominal 0.15mm per-side clearance. Sensor metal-frame fit slightly loose. Owner requests discussion of screwless captive sensor, shorter cartridge/pocket at unchanged sensor spacing, removal of redundant sensor relief step, tighter metal-frame fit, snug jug-handle registration and narrowed wire-channel entrances. No revised geometry or STL authorized at this discussion checkpoint. Long-term withdrawal retention, sensor functional/load tests, actual gauge clearance and overload calibration remain unverified.
