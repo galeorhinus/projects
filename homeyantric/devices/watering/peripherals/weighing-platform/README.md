@@ -12,3 +12,5 @@ Latest isolated trial [T03 slotted retainer](cad/W1.2-T03_Sensor_Mount.scad), su
 Latest full prototype: [W1.2](cad/Weighing_Platform_W1.2.scad), with T03-derived mounts, M5 stop pockets and heat-shrink cable collar. Export using pose="print" and pose="print_cover"; two identical copies of each. Unloaded fit only. 
 
 Latest [W1.3 inverted prototype](cad/Weighing_Platform_W1.3.scad); export pose print (2), print_cover (2), sensor_cap (4). Unloaded fit only. W1.2 retained.
+
+Latest CAD review [W1.3a side-entry](cad/Weighing_Platform_W1.3a.scad). Do not export STL until explicit owner approval. W1.3 preserved.

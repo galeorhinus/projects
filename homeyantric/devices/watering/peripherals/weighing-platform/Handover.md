@@ -17,3 +17,6 @@ Latest [source](cad/Weighing_Platform_W1.2.scad) integrates T03 side-entry geome
 
 ## W1.3 inverted prototype — 2026-12-10
 [Source](cad/Weighing_Platform_W1.3.scad). Owner corrected handle to flush with inverted jug base, approved bottom-down printing, raised registration, top-facing wiring and electronics and selective 30° slopes. New top-entry sensor pockets with separate screwed bearing caps are an engineering choice, not physical fit approval. Print and inspect one frame half, one cap and one cover first. Verify actual sensor bearing plane, cap load path and fastening, foot projection, stop gap and handle recess before load testing. W1.2 preserved. No controller changes.
+
+## W1.3a CAD review — 2026-12-10
+[Source](cad/Weighing_Platform_W1.3a.scad). Owner rejected inaccessible top-entry sensor caps; intact factory assembly must slide in from side without removing screws. T03 concept restored with top-access pin and open foot path. CAD review only. **Approval gate: supply SCAD only for CAD revisions; export STL only after explicit design approval. Visual review feedback is not physical test evidence.** Next review insertion, actual sensor envelope, bearing surfaces and stop clearance before export. W1.3 preserved.
