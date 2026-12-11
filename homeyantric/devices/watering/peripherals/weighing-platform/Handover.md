@@ -77,3 +77,6 @@ Owner approved W1.4h geometry and explicitly requested STL generation. [Print re
 
 ## HC02 experimental handle fit coupon — 2026-12-11
 [Coupon record](HC02_Print_Record.md). Owner approved coupon STL only: 8mm floor/trench, R5, width18 at6.5, neck15 at13.5, flare to existing18.3 throat and19.8 chamfered entry. Local render/mesh validation passed; end-down print. Test with empty jug; no production geometry change. W1.4h remains approved chassis print revision.
+
+## W1.4i owner-approved chassis print trial — 2026-12-11
+[Active CAD](cad/Weighing_Platform_W1.4i.scad), [print record](W1.4i_Print_Record.md). Owner reports HC02 widths perfect and handle snaps nicely; radius mismatch remains. Apply HC02 with provisional R6.5 clipped lower arc, keeping widths, outer geometry and other interfaces unchanged. Four valid print-oriented STL meshes delivered locally; only two chassis halves require reprint if W1.4h cartridge and cover already printed. Verify actual R6.5 fit with empty jug, slicer support requirements, sensor retention, wire clearance, stop calibration and load qualification. No physical qualification of W1.4i. W1.4 remains physically tested complete-platform baseline; HC02 physical fit feedback is coupon-only. Binary import pending.
