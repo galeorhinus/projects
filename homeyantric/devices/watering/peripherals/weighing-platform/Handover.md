@@ -50,3 +50,9 @@ Owner reports all parts printed as expected, cartridge-to-chassis fit good and f
 
 ## W1.4a compact captive cartridge CAD review — 2026-12-11
 [Source](cad/Weighing_Platform_W1.4a.scad). Owner confirmed vertical play only, lateral fit satisfactory, individual sensor wire OD0.67mm; defer snug handle registration to separate revision. Shorter rear-loaded captive cartridge, tightened vertical slot, simplified relief and intermittent tapered wire gates. Preserve proven dovetail fit, sensor pitch, existing handle register, cover and chassis print orientation. CAD only; print approval pending. Actual wire insertion, sensor fit, retention, stop calibration and load qualification pending. Previous response interrupted during checkpoint; source recovered and exact blob verified.
+
+## W1.4b cartridge end-shelf CAD review — 2026-12-11
+[Source](cad/Weighing_Platform_W1.4b.scad). Owner visual feedback: upper closed-end shelf too deep by about0.25mm; side shelves satisfactory. Extended upper relief only, lower capture and original handle registration preserved. Static source change only, no full render or physical check. No STL authorization.
+
+## W1.4c handle registration CAD review — 2026-12-11
+[Active review source](cad/Weighing_Platform_W1.4c.scad) builds cumulatively on W1.4b; W1.4 remains printed baseline. Owner requests 20mm raised registers,18.3 entry /18.8 seated internal width and90mm longitudinal clear span. Opposed split end returns leave10mm opening for wires; existing 16mm side engagement length retained. Isolated registration test solid rendered watertight in OpenSCAD OFF; complete assembly, actual handle profile/vertical seating, insertion force, printability and load qualification pending. Review the assembly and 45-degree print pose, then unloaded fit after explicit STL approval. Earlier loaded sensor clearance and insertion checks still unresolved. No filled jug use before qualification. No new shared interface.
