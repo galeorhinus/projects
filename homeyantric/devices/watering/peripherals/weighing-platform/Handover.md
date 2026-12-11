@@ -26,3 +26,6 @@ Latest [source](cad/Weighing_Platform_W1.2.scad) integrates T03 side-entry geome
 
 ## W1.3c cover fastener simplification — 2026-12-10
 [Source](cad/Weighing_Platform_W1.3c.scad). Owner approved two diagonal M2.5 screws, one per half, with optional third at cable collar disabled by default. All other W1.3b geometry unchanged. Verify cover seating and collar retention physically after CAD approval; gauge relief and prior load qualification blockers remain. No STL until explicit approval.
+
+## W1.3d exposed mirrored joint — 2026-12-10
+[Source](cad/Weighing_Platform_W1.3d.scad). Owner approved exposed fastening lugs with hex recesses on both halves and four mirrored cover screws, right pair closer to cable collar. Two exact mirrored halves restored. Nominal axial tool clearance and cover/frame intersection checks passed, physical access/fastener fit and joint strength unverified. Gauge relief and load qualification blockers remain. No STL until explicit approval.
