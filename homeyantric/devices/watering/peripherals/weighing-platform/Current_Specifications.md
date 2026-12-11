@@ -36,3 +36,6 @@ Two M2.5 locations in assembly coordinates (−10.5,−14) on A and (10.5,14) on
 
 ## W1.3e overrides
 Lug plan corners R1.5, top chamfer0.5, height9 (was11), bolt Z4.5 (was5.5); X positions, M3 recesses and grip unchanged. Nominal hex vertical ligament ~1.15 mm before local relief/chamfer; unqualified. Outlet Ø4.5 relief from X29 to42, frame flare removed to avoid overlapping facets, lid flare retained, sleeve pocket and cable interface unchanged. Cover hollow with 2mm skin, 2.5mm skirt height, nominal 1.5mm skirt walls, R3.2 screw bosses and solid cable rib. Estimated PCB headroom5.5mm from pocket floor, nominal PCB assembly height4.1, two open 8mm radiused entry notches. Prior external cover outline and 4 screw positions retained. Actual PCB, bundle routing, clamping and strength pending. SCAD only.
+
+## W1.3e print authorization
+Owner approved W1.3e for printing, superseding SCAD-only status for this revision only. Print poses print_45, print_45_B, cover_underside; one each. Geometry unchanged. Approval is for unloaded physical fit, not operational load qualification. Future CAD revisions still require explicit STL approval.

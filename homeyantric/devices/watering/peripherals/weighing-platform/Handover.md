@@ -32,3 +32,6 @@ Latest [source](cad/Weighing_Platform_W1.2.scad) integrates T03 side-entry geome
 
 ## W1.3e flange, cable and hollow cover CAD review — 2026-12-10
 [Source](cad/Weighing_Platform_W1.3e.scad). Owner visual review found blocky lugs and blocked cable outlet. Rounded and lowered lugs, extended outlet relief, hollow cover and two sensor-wire notches. Added isolated underside and exploded poses. Nominal cable/PCB clearance checked; actual wire bundle, hex recess strength and fastener fit, gauge clearance, printability and load qualification pending. No STL until explicit approval.
+
+## W1.3e unloaded print authorization — 2026-12-10
+Owner explicitly authorized STL exports. Same W1.3e source, no geometry modifications. Three print-oriented STLs delivered locally; checksums and repeatable export commands in [print record](W1.3e_Print_Record.md). Mesh checks passed. Slicer and physical tests pending. Do not load filled jug; verify sensor relief, joints, actual feet, stop clearance and calibration first. Binary repository import pending.
