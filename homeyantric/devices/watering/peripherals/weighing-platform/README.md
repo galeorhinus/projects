@@ -14,3 +14,5 @@ Latest full prototype: [W1.2](cad/Weighing_Platform_W1.2.scad), with T03-derived
 Latest [W1.3 inverted prototype](cad/Weighing_Platform_W1.3.scad); export pose print (2), print_cover (2), sensor_cap (4). Unloaded fit only. W1.2 retained.
 
 Latest CAD review [W1.3a side-entry](cad/Weighing_Platform_W1.3a.scad). Do not export STL until explicit owner approval. W1.3 preserved.
+
+Latest [W1.3b CAD review](cad/Weighing_Platform_W1.3b.scad): mirrored closed sensor housings, one central HX711, 45° print poses. No STL until owner explicitly approves. Estimated loaded gauge clearance remains open.

@@ -20,3 +20,6 @@ Latest [source](cad/Weighing_Platform_W1.2.scad) integrates T03 side-entry geome
 
 ## W1.3a CAD review — 2026-12-10
 [Source](cad/Weighing_Platform_W1.3a.scad). Owner rejected inaccessible top-entry sensor caps; intact factory assembly must slide in from side without removing screws. T03 concept restored with top-access pin and open foot path. CAD review only. **Approval gate: supply SCAD only for CAD revisions; export STL only after explicit design approval. Visual review feedback is not physical test evidence.** Next review insertion, actual sensor envelope, bearing surfaces and stop clearance before export. W1.3 preserved.
+
+## W1.3b CAD review — 2026-12-10
+[Source](cad/Weighing_Platform_W1.3b.scad). Owner approved closed side-entry mounts, flat shelves and 18×2 relief, rounded wire routes, mirrored halves, centered HX711, 45° print chamfer and footprint expansion as necessary. Current CAD review only; previous revisions preserved. Digital checks identify possible 0.16 mm interference with estimated gauge height when seated against upper shelf; actual gauge measurement and relief decision needed before load qualification. Review central structural joint, register relocation, captive collar, stop adjustment and tilted pose. No STL until explicit owner approval. No shared interface change.
