@@ -23,3 +23,6 @@ Latest [source](cad/Weighing_Platform_W1.2.scad) integrates T03 side-entry geome
 
 ## W1.3b CAD review — 2026-12-10
 [Source](cad/Weighing_Platform_W1.3b.scad). Owner approved closed side-entry mounts, flat shelves and 18×2 relief, rounded wire routes, mirrored halves, centered HX711, 45° print chamfer and footprint expansion as necessary. Current CAD review only; previous revisions preserved. Digital checks identify possible 0.16 mm interference with estimated gauge height when seated against upper shelf; actual gauge measurement and relief decision needed before load qualification. Review central structural joint, register relocation, captive collar, stop adjustment and tilted pose. No STL until explicit owner approval. No shared interface change.
+
+## W1.3c cover fastener simplification — 2026-12-10
+[Source](cad/Weighing_Platform_W1.3c.scad). Owner approved two diagonal M2.5 screws, one per half, with optional third at cable collar disabled by default. All other W1.3b geometry unchanged. Verify cover seating and collar retention physically after CAD approval; gauge relief and prior load qualification blockers remain. No STL until explicit approval.
