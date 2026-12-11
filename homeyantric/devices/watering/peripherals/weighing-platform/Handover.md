@@ -74,3 +74,6 @@ Owner reports all parts printed as expected, cartridge-to-chassis fit good and f
 
 ## W1.4h approved print export — 2026-12-11
 Owner approved W1.4h geometry and explicitly requested STL generation. [Print record](W1.4h_Print_Record.md) records four print-oriented binary STLs, exact source hash, quantities, checksums and digital validation. All meshes valid; nominal seated fit intersections checked. ZIP delivered locally with source and print record; STL binary import pending. Print one cartridge first, inspect slicer at tall register ends and wire gates, then unloaded assembly and empty-jug fit. Actual gauge envelope, sensor insertion sweep, handle fit, physical strength, overload-stop calibration and load qualification remain pending. W1.4 remains latest physically tested baseline.
+
+## HC02 experimental handle fit coupon — 2026-12-11
+[Coupon record](HC02_Print_Record.md). Owner approved coupon STL only: 8mm floor/trench, R5, width18 at6.5, neck15 at13.5, flare to existing18.3 throat and19.8 chamfered entry. Local render/mesh validation passed; end-down print. Test with empty jug; no production geometry change. W1.4h remains approved chassis print revision.

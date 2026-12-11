@@ -77,3 +77,6 @@ ChatGPT; base cd302b9040c3f61cefbe910be3131bd7a51aee88; [source](cad/Weighing_Pl
 
 ## W1.4h approved print export — 2026-12-11
 ChatGPT; base ffc695714755de650fb014e82a6c509ac1af4577; owner explicit approval for STL export. Source unchanged, local Git blob verified 8c00eeca257380951bfce941aac405954b45e5f6. OpenSCAD 2021.01 CGAL binary STL exports for print_45, print_45_B, cartridge_print and cover_underside; trimesh watertight, consistent winding, one component per file and bed Z within0.001 of zero. Nominal seated cartridge_check and cover_check empty; clearance_check with loaded_preview=true yields only two zero-volume contact surfaces at bearing Z2.8. No physical testing, full assembly insertion sweep, structural or slicer validation. [Print record](W1.4h_Print_Record.md) gives checksums and metrics. Local ZIP delivered; binary repository import pending. No shared interface changes.
+
+## HC02 experimental handle coupon export — 2026-12-11
+ChatGPT; base 4e2cca1124993787f94d94fd3bb1cc78d778c47d; [record](HC02_Print_Record.md). Derived from verified W1.4h and local HC01 crop; owner directs new cavity and authorizes coupon SCAD/STL. CGAL binary STL, watertight and single component, bed Z0. Physical fit and strength pending. Parent source and specification unchanged; no shared interface change.
