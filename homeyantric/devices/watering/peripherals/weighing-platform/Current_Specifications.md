@@ -89,3 +89,14 @@ Owner reports assembled four-sensor HX711 wiring and connection to ESP32-S3. See
 ## 2026-12-12 — WT1 diagnostic and calibration method (Claude, base `3ebbd722`)
 
 Bench calibration model: grams = (counts − tare) / factor, with factor in counts per gram of either sign, from known weights placed at the centre. Further weights check linearity against a least-squares fit through the tare. Captures that set or check a level must be steady (the two halves of the capture agree within max(5σ, 20 counts)). Corner loading compares one known weight at the centre and the four sensor corners; Stage E records zero drift and constant-load creep. See the [WT1 README](../../../../labs/watering/weight-test/README.md). No calibration, corner, linearity, drift or capacity values exist yet. The donor 10 kg gross rating is not the printed platform's capacity, and the existing mechanical load gates (stops, retention, stability, no filled jug) are unchanged.
+
+## 2026-12-12 — material and first calibration observations
+
+- **Print material:** PETG, owner-reported.
+- **First WT1 bench calibration** (524.4 g reference weight at the centre, ESP32-S3 MAC 98:88:E0:04:4A:00):
+  - factor −345.1 counts/g (Δ −180946.5 counts), about 1.61 mV/V for a 10 kg full scale;
+  - noise σ: 23.8 counts unloaded, 29.7 counts loaded, about 0.07–0.09 g per conversion.
+- **Repeatability and creep** (owner readings from the dashboard):
+  - return to zero about 0.5 g, sign not recorded;
+  - the re-placed weight read 524.1 g, then crept to 524.9 g, about 0.15 %; time span not recorded.
+- **Status:** these are single observations, not qualification. Corner loading, linearity with a second known mass, and long-term creep at a realistic load in the intended location remain open. PETG creep rises with temperature, so avoid warm placements until tested.
