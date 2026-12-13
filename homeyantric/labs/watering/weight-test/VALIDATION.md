@@ -34,3 +34,13 @@ Operator approved flashing the connected ESP32-S3 (MAC 20:6E:F1:85:5E:AC, rev v0
 - **ROM boot log:** repeated `invalid header: 0xffffff03`.
 
 **Conclusion:** the module's SPI flash does not respond, independent of the HX711, the cable and the port. Treat this board as faulty. Whether the flash failed before or during the first write is unknown; no repository record names this MAC. WT1 has still not run on hardware. Next: flash WT1 to another ESP32-S3 with the same DT GPIO5 / SCK GPIO6 wiring, after operator approval.
+
+## 2026-12-12 — WT1 flashed on replacement board (Claude)
+
+Board: ESP32-S3 (QFN56) rev v0.2, 8 MB AP_3v3 PSRAM, MAC 98:88:E0:04:4A:00, flash manufacturer 0x68 (Boya), device 0x4018, 16 MB. It arrived running an app with a TinyUSB CDC port (303A:4001, "Espressif Device"), which esptool's automatic reset could not reach.
+
+- **USB-UART port** (`/dev/cu.usbmodem5A460695491`): chip and flash ID read fine, but bulk transfers were corrupted. The stub upload failed with checksum error 0107, and ROM-loader writes at 115200 and 57600 were rejected after sequence 0 (0105). Those attempts erased the old bootloader region, so the board then stayed in ROM download mode.
+- **Native USB port** (`/dev/cu.usbmodem14301`, USB-Serial/JTAG): flashed at 460800 with the stub. Bootloader, app (188,480 bytes) and partition table all **hash verified**, then hard reset.
+- **Passive check, HX711 not connected, nothing sent:** in 6 s the board sent 13 `WT1 H` lines (500 ms period, state `TIMEOUT`, age −1, timeout count +1 per 500 ms, 32 → 44) and 13 `WT1 EVENT TIMEOUT`. There were no `S` lines, malformed lines or resets. This confirms that a missing HX711 (DT pulled up) is reported as a timeout and never as data.
+
+Next: power off, connect the HX711 (red 3V3, black GND, green GPIO5, white SCK GPIO6), repeat the passive check, then Stage A with the measured VCC and excitation.
