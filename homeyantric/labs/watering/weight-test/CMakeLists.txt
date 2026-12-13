@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+set(COMPONENTS main)
+set(EXTRA_COMPONENT_DIRS components/hx711)
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(weight_test)

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weighing bench · HomeYantric</title><link rel="stylesheet" href="style.css?v=1">
+<script defer src="model.js?v=1"></script><script defer src="weight.js?v=1"></script></head>
+<body><main>
+<header><span>HomeYantric / Weighing bench · WT1</span><button id="usb">Connect USB</button></header>
+<h1>Weighing bench</h1>
+<p class="subtitle">Optional reservoir platform · HX711 channel A ×128 · USB power only · pump and servo disconnected</p>
+
+<section class="bench">
+  <div class="instrument">
+    <p id="calBadge" class="badge">Not connected</p>
+    <output id="weight">—</output>
+    <small id="weightSub">&nbsp;</small>
+    <p id="health">Waiting for WT1 telemetry</p>
+  </div>
+  <dl class="readouts">
+    <dt>Raw ADC</dt><dd id="raw">—</dd>
+    <dt>Filtered</dt><dd id="filtered">—</dd>
+    <dt>Tare offset</dt><dd id="tare">—</dd>
+    <dt>Calibration</dt><dd id="factor">—</dd>
+    <dt>Sample rate</dt><dd id="rate">—</dd>
+    <dt>Since last valid</dt><dd id="age">—</dd>
+    <dt>Device counters</dt><dd id="counters">—</dd>
+    <dt>Firmware</dt><dd id="firmware">—</dd>
+  </dl>
+</section>
+<p role="status" id="message">Bench only. Use small known weights. No filled reservoir until the platform is mechanically qualified.</p>
+
+<section class="sheet">
+  <div class="row between"><h2>Live graph</h2>
+    <div class="row"><label><input type="radio" name="mode" value="raw" checked> Raw ADC</label>
+    <label><input type="radio" name="mode" value="weight"> Weight</label>
+    <button id="resetGraph">Reset graph</button></div></div>
+  <canvas id="graph" width="1000" height="260" aria-label="Last 60 seconds"></canvas>
+  <p class="note" id="graphNote">Last 60 s. Thin line: each conversion. Thick line: device moving average.</p>
+  <div class="row between"><h2>Statistics</h2>
+    <label>Period <select id="period"><option value="10">10 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></label></div>
+  <table class="stats"><thead><tr><th>Quantity</th><th>Min</th><th>Max</th><th>Mean</th><th>Std dev</th><th>Peak-to-peak</th><th>Samples</th><th>Timeouts</th><th>Invalid / saturated</th></tr></thead>
+  <tbody><tr id="statsRow"><td colspan="9">No samples yet.</td></tr></tbody></table>
+  <p class="note">Statistics use settled, unsaturated raw conversions only (not the moving average). Counters are device totals since boot or Clear counters.</p>
+</section>
+
+<section class="sheet">
+  <h2>Controls</h2>
+  <div class="row">
+    <button id="record" disabled>Start recording</button><button id="csv" disabled>Export CSV</button>
+    <button id="session">Export session JSON</button><button id="newSession">New session</button>
+    <label>Averaging <select id="avg" disabled>
+      <option>1</option><option>2</option><option>4</option><option>5</option><option selected>10</option><option>16</option><option>20</option><option>32</option><option>64</option></select></label>
+    <button id="restartAdc" disabled>Restart ADC</button><button id="clearCounters" disabled>Clear counters</button>
+  </div>
+  <h3>Calibration</h3>
+  <div class="row">
+    <label>Platform ID <input id="platform" placeholder="e.g. W1.4-01" size="12"></label>
+    <button data-cmd="tare" disabled>Tare (5 s)</button><button id="resetTare">Reset tare</button>
+    <label>Known weight <input id="known" type="number" min="1" step="0.1" size="7"> g</label>
+    <button data-cmd="point" disabled>Capture calibration point (5 s)</button>
+    <button id="useFit" disabled>Use least-squares factor</button>
+  </div>
+  <div class="row">
+    <button id="saveCal">Save calibration file</button>
+    <label class="file">Load calibration file <input id="loadCal" type="file" accept="application/json,.json"></label>
+    <button id="restorePrev">Restore previous</button><button id="clearCal">Clear calibration</button>
+  </div>
+  <p class="note" id="calNote"></p>
+  <p class="capture" id="capture" hidden><span id="captureText"></span> <progress id="captureBar" max="1" value="0"></progress> <button id="cancelCapture">Cancel</button></p>
+</section>
+
+<nav class="workflow" aria-label="Commissioning workflow">
+  <button data-view="a">A · Electrical</button><button data-view="b">B · Sensors</button>
+  <button data-view="c">C · Calibrate</button><button data-view="d">D · Corners</button><button data-view="e">E · Stability</button>
+</nav>
+
+<section id="a" class="sheet" data-panel>
+  <small>Stage A · electrical verification · platform unloaded</small><h2>Does the HX711 respond?</h2>
+  <ol class="checklist">
+    <li>Before power: ESP32 on USB only, pump and servo physically disconnected. Confirm the final bridge map at the HX711 terminals: sensor 1 red → A−, 2 → E−, 3 → E+, 4 → A+; B+/B− open.</li>
+    <li>With USB power: measure VCC–GND at the HX711 and E+–E− excitation and enter the values (meter readings, not assumptions).</li>
+    <li>Leave the platform empty and still, then record a 10 s snapshot.</li>
+  </ol>
+  <div class="row"><label>VCC measured <input id="vcc" type="number" step="0.001" size="6"> V</label>
+    <label>E+ to E− measured <input id="exc" type="number" step="0.001" size="6"> V</label>
+    <button data-cmd="snapshot" disabled>Record 10 s snapshot</button></div>
+  <ul id="electrical" class="checks"></ul>
+  <table class="results"><thead><tr><th>Time</th><th>VCC / Exc V</th><th>Rate Hz</th><th>Mean raw</th><th>Std dev</th><th>P-P</th><th>n</th><th>Timeouts / invalid / sat.</th></tr></thead><tbody id="snapshots"></tbody></table>
+  <p class="note">Indicators are observations for the operator, not pass/fail qualification. Expected rate is about 10 Hz with the HW-031 RATE pin low (80 Hz if high).</p>
+</section>
+
+<section id="b" class="sheet" data-panel hidden>
+  <small>Stage B · individual sensor response</small><h2>Press each sensor in turn</h2>
+  <p>Each test runs 3 s hands-off baseline, 5 s gentle press directly over the chosen sensor, then 5 s released. The four sensors form one bridge: the HX711 measures only their combined signal, so the sensor number is the operator's annotation, not a separate channel.</p>
+  <div class="row"><button data-press="1" disabled>Test sensor 1</button><button data-press="2" disabled>Test sensor 2</button>
+    <button data-press="3" disabled>Test sensor 3</button><button data-press="4" disabled>Test sensor 4</button></div>
+  <p id="agreement" class="verdict"></p>
+  <table class="results"><thead><tr><th>Sensor</th><th>Time</th><th>Baseline</th><th>Δ peak (counts)</th><th>Direction</th><th>Return residual</th><th>Distinct from noise</th></tr></thead><tbody id="press"></tbody></table>
+</section>
+
+<section id="c" class="sheet" data-panel hidden>
+  <small>Stage C · tare and calibration</small><h2>Tare, calibrate, check linearity</h2>
+  <ol class="checklist">
+    <li>Empty platform: <b>Tare (5 s)</b>. Check the reported standard deviation.</li>
+    <li>Place the first small known weight at the centre, enter its mass, <b>Capture calibration point</b>. The first point sets counts per gram (either sign).</li>
+    <li>Remove it and <b>Check return to zero</b>.</li>
+    <li>Repeat with other known weights. Later points are linearity checks; adopt the least-squares factor only if you choose to.</li>
+  </ol>
+  <div class="row"><button data-cmd="zero" disabled>Check return to zero (5 s)</button></div>
+  <p id="linearity" class="verdict"></p>
+  <table class="results"><thead><tr><th>Time</th><th>Kind</th><th>Known g</th><th>Δ counts</th><th>Reading g</th><th>Error g (active)</th><th>Error g (fit)</th><th>Std dev counts</th></tr></thead><tbody id="calRows"></tbody></table>
+</section>
+
+<section id="d" class="sheet" data-panel hidden>
+  <small>Stage D · corner loading · calibrated platform</small><h2>Move one known weight around the platform</h2>
+  <p>Use the same weight for every position. Place it, let it settle, then capture 5 s. Repeat positions to see repeatability.</p>
+  <div class="row"><label>Weight <input id="cornerKnown" type="number" min="1" step="0.1" size="7"> g</label>
+    <button data-corner="center" disabled>Centre</button><button data-corner="s1" disabled>Sensor 1 corner</button>
+    <button data-corner="s2" disabled>Sensor 2 corner</button><button data-corner="s3" disabled>Sensor 3 corner</button>
+    <button data-corner="s4" disabled>Sensor 4 corner</button></div>
+  <p id="cornerSummary" class="verdict"></p>
+  <table class="results"><thead><tr><th>Position</th><th>Captures</th><th>Mean g</th><th>Repeat range g</th><th>vs centre g</th><th>vs centre %</th><th>vs known g</th></tr></thead><tbody id="cornerRows"></tbody></table>
+</section>
+
+<section id="e" class="sheet" data-panel hidden>
+  <small>Stage E · stability and drift</small><h2>Long unloaded or constant-load recording</h2>
+  <div class="row"><label>Condition <select id="stabMode"><option value="unloaded">Unloaded (zero drift)</option><option value="load">Constant load (creep)</option></select></label>
+    <label>Load <input id="stabLoad" type="number" min="0" step="0.1" size="7"> g</label>
+    <label>Duration <select id="stabDur"><option value="60">1 min</option><option value="300">5 min</option><option value="900" selected>15 min</option><option value="1800">30 min</option><option value="3600">60 min</option><option value="0">Until stopped</option></select></label>
+    <button id="stabStart" disabled>Start</button><button id="stabStop" disabled>Stop and record</button></div>
+  <p id="stabLive" class="verdict"></p>
+  <table class="results"><thead><tr><th>Start</th><th>Condition</th><th>Duration</th><th>Start→end change</th><th>Slope / min</th><th>Std dev</th><th>P-P</th><th>Timeouts</th></tr></thead><tbody id="stabRows"></tbody></table>
+  <p class="note">For constant load, place the weight before starting; the first 10 s window becomes the reference, so the change approximates creep after placement. Keep the bench undisturbed and note temperature.</p>
+</section>
+
+<p class="disclaimer">This bench records observations. It never declares the platform qualified: overload stops, sensor retention, stability and the printed structure's load rating are separate gates. The donor scale's 10 kg is a gross rating, not this platform's capacity.</p>
+</main></body></html>

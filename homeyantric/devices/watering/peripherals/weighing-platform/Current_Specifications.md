@@ -85,3 +85,7 @@ Owner reports HC02 snap-fit and widths satisfactory; lower radius remains mismat
 ## 2026-12-12 — HX711 bench wiring checkpoint
 
 Owner reports assembled four-sensor HX711 wiring and connection to ESP32-S3. See [electronics bench wiring](../../controller/electronics/Current_Specifications.md#2026-12-12--hx711-bench-wiring-checkpoint) for actual reported resistance values, corrected map and caveats. Cable red=3V3, black=GND, green=DT/IO5, white=SCK/IO6 for bench only. No powered measurements, load calibration or release of shared connector/GPIO interface. Existing empty-jug and load qualification restrictions retained.
+
+## 2026-12-12 — WT1 diagnostic and calibration method (Claude, base `3ebbd722`)
+
+Bench calibration model: grams = (counts − tare) / factor, with factor in counts per gram of either sign, from known weights placed at the centre. Further weights check linearity against a least-squares fit through the tare. Captures that set or check a level must be steady (the two halves of the capture agree within max(5σ, 20 counts)). Corner loading compares one known weight at the centre and the four sensor corners; Stage E records zero drift and constant-load creep. See the [WT1 README](../../../../labs/watering/weight-test/README.md). No calibration, corner, linearity, drift or capacity values exist yet. The donor 10 kg gross rating is not the printed platform's capacity, and the existing mechanical load gates (stops, retention, stability, no filled jug) are unchanged.

@@ -90,3 +90,7 @@ ChatGPT; base 17ffebdefb7bb74fbd52348fed8726123296638e. Owner photo and report: 
 ## 2026-12-12 — HX711 bench wiring checkpoint (ChatGPT)
 
 Base `4dad6e4ce62535d2282131c2ae6804304d484233`. Owner reports completed bench connections; resistance readings consistent with ring topology subject to unit and final map checks. [Electrical details](../../controller/electronics/Current_Specifications.md#2026-12-12--hx711-bench-wiring-checkpoint). Next sensor-only raw ADC and small known-weight testing, not filled-jug operation. No CAD or firmware change.
+
+## 2026-12-12 — WT1 diagnostic implementation (Claude)
+
+Base `3ebbd722`. [WT1 lab](../../../../labs/watering/weight-test/README.md): HX711 firmware and Web Serial dashboard with Stage A (electrical), B (per-sensor press direction, operator-annotated because the bridge is one channel), C (tare, calibration, return to zero, linearity), D (corners) and E (drift and creep). Compiled and simulated only; no platform measurement.

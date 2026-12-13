@@ -7,3 +7,5 @@ Encoder: [H024 read-only diagnostic, wiring and operator instructions](encoder-t
 [Coupled valve bench](coupled-bench/README.md): separate native USB app for live angle and explicitly confirmed one-shot servo commands. Deployed on bench; passive encoder telemetry verified, waveform unverified.
 
 [Assembled valve commissioning](valve-commission/README.md) is the default local bench workflow. Teach two physical outlets, then measure encoder position at intermediate outlets. Requires dedicated VC1 firmware; not production Settings.
+
+Weighing platform: [WT1 HX711 diagnostic and calibration](weight-test/README.md), a standalone native-USB app with a Web Serial dashboard (DT GPIO5 / SCK GPIO6 bench pins). Compiled and simulated only; flashing it replaces any other lab image on the board.

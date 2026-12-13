@@ -1,0 +1,18 @@
+menu "WT1 HX711 weighing diagnostic"
+config WT1_DT_GPIO
+    int "HX711 DT (DOUT) input GPIO, bench assignment"
+    range 0 48
+    default 5
+config WT1_SCK_GPIO
+    int "HX711 SCK (PD_SCK) output GPIO, bench assignment"
+    range 0 48
+    default 6
+config WT1_AVG
+    int "Initial moving-average window (samples)"
+    range 1 64
+    default 10
+config WT1_TIMEOUT_MS
+    int "Initial data-ready timeout (ms)"
+    range 200 10000
+    default 500
+endmenu

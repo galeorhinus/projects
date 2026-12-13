@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" font-family="Menlo, monospace" font-size="13">
+  <title>WT1 bench wiring: ESP32-S3, HX711 HW-031 and four half-bridge sensors (electrical, not physical layout)</title>
+  <rect width="900" height="450" fill="#faf8ef"/>
+  <!-- ESP32 -->
+  <rect x="20" y="90" width="170" height="200" rx="8" fill="#e8eee2" stroke="#183b38" stroke-width="2"/>
+  <text x="105" y="115" text-anchor="middle" font-weight="bold">ESP32-S3</text>
+  <text x="105" y="133" text-anchor="middle" font-size="11">N16R8 · USB only</text>
+  <g font-size="12"><text x="180" y="170" text-anchor="end">3V3</text><text x="180" y="200" text-anchor="end">GND</text>
+  <text x="180" y="230" text-anchor="end">GPIO5 (in)</text><text x="180" y="260" text-anchor="end">GPIO6 (out)</text></g>
+  <!-- cable -->
+  <g stroke-width="3" fill="none">
+    <path d="M190 166 H330" stroke="#c0392b"/><path d="M190 196 H330" stroke="#222"/>
+    <path d="M190 226 H330" stroke="#2e8b57"/><path d="M190 256 H330" stroke="#999"/>
+  </g>
+  <g font-size="11"><text x="260" y="160" text-anchor="middle">red</text><text x="260" y="190" text-anchor="middle">black</text>
+  <text x="260" y="220" text-anchor="middle">green</text><text x="260" y="250" text-anchor="middle">white</text>
+  <text x="260" y="290" text-anchor="middle">~0.6 m 4-conductor</text></g>
+  <!-- HX711 -->
+  <rect x="330" y="90" width="170" height="250" rx="8" fill="#e8eee2" stroke="#183b38" stroke-width="2"/>
+  <text x="415" y="115" text-anchor="middle" font-weight="bold">HX711 HW-031</text>
+  <g font-size="12"><text x="340" y="170">VCC</text><text x="340" y="200">GND</text><text x="340" y="230">DT</text><text x="340" y="260">SCK</text>
+  <text x="490" y="160" text-anchor="end">E+</text><text x="490" y="190" text-anchor="end">E−</text>
+  <text x="490" y="220" text-anchor="end">A−</text><text x="490" y="250" text-anchor="end">A+</text>
+  <text x="490" y="290" text-anchor="end" fill="#738a81">B+ open</text><text x="490" y="310" text-anchor="end" fill="#738a81">B− open</text></g>
+  <!-- sensors: ring -->
+  <g fill="#fff" stroke="#183b38" stroke-width="2">
+    <rect x="640" y="70" width="70" height="44" rx="6"/><rect x="800" y="70" width="70" height="44" rx="6"/>
+    <rect x="640" y="300" width="70" height="44" rx="6"/><rect x="800" y="300" width="70" height="44" rx="6"/>
+  </g>
+  <g text-anchor="middle" font-weight="bold"><text x="675" y="97">S1</text><text x="835" y="97">S2</text><text x="675" y="327">S3</text><text x="835" y="327">S4</text></g>
+  <g stroke-width="3" fill="none">
+    <path d="M710 80 H800" stroke="#222"/><path d="M710 334 H800" stroke="#222"/>
+    <path d="M650 114 V300" stroke="#999"/><path d="M860 114 V300" stroke="#999"/>
+  </g>
+  <g font-size="11" text-anchor="middle"><text x="755" y="72">black 1–2</text><text x="755" y="356">black 3–4</text>
+  <text x="628" y="210" transform="rotate(-90 628 210)">white 1–3</text><text x="882" y="210" transform="rotate(90 882 210)">white 2–4</text></g>
+  <!-- reds to terminals (separate verticals; crossings are not junctions) -->
+  <g stroke="#c0392b" stroke-width="2.5" fill="none">
+    <path d="M700 114 V216 H500"/>
+    <path d="M830 114 V130 H600 V186 H500"/>
+    <path d="M672 300 V156 H500"/>
+    <path d="M840 300 V246 H500"/>
+  </g>
+  <g font-size="10.5" fill="#b44829"><text x="506" y="152">S3 red → E+</text><text x="506" y="182">S2 red → E−</text>
+  <text x="506" y="212">S1 red → A−</text><text x="506" y="242">S4 red → A+</text></g>
+  <text x="20" y="395" font-size="12">Electrical diagram, not physical sensor positions. Owner-reported map (2026-12-12); confirm at the terminals before power.</text>
+  <text x="20" y="413" font-size="12">Each sensor: red is the centre tap (≈0.5 kΩ to black or to white, ≈1 kΩ black–white). Line crossings are not joints.</text>
+  <text x="20" y="431" font-size="12">Do not connect GPIO4 (servo), GPIO1/47 (encoder) or any pump output for this test.</text>
+</svg>

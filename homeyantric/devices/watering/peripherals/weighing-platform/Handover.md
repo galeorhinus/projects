@@ -87,3 +87,7 @@ Owner supplied photograph of assembled printed platform on jug and reports one l
 ## 2026-12-12 — HX711 bench wiring checkpoint
 
 Owner reports HX711 connected to ESP32-S3; [bench wiring and remaining checks](../../controller/electronics/Current_Specifications.md#2026-12-12--hx711-bench-wiring-checkpoint). No powered data or calibration; preserve mechanical load gates. Next separate sensor-only diagnostic with actuators disconnected.
+
+## 2026-12-12 — WT1 diagnostic ready for deployment approval (Claude, base `3ebbd722`)
+
+[WT1 weighing diagnostic](../../../../labs/watering/weight-test/README.md) built and tested in simulation ([validation](../../../../labs/watering/weight-test/VALIDATION.md)); not flashed. Next: confirm terminals, flash with approval, then Stages A–C with small known weights on the empty platform. The dashboard never declares the platform qualified; mechanical gates unchanged.
