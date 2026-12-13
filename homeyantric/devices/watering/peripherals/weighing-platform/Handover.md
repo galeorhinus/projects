@@ -83,3 +83,7 @@ Owner approved W1.4h geometry and explicitly requested STL generation. [Print re
 
 ## Empty-jug placement feedback — 2026-12-11
 Owner supplied photograph of assembled printed platform on jug and reports one longitudinal end extends beyond jug base, slight bowing at center and tight handle fit. Exact photographed print revision not explicitly stated; latest repository print design W1.4i. Owner proposes shorter overhanging half, relaxing fit by 3–4 mm (dimension not yet identified), and 4–5 mm offset between sensor crossbars and bridge to avoid ground contact. Next CAD discussion: independent half lengths, preserve sensor positions if external trim sufficient, otherwise document changed pitch; retain 16 mm bridge and consider 5 mm floorward extension of sensor crossbars and overload-stop interfaces, preserve jug contact plane, cartridge and electronics geometry. Confirm actual overhang, handle adjustment direction and clearance; reassess print pose and load path. No CAD or STL change, no calibrated load or strength test.
+
+## 2026-12-12 — HX711 bench wiring checkpoint
+
+Owner reports HX711 connected to ESP32-S3; [bench wiring and remaining checks](../../controller/electronics/Current_Specifications.md#2026-12-12--hx711-bench-wiring-checkpoint). No powered data or calibration; preserve mechanical load gates. Next separate sensor-only diagnostic with actuators disconnected.

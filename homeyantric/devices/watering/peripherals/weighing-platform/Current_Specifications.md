@@ -81,3 +81,7 @@ Owner explicitly approved W1.4h and requested STLs. Unchanged CAD, four unique b
 
 ## W1.4i HC02 snap-fit and R6.5 root print trial — 2026-12-11
 Owner reports HC02 snap-fit and widths satisfactory; lower radius remains mismatched. Owner authorizes applying HC02 profile with provisional R6.5 correction to main model and STL export. Nominal 8mm trench, 18 at Z6.5, 15 at Z13.5, 18.3 at Z19.25, 19.8 at Z20. R6.5 arc tangent at X±9/Z6.5, clipped at X±4/Z0.175445 to preserve trench; short vertical transition to floor. Exterior, longitudinal dimensions, cartridge and cover unchanged. [Print record](W1.4i_Print_Record.md): CGAL and mesh checks passed; seated cartridge/cover intersections empty. Actual R6.5 fit, insertion, strength, slicer and load qualification pending. Owner-approved print trial only.
+
+## 2026-12-12 — HX711 bench wiring checkpoint
+
+Owner reports assembled four-sensor HX711 wiring and connection to ESP32-S3. See [electronics bench wiring](../../controller/electronics/Current_Specifications.md#2026-12-12--hx711-bench-wiring-checkpoint) for actual reported resistance values, corrected map and caveats. Cable red=3V3, black=GND, green=DT/IO5, white=SCK/IO6 for bench only. No powered measurements, load calibration or release of shared connector/GPIO interface. Existing empty-jug and load qualification restrictions retained.

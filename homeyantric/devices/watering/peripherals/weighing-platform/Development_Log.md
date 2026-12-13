@@ -86,3 +86,7 @@ ChatGPT; base 65f097c5cc3c970f921013fdefe446c061b237ad. Owner reports HC02 width
 
 ## Jug placement / bridge clearance feedback — 2026-12-11
 ChatGPT; base 17ffebdefb7bb74fbd52348fed8726123296638e. Owner photo and report: one end overhangs jug base, center bows slightly, handle fit tight; possible floor contact bypasses load cells. Proposed by owner: shorten one half, relax fit 3–4 mm and offset sensor area 4–5 mm toward floor relative to bridge. Discussion candidate 5 mm local floorward extension (16→21 mm crossbar thickness, bridge stays16), relocate M5 stop interfaces equally, nominal estimated bridge clearance2.67→7.67 mm before deflection. Actual overhang, clearance, photographed revision and direction of handle adjustment unconfirmed. No CAD/STL or numerical spec change. No physical load qualification; verify all non-sensor parts clear floor under normal operating load, including cable and fasteners; stops disengaged in normal range. Preserve W1.4i source and prior fit findings.
+
+## 2026-12-12 — HX711 bench wiring checkpoint (ChatGPT)
+
+Base `4dad6e4ce62535d2282131c2ae6804304d484233`. Owner reports completed bench connections; resistance readings consistent with ring topology subject to unit and final map checks. [Electrical details](../../controller/electronics/Current_Specifications.md#2026-12-12--hx711-bench-wiring-checkpoint). Next sensor-only raw ADC and small known-weight testing, not filled-jug operation. No CAD or firmware change.
