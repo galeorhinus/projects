@@ -30,7 +30,7 @@ GPIO5/6 are bench assignments, not released production pins. The build refuses p
 
 The bridge, as owner-reported on 2026-12-12: black joins sensors 1–2 and 3–4, white joins 1–3 and 2–4. The reds go S1 → A−, S2 → E−, S3 → E+, S4 → A+, with B+/B− open. The reported resistances are consistent with this ring: about 1 kΩ between opposite reds (1–4, 2–3) and about 750 Ω between adjacent reds. In a ring of 500 Ω arms, the opposite pairs see two 2 kΩ paths in parallel, and the adjacent pairs see 1 kΩ in parallel with 3 kΩ. Confirm the units and the final terminals with a meter before power.
 
-**Supply note.** The HW-031 is powered at 3.3 V here. The excitation (E+ to E−) comes from the module's own analogue supply, so measure it instead of assuming a value. Lower excitation reduces counts per gram but does not stop operation. Stage A records the VCC and excitation you measure.
+**Supply note.** The HW-031 is powered at 3.3 V here. The excitation (E+ to E−) comes from the module's own analogue supply, so measure it instead of assuming a value. On the HW-031, E+ is the HX711's analogue supply (AVDD), which is also the ADC reference, so the reading is ratiometric: counts ≈ S × (load ÷ rated capacity) × 2³¹ at gain 128, independent of the excitation voltage. Lower excitation does not reduce counts per gram; it only lowers the signal relative to the HX711's fixed input noise. First calibration (2026-12-12): −345.1 counts/g, equivalent to about 1.61 mV/V for a 10 kg full scale. Stage A records the VCC and excitation you measure.
 
 ## Firmware behaviour
 
