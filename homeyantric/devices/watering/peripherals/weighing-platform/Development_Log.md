@@ -94,3 +94,11 @@ Base `4dad6e4ce62535d2282131c2ae6804304d484233`. Owner reports completed bench c
 ## 2026-12-12 — WT1 diagnostic implementation (Claude)
 
 Base `3ebbd722`. [WT1 lab](../../../../labs/watering/weight-test/README.md): HX711 firmware and Web Serial dashboard with Stage A (electrical), B (per-sensor press direction, operator-annotated because the bridge is one channel), C (tare, calibration, return to zero, linearity), D (corners) and E (drift and creep). Compiled and simulated only; no platform measurement.
+
+## 2026-12-13 — overnight hold, zero shift, pump-out flow (Claude)
+
+[Details](Current_Specifications.md#2026-12-13--pump-out-test-low-water-warning-requirement-claude).
+- **Overnight at 8175 g:** creep of +2.6 g, then a steady fall of about −2.4 g/h (−18.9 g over 10.5 h) with no electrical faults. The zero check found the empty platform reading −21 g after 70 min, while the span stayed intact (jug 174.7 g by difference). The fall was a zero shift in the load cells or the frame. The stop screws had been taking load and were removed.
+- **Pump-out:** 11.75 g/s (0.705 L/min) and steady, with the 12 V pump on a 5 V supply.
+- **Water left in the jug:** about 724 g. The flow stopped because the pump lost supply voltage, so this is not the intake limit.
+- **Low-water warning (owner requirement):** 500 mL before the level the pump can no longer draw from. That level is still to be measured with the production intake.

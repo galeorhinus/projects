@@ -1,0 +1,3 @@
+# Raw WT1 logs are large (~5 MB/h); commit only per-minute summaries.
+captures/*.csv
+!captures/*.minute.csv

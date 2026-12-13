@@ -100,3 +100,44 @@ Bench calibration model: grams = (counts − tare) / factor, with factor in coun
   - return to zero about 0.5 g, sign not recorded;
   - the re-placed weight read 524.1 g, then crept to 524.9 g, about 0.15 %; time span not recorded.
 - **Status:** these are single observations, not qualification. Corner loading, linearity with a second known mass, and long-term creep at a realistic load in the intended location remain open. PETG creep rises with temperature, so avoid warm placements until tested.
+
+## 2026-12-13 — pump-out test; low-water warning requirement (Claude)
+
+Measured with the WT1 logger (factor −345.0544 counts/g; reference 8175.2 g = 175 g jug + 8000 g water, set 2026-12-12 22:07). Open jug, 35 mm opening, room about 72 °F all night, overload stops removed.
+
+- **Requirement (owner):** the low-water warning must come up **500 mL before the level at which the pump can no longer draw**. That level is **not yet measured**.
+- **Why this run does not measure it:** the 12 V pump ran from a 5 V supply. Flow stopped abruptly at 10:04:05 because the pump lost supply voltage, not because it sucked air. The water left in the jug therefore shows where the supply failed, not the intake limit.
+- **Re-measure with the production intake:** run the pump at its rated voltage until it sucks air, with the reservoir adapter's final intake geometry.
+- **Readings after the stop:**
+  - pump off: 1154.4 g (σ 0.15 g);
+  - pump assembly (pump + lid) lifted off at about 10:07:55: 898.7 g. That is the 175 g jug + about 724 g of water. The ±25 g uncertainty below applies.
+- **Uncertainty: about ±25 g.**
+  - The overnight drift (−19 g) is not yet explained, so the absolute zero may be off by that much.
+  - The reading fell 24 g as the pump was switched off (1178 → 1154 g).
+  - The pump assembly weighed 245.2 g going on but 255.7 g coming off. The extra 10.5 g is probably water inside the pump and its tube, not yet confirmed.
+
+### Pump-out flow, same run
+
+- **Flow: 11.75 g/s, about 0.705 L/min.** A straight-line fit over 09:55:00–10:03:30 gives a residual σ of 3.7 g. One-minute rates stayed between 11.70 and 11.88 g/s, steady to about ±1 % from 8.0 kg down to 1.2 kg of water.
+- **Supply:** a 12 V pump on a **5 V supply**, so the rate is not representative of rated operation. The outlet height and hose length were not recorded.
+- **Pump assembly weight:** 245.2 g by step on (8153.8 → 8398.9 g) and 255.7 g by step off.
+
+### Overnight hold at 8175 g (2026-12-12 22:07 → 2026-12-13 09:48)
+
+- **Recording:** about 418,000 valid samples, 0 timeouts, 0 invalid, 0 saturated, no reconnects.
+- **Creep:** a rise of +2.6 g in the first 30–45 minutes.
+- **Drift:** after the creep, a steady fall of about 2.4 g/h, reaching −18.9 g after 10.5 h.
+- **Not evaporation:** a 35 mm opening at 72 °F loses well under 0.1 g/h.
+- **Zero check after unloading:**
+  - empty jug: 151.2 g;
+  - jug removed: the jug weighs 174.7 g by difference, so the span is intact;
+  - bare platform: −24.1 g, recovering to −20.8 g within 40 min, then flat (−21.0 g at 11:18).
+- **Conclusion:** the overnight fall was a **zero shift of about −21 g** in the load cells or the PETG frame, not a load shunt. It is 0.26 % of 8 kg, and only about 3 g recovered in 70 min.
+- **Next:** repeat the load–unload cycle to tell first-load settling from a shift that recurs with every fill.
+- **For production:** re-zero when the empty jug is known to be in place, or budget about ±25 g. That is well inside the 500 mL low-water margin.
+
+### Overload stops
+
+The stop screws were taking part of the load: 2385 g read against 4681 g, and 5.7 kg against about 9.5 kg. They were removed for these tests. They must be reset with a gap under a full jug before the platform is qualified.
+
+The 8175 g calibration check read 8175.20 g. A least-squares fit through the tare gives −345.0628 counts/g, worst error 0.01 g. Full record: [WT1 validation](../../../../labs/watering/weight-test/VALIDATION.md).

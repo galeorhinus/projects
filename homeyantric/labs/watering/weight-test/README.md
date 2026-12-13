@@ -13,6 +13,8 @@ See [VALIDATION.md](VALIDATION.md) for what has and has not been tested.
 | `main/Kconfig.projbuild` | Bench pins (DT 5, SCK 6), initial averaging (10) and data-ready timeout (500 ms). |
 | `ui/` | Dashboard (`index.html`, `weight.js`, pure `model.js`, `style.css`). |
 | `tests/` | Host C tests, Node model tests, headless-Chrome dashboard smoke test. |
+| `tools/wt1_log.py` | Long-run logger for runs longer than the dashboard's 60 minutes. It only listens (it never sends a command), reconnects if the port drops, and writes each line to CSV as it arrives. It needs pyserial, which is included in the ESP-IDF Python environment. The dashboard can't connect while the logger has the port. |
+| `captures/` | Run records. Raw logs (`*.csv`, about 5 MB per hour) are not committed; per-minute summaries (`*.minute.csv`) are. |
 | `wiring.svg` | Electrical wiring diagram. |
 
 ## Wiring
@@ -157,6 +159,9 @@ The stages are tabs on the dashboard. Nothing in them declares the platform qual
 1. Run an unloaded recording (zero drift) or a constant-load recording (creep: place the weight first) for 1 to 60 minutes, or until stopped.
 2. Results: start-to-end change between the first and last 10 s windows, least-squares slope per minute, standard deviation, peak-to-peak and timeouts during the run.
 3. Keep the bench undisturbed and note the temperature.
+4. For runs longer than 60 minutes, close the dashboard and use the logger:
+   `caffeinate -i -s python3 -u tools/wt1_log.py --port /dev/cu.usbmodem14301 --out captures/<run>.csv --factor <counts/g> --tare <counts> --summary 60`
+   `caffeinate` stops the Mac sleeping. Stop the logger with Ctrl-C or SIGTERM.
 
 **Limits.** Use small known weights. The original scale's 10 kg rating is a gross limit, not this printed platform's capacity. Don't load a filled reservoir until mechanical clearance, stability, sensor retention and the overload stops are qualified.
 
