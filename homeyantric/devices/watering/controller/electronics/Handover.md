@@ -19,3 +19,5 @@ E003: [selectable 400/830 breadboard visual model](Watering_Breadboard_E003.scad
 2026-12-12 — HX711 bench wiring checkpoint: owner reports HX711 connected (3V3/GND/IO5 DT/IO6 SCK). See [bench specification](Current_Specifications.md#2026-12-12--hx711-bench-wiring-checkpoint); verify terminal wiring and perform sensor-only diagnostic next. No powered test or production GPIO change.
 
 2026-12-12 — WT1 HX711 diagnostic implemented and compiled, not flashed ([lab](../../../../labs/watering/weight-test/README.md), [validation](../../../../labs/watering/weight-test/VALIDATION.md)). Uses the bench GPIO5/6 wiring unchanged. Next: confirm terminals and meter units, approve flashing (replaces VC1 on that board), measure VCC and excitation, then Stage A.
+
+2026-12-12 — ESP32-S3 MAC 20:6E:F1:85:5E:AC: SPI flash unresponsive (invalid ID with USB only, rail 3.309 V, flash supply efuse-forced to 3.3 V). Not caused by the HX711 wiring. Board set aside; use another S3 for WT1. [Record](../../../../labs/watering/weight-test/VALIDATION.md).

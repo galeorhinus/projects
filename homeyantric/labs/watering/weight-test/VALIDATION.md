@@ -19,3 +19,18 @@ Tests run on the MacBook, ESP-IDF v5.2.2 at `~/esp/esp-idf`, Apple clang, Node v
 2. Approve flashing WT1 to the named ESP32-S3. Flashing replaces its current firmware: VC1 must be reflashed afterwards to resume valve work.
 3. Passive serial check: `INFO`, about 10 Hz `S` lines, `H` state `OK`.
 4. Stage A with measured VCC and excitation.
+
+## 2026-12-12 — first deployment attempt: board flash failure (Claude)
+
+Operator approved flashing the connected ESP32-S3 (MAC 20:6E:F1:85:5E:AC, rev v0.2, N16R8, 8 MB AP_3v3 PSRAM) through the left native USB port (`USB JTAG/serial debug unit`).
+
+- **Flash attempts:** three, all aborted with "Serial data stream stopped": stub at 460800 with the bootloader write reaching 100 % unconfirmed, stub at 115200, and the ROM loader with no stub, which failed after the erase command. No write was verified. The bootloader, partition and app regions are in an unknown, possibly partly erased state.
+- **Flash ID:** invalid on every read: manufacturer `00` with device `1fff`/`0fff`/`07ff`, size unknown. That held on native USB and on the USB-UART port (`/dev/cu.usbmodem5AB90777381`), at 460800, 115200 and 57600, with and without the stub, after USB power cycles, and **with every external wire removed (USB only)**.
+- **Recovery commands:** non-destructive flash commands (0xFF, 0xAB, 0x66/0x99) were accepted; the ID was unchanged and the status register read `00`.
+- **Ruled out:**
+  - power: operator measured 3V3 at the header as 3.309 V;
+  - strapping: efuses force the flash supply to 3.3 V from VDD3P3_RTC_IO, so GPIO45 has no effect, and the ROM boot log shows `boot:0x8` (SPI_FAST_FLASH_BOOT);
+  - transport: both ports and all baud rates fail the same way.
+- **ROM boot log:** repeated `invalid header: 0xffffff03`.
+
+**Conclusion:** the module's SPI flash does not respond, independent of the HX711, the cable and the port. Treat this board as faulty. Whether the flash failed before or during the first write is unknown; no repository record names this MAC. WT1 has still not run on hardware. Next: flash WT1 to another ESP32-S3 with the same DT GPIO5 / SCK GPIO6 wiring, after operator approval.
