@@ -19,6 +19,16 @@ function selectView(next){
 let selected=null, observation=null, syncWidth=false;
 let results=[], trial=null, waitingAck='', previousPair='';
 let syncCandidate=false, run=null, directionalTests=[], approachMessage='';
+// Only an editable trial label and pulse cross over from the simulator.
+const query=new URLSearchParams(location.search);
+const draftOutlet=Number(query.get('outlet')), draftPulse=Number(query.get('candidate'));
+let hasDraft=[1,2,3,4,5].includes(draftOutlet) && Number.isInteger(draftPulse) && draftPulse>=500 && draftPulse<=2500;
+if(hasDraft){
+  view='verify';
+  el('approachOutlet').value=draftOutlet;
+  el('candidate').value=draftPulse;
+  approachMessage='Draft only. Connect to VC1 and review real travel limits before testing.';
+}
 function phasePlan(side){
   const target=el('candidate').valueAsNumber, max=el('approachMax').valueAsNumber;
   const low=Math.min(state?.a,state?.b), via=side==='lower'?target-200:max;
@@ -170,7 +180,7 @@ function ingest(line) {
   if(run && !freshSession())abortRun('telemetry gap');
   const changed=pulse!==state?.pulse;
   state={valid,on,settled,pulse,raw,pos,status,agc,a,ac,b,bc,g,gc};lastSeen=performance.now();
-  const pair=[a,ac,b,bc].join('/');if(pair!==previousPair){abortRun('endpoints changed');directionalTests=[];el('approachMax').value=b?Math.max(a,b):'';el('candidate').value=b?Math.round(a+(b-a)*(Number(el('approachOutlet').value)-1)/4):'';results=[];trial=selected=observation=null;previousPair=pair;showHistory();}
+  const pair=[a,ac,b,bc].join('/');if(pair!==previousPair){abortRun('endpoints changed');directionalTests=[];el('approachMax').value=b?Math.max(a,b):'';if(!hasDraft)el('candidate').value=b?Math.round(a+(b-a)*(Number(el('approachOutlet').value)-1)/4):'';if(b)hasDraft=false;results=[];trial=selected=observation=null;previousPair=pair;showHistory();}
   if(savedEndpoint){rememberRun();savedEndpoint=false;}
   if((syncWidth || changed) && pulse)el('width').value=pulse;
   syncWidth=false;

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeYantric calibration bench</title>
+<meta name="claude:search" content="Interactive prototype of a calibration and engineering bench for a servo-driven five-outlet rotary water selector valve with a magnetic encoder. Operators run a four-step commissioning wizard; engineers run approach-distance experiments, tune an iterative positioning algorithm and manage design profiles; a diagnostics view shows calibration, learned data and a serial log. Instrument-style interface with simulated hardware.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 12 L12 4" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+    <span><b>HomeYantric</b> <span class="muted">Calibration bench</span></span>
+  </div>
+  <nav class="tabs" aria-label="Areas">
+    <a href="#commission" data-view="commission">Product commissioning</a>
+    <a href="#lab" data-view="lab">Design laboratory</a>
+    <a href="#diagnostics" data-view="diagnostics">Controller diagnostics</a>
+  </nav>
+  <div class="status">
+    <span class="pill" id="linkPill" data-s="disconnected">Disconnected</span>
+    <button class="btn sm" id="linkBtn">Connect simulator</button>
+    <span class="pill" id="statePill" data-s="disconnected">No link</span>
+    <span class="ro"><small>PWM</small><b class="k-cmd" id="hPwm">—</b></span>
+    <span class="ro"><small>Encoder</small><b class="k-meas" id="hEnc">—</b></span>
+    <span class="ro pump" title="Pump output is interlocked off during calibration and selector movement"><small>Pump</small><b>Off, interlocked</b></span>
+    <label class="ro simsel"><small>Sim assembly</small><select id="simVariant" aria-label="Simulated assembly variant"></select></label>
+    <label class="ro simsel"><small>Sim speed</small><select id="simSpeed" aria-label="Simulation speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="12">12×</option><option value="40">40×</option></select></label>
+    <button class="btn danger" id="disableBtn" title="Stop PWM output and cancel any running task">Disable PWM</button>
+  </div>
+</header>
+<div class="simbar">Simulated hardware. No serial port is opened. Every encoder reading, movement and timing on this page comes from a model of the servo, valve and encoder. <a href="../index.html">Open real USB valve bench</a></div>
+
+<main>
+<!-- ======================= PRODUCT COMMISSIONING ======================= -->
+<section class="view" id="view-commission" hidden>
+  <ol class="stepper" id="stepper">
+    <li data-step="1"><span>1</span>Initialize</li>
+    <li data-step="2"><span>2</span>Calibrate endpoints</li>
+    <li data-step="3"><span>3</span>Automatic verification</li>
+    <li data-step="4"><span>4</span>Finish</li>
+  </ol>
+  <div class="cgrid">
+    <div class="cmain">
+      <!-- Step 1 -->
+      <div class="panel step" data-step="1">
+        <h2>Initialize the servo</h2>
+        <p>The servo is driven to its nominal midpoint of <b class="num">1500 µs</b>. With the servo held there, fit the indexed horn adapter so its index tooth faces the cable exit of the servo body, as drawn. The selector rotor should then point between outlets 3 and 4.</p>
+        <div class="horn-fig">
+          <svg viewBox="0 0 340 170" role="img" aria-label="Horn adapter orientation: index tooth toward the servo cable exit">
+            <rect x="40" y="35" width="150" height="100" rx="6" class="f-body"/>
+            <rect x="20" y="70" width="20" height="30" rx="3" class="f-body"/>
+            <path d="M190 85 h50" class="f-cable"/><text x="246" y="89" class="f-t">Cable exit</text>
+            <circle cx="140" cy="85" r="34" class="f-horn"/>
+            <circle cx="140" cy="85" r="8" class="f-spline"/>
+            <path d="M174 85 l12 -7 v14 z" class="f-tooth"/>
+            <path d="M186 85 h4" class="f-acc"/>
+            <text x="140" y="155" class="f-t" text-anchor="middle">Top view, servo at 1500 µs</text>
+            <text x="246" y="118" class="f-t">Index tooth</text><path d="M244 114 L190 90" class="f-lead"/>
+          </svg>
+          <ul class="checks">
+            <li>Pump is interlocked off for the whole procedure.</li>
+            <li>Keep fingers clear of the horn while PWM is enabled.</li>
+            <li>Skip this step if the assembly is already mechanically indexed.</li>
+          </ul>
+        </div>
+        <div class="row gap">
+          <button class="btn primary" id="c1Mid">Command 1500 µs</button>
+          <button class="btn" id="c1Skip">Already indexed, skip</button>
+          <span class="inline-msg" id="c1Msg"></span>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="panel step" data-step="2" hidden>
+        <h2>Calibrate endpoints <span class="muted" id="c2Which">Outlet 1</span></h2>
+        <p id="c2Hint">Adjust until the rotor port lines up with <b>outlet 1</b> when you look at the valve, then save the position.</p>
+        <div class="ep-tabs" id="c2Tabs">
+          <button data-ep="1" class="on"><b>Outlet 1</b><span id="c2s1">Not saved</span></button>
+          <button data-ep="5"><b>Outlet 5</b><span id="c2s5">Not saved</span></button>
+        </div>
+        <div class="readouts r3">
+          <div><small>PWM command</small><b class="k-cmd big" id="c2Pwm">—</b></div>
+          <div><small>Encoder angle (raw)</small><b class="k-meas big" id="c2Enc">—</b></div>
+          <div><small>Motion</small><b id="c2Mot">—</b></div>
+        </div>
+        <div class="adj">
+          <div class="adjrow"><small>Coarse</small>
+            <button class="btn" data-d="-100">−100</button><button class="btn" data-d="-50">−50</button>
+            <button class="btn" data-d="50">+50</button><button class="btn" data-d="100">+100</button></div>
+          <div class="adjrow"><small>Fine</small>
+            <button class="btn" data-d="-10" data-fine>−10</button><button class="btn" data-d="-5" data-fine>−5</button>
+            <button class="btn" data-d="5" data-fine>+5</button><button class="btn" data-d="10" data-fine>+10</button></div>
+          <form class="adjrow" id="c2Form"><small>PWM</small>
+            <input class="k-edit num" id="c2Input" type="number" min="500" max="2500" step="1" inputmode="numeric" aria-label="PWM in microseconds"><span class="unit">µs</span>
+            <button class="btn">Go</button></form>
+          <label class="chk"><input type="checkbox" id="c2Std" checked> Fine moves use the standard approach (<span id="c2StdTxt">100 µs</span>, retreat then approach) so small steps are not lost to friction</label>
+        </div>
+        <div class="row gap">
+          <button class="btn primary big" id="c2Save">Save outlet 1 position</button>
+          <span class="inline-msg" id="c2Msg"></span>
+        </div>
+        <div id="c2Derived" hidden>
+          <h3>Derived outlet targets <span class="tag calc">calc</span></h3>
+          <div class="scroll"><table class="t" id="c2Table"></table></div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="panel step" data-step="3" hidden>
+        <h2>Automatic verification</h2>
+        <p>The controller drives each outlet with the pump disabled, using the approved positioning routine, and checks the encoder against the derived target. This checks <b>encoder positioning</b> only. Visual alignment is accepted separately below.</p>
+        <div class="row gap">
+          <button class="btn primary" id="c3Run">Start verification</button>
+          <button class="btn" id="c3Cancel" disabled>Cancel</button>
+          <span class="inline-msg" id="c3Msg"></span>
+        </div>
+        <div class="scroll"><table class="t" id="c3Table"></table></div>
+        <div class="spot" id="c3Spot" hidden>
+          <h3>Visual alignment spot check <span class="tag">operator</span></h3>
+          <p id="c3SpotTxt">Outlet 3 is now selected. Look at the valve: is the rotor port aligned with outlet 3?</p>
+          <div class="row gap"><button class="btn" id="c3Yes">Aligned</button><button class="btn" id="c3No">Not aligned</button><span class="inline-msg" id="c3SpotMsg"></span></div>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="panel step" data-step="4" hidden>
+        <h2 id="c4Title">Commissioning summary</h2>
+        <div id="c4Body"></div>
+        <div class="row gap">
+          <button class="btn primary big" id="c4Save">Save calibration to controller</button>
+          <button class="btn" id="c4Lab" hidden>Investigate in Design laboratory</button>
+          <button class="btn" id="c4Restart">Commission another controller</button>
+          <span class="inline-msg" id="c4Msg"></span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel cside">
+      <h3>Rotary selector</h3>
+      <svg id="selector" viewBox="-110 -110 220 220" role="img" aria-label="Rotary selector with five outlets"></svg>
+      <div class="sel-legend">
+        <span><i class="lg rotor"></i>Rotor, simulated view</span>
+        <span><i class="lg enc"></i>Encoder-indicated</span>
+      </div>
+      <dl class="kv" id="cLive"></dl>
+    </aside>
+  </div>
+</section>
+
+<!-- ======================= DESIGN LABORATORY ======================= -->
+<section class="view" id="view-lab" hidden>
+  <div class="labhead">
+    <nav class="subtabs" id="labTabs">
+      <button data-lab="manual" class="on">A · Manual control</button>
+      <button data-lab="approach">B · Approach characterization</button>
+      <button data-lab="results">C · Experimental results</button>
+      <button data-lab="algo">D · Positioning algorithm</button>
+      <button data-lab="profiles">E · Design profiles</button>
+    </nav>
+    <div class="keys">
+      <span><i class="kk edit"></i>Editable</span><span><i class="kk cmd"></i>Commanded</span><span><i class="kk meas"></i>Measured</span><span><i class="kk calc"></i>Calculated</span><span><i class="kk obs"></i>Observed</span>
+    </div>
+  </div>
+  <div class="working" id="labWorking"></div>
+
+  <!-- A. Manual -->
+  <div class="lab" data-lab="manual">
+    <div class="grid2">
+      <div class="panel">
+        <h3>Command</h3>
+        <form class="row gap wrap" id="mForm">
+          <label class="fld"><small>Target PWM</small><span class="inp"><input class="k-edit num" id="mPwm" type="number" min="500" max="2500" value="1500" inputmode="numeric"><span class="unit">µs</span></span></label>
+          <button class="btn primary">Move</button>
+          <span class="seg" id="mMode" role="radiogroup" aria-label="Movement mode">
+            <button type="button" data-m="direct" class="on">Direct</button><button type="button" data-m="approach">Standard approach</button>
+          </span>
+        </form>
+        <div class="row gap wrap" id="mApproachOpts">
+          <label class="fld"><small>Approach from</small><select class="k-edit" id="mDir"><option value="lower">Lower PWM</option><option value="higher">Higher PWM</option><option value="auto">Auto</option></select></label>
+          <label class="fld"><small>Approach distance</small><span class="inp"><input class="k-edit num" id="mDist" type="number" min="0" max="500" value="100"><span class="unit">µs</span></span></label>
+        </div>
+        <div class="row gap wrap">
+          <small class="lbl">Step</small>
+          <span class="seg" id="mStep"><button type="button" data-s="1">1</button><button type="button" data-s="5">5</button><button type="button" data-s="10" class="on">10</button><button type="button" data-s="25">25</button><button type="button" data-s="50">50</button><button type="button" data-s="100">100</button></span>
+          <button class="btn" id="mDec">− step</button><button class="btn" id="mInc">+ step</button>
+        </div>
+        <div class="row gap wrap"><small class="lbl">Outlet</small><span id="mOutlets" class="row gap"></span></div>
+        <div class="row gap wrap"><small class="lbl">Observed alignment</small>
+          <button class="btn sm" data-obs="aligned">Aligned</button><button class="btn sm" data-obs="short">Short of outlet</button><button class="btn sm" data-obs="past">Past outlet</button>
+          <span class="inline-msg" id="mObsMsg"></span></div>
+        <p class="note">Observations are what the engineer sees at the valve. They are recorded beside the commanded PWM and the encoder reading, never mixed with them.</p>
+      </div>
+      <div class="panel">
+        <h3>Readouts <span class="tag sim">simulated</span></h3>
+        <div class="readouts r3" id="mRead"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Telemetry <span class="muted">last 12 s, encoder and command on one time base</span></h3>
+      <div class="fig h160" id="chMEnc"></div>
+      <div class="fig h110" id="chMPwm"></div>
+    </div>
+  </div>
+
+  <!-- B. Approach characterization -->
+  <div class="lab" data-lab="approach" hidden>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Experiment setup</h3>
+        <div class="form" id="bForm">
+          <label class="fld"><small>Experiment</small><select class="k-edit" id="bType"><option value="sweep">Approach distance sweep</option><option value="repeat">Repeatability at one distance</option><option value="curve">PWM to encoder curve</option></select></label>
+          <label class="fld" data-show="sweep repeat"><small>Target</small><select class="k-edit" id="bTarget"></select></label>
+          <label class="fld" data-show="sweep repeat"><small>Target PWM</small><span class="inp"><input class="k-edit num" id="bPwm" type="number" value="2038"><span class="unit">µs</span></span></label>
+          <label class="fld" data-show="repeat"><small>Approach distance</small><span class="inp"><input class="k-edit num" id="bDist" type="number" value="200"><span class="unit">µs</span></span></label>
+          <label class="fld wide" data-show="sweep"><small>Distances to compare</small><input class="k-edit num" id="bDists" value="10, 25, 50, 75, 100, 150, 200, 300"></label>
+          <fieldset class="fld" data-show="sweep repeat curve"><small>Approach from</small>
+            <label class="chk"><input type="checkbox" id="bLow" checked> Lower PWM</label>
+            <label class="chk"><input type="checkbox" id="bHigh" checked> Higher PWM</label></fieldset>
+          <label class="fld" data-show="sweep repeat"><small>Repetitions</small><input class="k-edit num" id="bReps" type="number" min="1" max="50" value="6"></label>
+          <label class="fld" data-show="sweep repeat"><small>Preceding move</small><span class="inp"><input class="k-edit num" id="bPre" type="number" min="0" max="600" value="250"><span class="unit">± µs</span></span></label>
+          <label class="fld" data-show="curve"><small>Curve from</small><span class="inp"><input class="k-edit num" id="bCFrom" type="number" value="650"><span class="unit">µs</span></span></label>
+          <label class="fld" data-show="curve"><small>Curve to</small><span class="inp"><input class="k-edit num" id="bCTo" type="number" value="2400"><span class="unit">µs</span></span></label>
+          <label class="fld" data-show="curve"><small>Curve step</small><span class="inp"><input class="k-edit num" id="bCStep" type="number" value="125"><span class="unit">µs</span></span></label>
+          <label class="fld"><small>PWM drive duration</small><span class="inp"><input class="k-edit num" id="bDrive" type="number" value="250"><span class="unit">ms</span></span></label>
+          <label class="fld"><small>Settling window</small><span class="inp"><input class="k-edit num" id="bSettle" type="number" value="300"><span class="unit">ms</span></span></label>
+          <label class="fld"><small>Settle band</small><span class="inp"><input class="k-edit num" id="bBand" type="number" step="0.01" value="0.2"><span class="unit">°</span></span></label>
+          <label class="fld"><small>Motion timeout</small><span class="inp"><input class="k-edit num" id="bTimeout" type="number" value="2500"><span class="unit">ms</span></span></label>
+          <label class="fld"><small>Verified min travel</small><span class="inp"><input class="k-edit num" id="bMin" type="number" value="550"><span class="unit">µs</span></span></label>
+          <label class="fld"><small>Verified max travel</small><span class="inp"><input class="k-edit num" id="bMax" type="number" value="2500"><span class="unit">µs</span></span></label>
+          <label class="fld"><small>Stall threshold</small><span class="inp"><input class="k-edit num" id="bStall" type="number" step="0.05" value="0.30"><span class="unit">°</span></span></label>
+        </div>
+        <div class="row gap">
+          <button class="btn primary" id="bStart">Start experiment</button>
+          <button class="btn" id="bCancel" disabled>Cancel</button>
+          <span class="inline-msg" id="bMsg"></span>
+        </div>
+        <p><a id="usbTrial" hidden>Prepare one manual USB test at this outlet and pulse</a></p>
+        <div class="progress"><i id="bProg"></i></div>
+      </div>
+      <div class="panel">
+        <h3>Planned movement sequence <span class="tag calc">calc</span></h3>
+        <div id="bPlan" class="plan"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Live telemetry</h3>
+        <div class="fig h160" id="chBEnc"></div>
+        <div class="fig h110" id="chBPwm"></div>
+      </div>
+      <div class="panel">
+        <h3>Trials <span class="muted" id="bCount"></span></h3>
+        <div class="scroll tall"><table class="t" id="bTrials"></table></div>
+        <div class="row gap wrap"><small class="lbl">Last trial, observed</small>
+          <button class="btn sm" data-bobs="aligned">Aligned</button><button class="btn sm" data-bobs="short">Short</button><button class="btn sm" data-bobs="past">Past</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C. Results -->
+  <div class="lab" data-lab="results" hidden>
+    <div class="panel">
+      <div class="row gap wrap between">
+        <label class="fld"><small>Experiment run</small><select class="k-edit" id="cRun"></select></label>
+        <div class="row gap wrap">
+          <label class="fld"><small>Max failure rate</small><span class="inp"><input class="k-edit num" id="cMaxFail" type="number" value="0" step="1"><span class="unit">%</span></span></label>
+          <label class="fld"><small>Max std. deviation</small><span class="inp"><input class="k-edit num" id="cMaxSd" type="number" value="0.2" step="0.05"><span class="unit">°</span></span></label>
+          <button class="btn" id="cExport">Copy run JSON</button>
+          <button class="btn" id="cDelete">Delete run</button>
+        </div>
+      </div>
+      <div class="finding" id="cFinding"></div>
+    </div>
+    <div class="charts">
+      <div class="panel"><h3>Final encoder angle vs approach distance</h3><div class="fig h220" id="chCFinal"></div></div>
+      <div class="panel"><h3>Repeatability vs approach distance</h3><div class="fig h220" id="chCRep"></div></div>
+      <div class="panel"><h3>Distribution of final positioning error</h3><div class="fig h220" id="chCHist"></div></div>
+      <div class="panel"><h3>PWM to encoder calibration curve</h3><div class="fig h220" id="chCCurve"></div></div>
+    </div>
+    <div class="panel">
+      <h3>Run telemetry <span class="muted">encoder angle and commanded PWM, aligned</span></h3>
+      <div class="fig h160" id="chCEnc"></div>
+      <div class="fig h110" id="chCPwm"></div>
+    </div>
+    <div class="panel">
+      <h3>Statistics by distance and direction <span class="tag calc">calc</span></h3>
+      <div class="scroll"><table class="t" id="cStats"></table></div>
+    </div>
+  </div>
+
+  <!-- D. Positioning algorithm -->
+  <div class="lab" data-lab="algo" hidden>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Algorithm parameters</h3>
+        <div class="form" id="dForm"></div>
+        <div class="row gap wrap">
+          <label class="fld"><small>Target outlet</small><select class="k-edit" id="dOutlet"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+          <label class="chk"><input type="checkbox" id="dLearned"> Start from learned PWM</label>
+          <button class="btn primary" id="dRun">Run once</button>
+          <button class="btn" id="dAll">Run all outlets</button>
+          <button class="btn" id="dRand">Run 10 random</button>
+          <button class="btn" id="dCancel" disabled>Cancel</button>
+        </div>
+        <div class="row gap wrap"><button class="btn sm" id="dLoad">Load from active profile</button><button class="btn sm" id="dToExp">Save to experimental profile</button><span class="inline-msg" id="dMsg"></span></div>
+        <div id="dNoCal" class="callout" hidden>Positioning needs an assembly calibration. Commission this controller first, or <button class="linkbtn" id="dQuickCal">record a bench calibration</button> at the nominal 650 µs and 2400 µs endpoints.</div>
+      </div>
+      <div class="panel">
+        <h3>Convergence <span class="muted" id="dSum"></span></h3>
+        <div class="fig h220" id="chDConv"></div>
+        <div class="fig h110" id="chDPwm"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Iterations</h3>
+      <div class="scroll"><table class="t" id="dTable"></table></div>
+    </div>
+  </div>
+
+  <!-- E. Design profiles -->
+  <div class="lab" data-lab="profiles" hidden>
+    <div class="grid2 e">
+      <div class="panel">
+        <h3>Profiles</h3>
+        <div class="scroll"><table class="t sel" id="eList"></table></div>
+        <div class="row gap wrap">
+          <button class="btn" id="eDup">Duplicate as experimental</button>
+          <button class="btn" id="eActive">Set as active</button>
+          <button class="btn" id="ePromote">Approve as new version</button>
+          <button class="btn" id="eDel">Delete</button>
+        </div>
+        <h3>Import</h3>
+        <textarea class="k-edit mono" id="eImport" rows="4" placeholder="Paste a design profile JSON here"></textarea>
+        <div class="row gap"><button class="btn sm" id="eImportBtn">Import profile</button><span class="inline-msg" id="eMsg"></span></div>
+      </div>
+      <div class="panel">
+        <div class="row gap wrap between">
+          <h3 id="eTitle">Profile</h3>
+          <div class="row gap wrap">
+            <label class="fld"><small>Compare with</small><select class="k-edit" id="eCmp"></select></label>
+            <button class="btn sm" id="eSave">Save changes</button>
+            <button class="btn sm" id="eCopy">Copy JSON</button>
+            <button class="btn sm" id="eDl">Download JSON</button>
+          </div>
+        </div>
+        <div id="eBanner"></div>
+        <div class="scroll"><table class="t prof" id="eEdit"></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= DIAGNOSTICS ======================= -->
+<section class="view" id="view-diagnostics" hidden>
+  <div class="dgrid">
+    <div class="panel"><h3>Controller identity</h3><dl class="kv" id="gId"></dl></div>
+    <div class="panel"><h3>Encoder health <span class="tag sim">simulated</span></h3><dl class="kv" id="gEnc"></dl></div>
+    <div class="panel cat-design"><h3><span class="cat">Design profile</span> Shared by every unit of this design</h3><dl class="kv" id="gDesign"></dl></div>
+    <div class="panel cat-assembly"><h3><span class="cat">Assembly profile</span> Unique to this physical controller</h3><div id="gAsm"></div>
+      <div class="row gap"><button class="btn sm" id="gClearCal">Clear calibration</button></div></div>
+    <div class="panel cat-learned span2"><h3><span class="cat">Learned operational data</span> Acquired automatically in operation</h3>
+      <div class="scroll"><table class="t" id="gLearned"></table></div>
+      <div class="row gap wrap"><button class="btn" id="gCycles">Run 10 simulated watering cycles</button><button class="btn sm" id="gResetL">Reset learned data</button><span class="inline-msg" id="gMsg"></span></div>
+      <dl class="kv inline" id="gRel"></dl>
+    </div>
+    <div class="panel span2"><h3>Positioning history</h3><div class="scroll tall"><table class="t" id="gHist"></table></div></div>
+    <div class="panel"><h3>Fault history</h3><div class="scroll tall"><table class="t" id="gFaults"></table></div><div class="row"><button class="btn sm" id="gClearF">Clear faults</button></div></div>
+    <div class="panel"><h3>Serial command log <span class="tag sim">simulated</span></h3>
+      <div class="row gap"><label class="chk"><input type="checkbox" id="gLogEnc"> Show encoder polls</label><button class="btn sm" id="gLogCopy">Copy</button><button class="btn sm" id="gLogClear">Clear</button></div>
+      <pre class="log" id="gLog"></pre></div>
+    <div class="panel span2"><h3>JSON export</h3>
+      <div class="row gap wrap"><span class="seg" id="gJsonSel"><button data-j="design" class="on">Design profile</button><button data-j="assembly">Assembly profile</button><button data-j="learned">Learned data</button><button data-j="all">Full controller snapshot</button></span>
+        <button class="btn sm" id="gJsonCopy">Copy</button><button class="btn sm" id="gJsonDl">Download</button><span class="inline-msg" id="gJsonMsg"></span></div>
+      <pre class="json" id="gJson"></pre></div>
+  </div>
+</section>
+</main>
+
+<script src="js/sim.js"></script>
+<script src="js/core.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
