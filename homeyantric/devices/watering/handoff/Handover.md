@@ -13,6 +13,8 @@ Updated 2026-12-06 | H022 repository foundation (not a new mechanical release). 
 - Weighing platform: subsystem specifications, development log, handoff and OpenSCAD source are committed. W1.4 is the owner-reported successfully printed baseline with satisfactory qualitative cartridge-to-chassis friction fit; W1.4i is the active owner-approved print trial; four validated binary STL exports delivered locally (repository binary import pending). It retains the W1.4b cartridge end-shelf relief and incorporates the owner-reported successful HC02 snap-fit widths with provisional R6.5 lower radius correction. R6.5 and full chassis physical fit remain unverified. Sensor fit/retention, gauge and wire clearance, overload calibration and operational load qualification remain pending; no filled-jug use before qualification. See [weighing platform handoff](../peripherals/weighing-platform/Handover.md).
 
 ## Next actions
+Owner-agreed open items are tracked in the [to-do list](TODO.md).
+
 1. H021 import complete (ordinary Git files, including STLs). Local assembly CSG and D017/D019 representative renders passed; released meshes unchanged. See release manifest.
 2. Verify the proposed GPIO map on the actual carrier, then use the standalone H024 lab to measure magnet status and raw angle, verify servo/gear freedom and calibration with pump disabled.
 3. Develop permanent protoboard after physical measurements. Review documented OTA overflows on both 4 MB builds before production edits.
