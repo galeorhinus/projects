@@ -363,7 +363,9 @@
     <div class="panel"><h3>Encoder health <span class="tag sim">simulated</span></h3><dl class="kv" id="gEnc"></dl></div>
     <div class="panel cat-design"><h3><span class="cat">Design profile</span> Shared by every unit of this design</h3><dl class="kv" id="gDesign"></dl></div>
     <div class="panel cat-assembly"><h3><span class="cat">Assembly profile</span> Unique to this physical controller</h3><div id="gAsm"></div>
-      <div class="row gap"><button class="btn sm" id="gClearCal">Clear calibration</button></div></div>
+      <div class="row gap wrap"><button class="btn sm" id="gClearCal">Clear browser copy</button>
+        <span class="hwonly row gap"><button class="btn sm" id="gCalRead">Read from controller</button><button class="btn sm" id="gCalWrite">Write to controller</button><button class="btn sm" id="gCalClear">Clear on controller</button></span></div>
+      <p class="inline-msg" id="gCalMsg"></p></div>
     <div class="panel cat-learned span2"><h3><span class="cat">Learned operational data</span> Acquired automatically in operation</h3>
       <div class="scroll"><table class="t" id="gLearned"></table></div>
       <div class="row gap wrap"><button class="btn" id="gCycles">Run 10 simulated watering cycles</button><button class="btn sm" id="gResetL">Reset learned data</button><span class="inline-msg" id="gMsg"></span></div>

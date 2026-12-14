@@ -1,5 +1,6 @@
 #include <assert.h>
 #include <math.h>
+#include <string.h>
 #include "model.h"
 #include "as5600.h"
 
@@ -34,4 +35,28 @@ int main(void)
     assert(vc_hold_refill(true,0,0)==2 && vc_hold_refill(true,5,4)==1 && vc_hold_refill(true,6,4)==0);
     assert(vc_hold_refill(false,0,0)==0 && vc_hold_refill(true,1,UINT32_MAX)==0 && vc_hold_refill(true,0,UINT32_MAX)==1);
     assert(!vc_lease_expired(2000,1000,1000) && vc_lease_expired(2001,1000,1000));
+    // Calibration record.
+    assert(vc_crc32("123456789",9)==0xCBF43926u);
+    const char *txt="1 1 650 3588 2 2400 2243 1 2751 550 2500 650 1090 1527 1963 2400 1765700000";
+    vc_cal_t cal; char buf[200];
+    assert(vc_cal_parse(txt,&cal) && vc_cal_valid(&cal));
+    assert(cal.span_counts==2751 && cal.verified[2]==1527 && cal.saved_unix==1765700000u);
+    vc_cal_format(&cal,buf,sizeof buf); assert(!strcmp(buf,txt));
+    vc_cal_record_t rec={cal,0}; vc_cal_seal(&rec); assert(vc_cal_intact(&rec));
+    rec.cal.ep1_us++; assert(!vc_cal_intact(&rec));
+    vc_cal_t neg=cal; neg.span_counts=-2751; neg.ep5_raw=(3588-2751); assert(vc_cal_valid(&neg));
+    const char *bad[]={"","1 1 650","1 1 650 3588 2 2400 2243 1 2751 550 2500 650 1090 1527 1963 2400 1765700000 9",
+        "1 1 650 3588 2 2400 2243 1 2751 550 2500 650 1090 1527 1963 2400 x","1 1 650 3588 2 2400 2243 1 2751 550 2500 650 1090 1527 1963 2400 -1",
+        "1 1 650 3588 2 2400 2243 1 2751 550 2500 650 1090 1527 1963 2400 99999999999"};
+    for (size_t i=0;i<sizeof bad/sizeof *bad;++i) assert(!vc_cal_parse(bad[i],&cal));
+    vc_cal_t w; assert(vc_cal_parse(txt,&w));
+    w.ep5_raw=2244; assert(!vc_cal_valid(&w));                         // endpoints not one session
+    assert(vc_cal_parse(txt,&w)); w.span_counts=1000; w.ep5_raw=(3588+1000)%4096; assert(!vc_cal_valid(&w));  // implausible span
+    assert(vc_cal_parse(txt,&w)); w.travel_min=700; assert(!vc_cal_valid(&w));   // travel excludes an endpoint
+    assert(vc_cal_parse(txt,&w)); w.verified[0]=2600; assert(!vc_cal_valid(&w));
+    assert(vc_cal_parse(txt,&w)); w.version=2; assert(!vc_cal_valid(&w));
+    assert(vc_cal_parse(txt,&w)); w.ep1_appr=3; assert(!vc_cal_valid(&w));
+    // A record exactly as the workbench writes it (encoder runs opposite to PWM).
+    assert(vc_cal_parse("1 1 650 2347 2 2400 3701 1 -2742 550 2500 650 1088 1520 1959 2400 1797283345",&w) && vc_cal_valid(&w));
 }
+

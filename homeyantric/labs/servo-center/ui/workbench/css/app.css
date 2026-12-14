@@ -257,3 +257,4 @@ body[data-hw="usb"] .simsel{display:none}
 body[data-hw="usb"] .simbar{background:light-dark(#fff4e5,#3a2a12);color:inherit;border-bottom-color:light-dark(#e8b56a,#8a6326)}
 .link-err{font-size:12px;color:var(--bad,#c0392b);max-width:28ch}
 .link-err:empty{display:none}
+body:not([data-hw="usb"]) .hwonly{display:none}

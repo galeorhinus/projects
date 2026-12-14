@@ -8,6 +8,8 @@
 #include "driver/i2c_master.h"
 #include "driver/rmt_tx.h"
 #include "esp_timer.h"
+#include "nvs.h"
+#include "nvs_flash.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -44,6 +46,48 @@ static void send(int frames)
     rmt_transmit_config_t cfg={.loop_count=frames};
     ESP_ERROR_CHECK(rmt_transmit(tx,copy,&frame,sizeof frame,&cfg));
     queued_count++;
+}
+
+// Assembly calibration in NVS. The record is written only with the PWM off,
+// because a flash write stalls the cache and could delay pulse refills.
+static nvs_handle_t store;
+static esp_err_t store_err=ESP_FAIL;
+static const char *cal_load(vc_cal_record_t *r)
+{
+    if (store_err!=ESP_OK) return "STORE_UNAVAILABLE";
+    size_t n=sizeof *r;
+    esp_err_t e=nvs_get_blob(store,"cal",r,&n);
+    if (e==ESP_ERR_NVS_NOT_FOUND) return "NONE";
+    if (e!=ESP_OK || n!=sizeof *r || !vc_cal_intact(r)) return "CORRUPT";
+    return NULL;
+}
+static void cal_print(void)
+{
+    vc_cal_record_t r; const char *why=cal_load(&r);
+    if (why) {printf("VC1 CAL %s\n",why);return;}
+    char text[200]; vc_cal_format(&r.cal,text,sizeof text);
+    printf("VC1 CAL %s %08" PRIx32 "\n",text,r.crc);
+}
+static const char *cal_command(const char *s)
+{
+    if (!strcmp(s,"GET")) {cal_print();return "CAL";}
+    if (driving) return "BUSY";
+    if (store_err!=ESP_OK) return "STORE_UNAVAILABLE";
+    if (!strcmp(s,"CLEAR")) {
+        esp_err_t e=nvs_erase_key(store,"cal");
+        if ((e!=ESP_OK && e!=ESP_ERR_NVS_NOT_FOUND) || nvs_commit(store)!=ESP_OK) return "STORE_ERROR";
+        return "CAL_CLEARED";
+    }
+    if (!strncmp(s,"SAVE ",5)) {
+        vc_cal_record_t r={0},back;
+        if (!vc_cal_parse(s+5,&r.cal) || !vc_cal_valid(&r.cal)) return "INVALID_CAL";
+        vc_cal_seal(&r);
+        if (nvs_set_blob(store,"cal",&r,sizeof r)!=ESP_OK || nvs_commit(store)!=ESP_OK) return "STORE_ERROR";
+        if (cal_load(&back) || memcmp(&back,&r,sizeof r)) return "READBACK_MISMATCH";
+        cal_print();
+        return "CAL_SAVED";
+    }
+    return "UNKNOWN";
 }
 
 static int read_register(void *ctx,uint8_t reg,uint8_t *dst,size_t n)
@@ -104,6 +148,7 @@ static const char *command(const char *s)
         if (!vc_rate_ok(ms)) return "INVALID_RATE";
         stream_ms=ms;stream_next=0;return "RATE";
     }
+    if (!strncmp(s,"VC1 CAL ",8)) return cal_command(s+8);
     if (!strcmp(s,"VC1 RESET")) {clear_session();return "CLEARED";}
     if (!track.continuous) return "NO_TRACK";
     if (!strncmp(s,"VC1 HOLD ",9)) {
@@ -153,7 +198,12 @@ void app_main(void)
     ESP_ERROR_CHECK(i2c_new_master_bus(&bc,&bus));
     i2c_device_config_t dc={.dev_addr_length=I2C_ADDR_BIT_LEN_7,.device_address=AS5600_ADDR,.scl_speed_hz=100000};
     ESP_ERROR_CHECK(i2c_master_bus_add_device(bus,&dc,&sensor));
-    char line[48]; size_t len=0; bool discard=false;
+    // Do not erase on version/full errors: report instead and run without a store.
+    store_err=nvs_flash_init();
+    if (store_err==ESP_OK) store_err=nvs_open("vc1",NVS_READWRITE,&store);
+    if (store_err!=ESP_OK) printf("VC1 EVENT STORE_UNAVAILABLE %s\n",esp_err_to_name(store_err));
+    cal_print();
+    char line[160]; size_t len=0; bool discard=false;
     int64_t report=0,previous=0;
     for (;;) {
         int err=as5600_read(read_register,sensor,&sample);
@@ -172,7 +222,7 @@ void app_main(void)
         if (stream_ms && vc_lease_expired(now,host_seen,VC_STREAM_LEASE_MS)) stream_ms=0;
         for (int n=vc_hold_refill(holding,queued_count,done_count);n>0;--n) send(VC_HOLD_FRAMES);
         char c;
-        for (int i=0;i<48 && read(STDIN_FILENO,&c,1)==1;++i) {
+        for (int i=0;i<sizeof(line) && read(STDIN_FILENO,&c,1)==1;++i) {
             if (c=='\n') {
                 line[len]=0;
                 host_seen=now;

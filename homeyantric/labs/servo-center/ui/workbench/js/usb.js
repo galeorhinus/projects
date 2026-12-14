@@ -153,6 +153,7 @@
         return;
       }
       if (l.startsWith('VC1 STATE ')) { this.sawState = true; return; }
+      if (l.startsWith('VC1 CAL ')) this.calLine = l.slice(8);
       if (l.startsWith('VC1 ACK ')) {
         const a = this.acks.shift();
         if (!a || a.cmd !== 'PING') this.log('rx', l);
@@ -183,6 +184,31 @@
         setTimeout(() => { if (this.acks.includes(a)) { this.acks = this.acks.filter(x => x !== a); resolve('TIMEOUT'); } }, 1000);
       });
     }
+
+    /* ---------- calibration in controller memory (NVS) ----------
+       Record: 17 integers (see VC1 README) plus the firmware's CRC. */
+    _parseCal(text) {
+      if (!text) return { state: 'NO_REPLY' };
+      const f = text.split(' ');
+      if (f.length === 1) return { state: f[0] };                 // NONE | CORRUPT | STORE_UNAVAILABLE
+      const v = f.slice(0, 17).map(Number);
+      if (f.length !== 18 || !v.every(Number.isSafeInteger)) return { state: 'MALFORMED' };
+      return { state: 'OK', fields: v, crc: f[17] };
+    }
+    async calGet() {
+      this.calLine = null;
+      const ack = await this.send('CAL GET');
+      if (ack !== 'CAL') return { state: ack === 'UNKNOWN' ? 'UNSUPPORTED' : ack };
+      return this._parseCal(this.calLine);
+    }
+    async calSave(fields) {
+      this.calLine = null;
+      const ack = await this.send('CAL SAVE ' + fields.join(' '));
+      const back = this._parseCal(this.calLine);
+      const same = back.state === 'OK' && back.fields.join(' ') === fields.join(' ');
+      return { ok: ack === 'CAL_SAVED' && same, ack, back };
+    }
+    async calClear() { return this.send('CAL CLEAR'); }
 
     /* ---------- the controller interface ---------- */
     setPwm(us) {

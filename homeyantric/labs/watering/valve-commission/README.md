@@ -48,3 +48,18 @@ Additive commands used by the [workbench](../../servo-center/ui/workbench/README
 - **Tracking loss:** losing encoder tracking (a read error or a >150 ms sample gap) also ends the hold.
 - **The browser runs the loop.** The positioning loop runs in the browser (`core.js`); the firmware only holds the commanded width and reports the encoder.
 
+### Assembly calibration in controller memory
+
+VC1 keeps one assembly calibration in NVS (namespace `vc1`, key `cal`) as a versioned record with a CRC-32. The workbench writes it at the end of commissioning and reads it on every connect, so the controller is the source of truth. The record stores the endpoints (PWM, raw encoder count, approach direction), the signed encoder span from outlet 1 to outlet 5, the verified travel and the last verified PWM per outlet. Outlet targets are derived from these. Text form (17 integers): `version status ep1_us ep1_raw ep1_appr ep5_us ep5_raw ep5_appr span_counts travel_min travel_max verified1..5 saved_unix`.
+
+| Command | Reply |
+|---|---|
+| `VC1 CAL GET` | Prints `VC1 CAL <17 integers> <crc>`, or `VC1 CAL NONE`, `CORRUPT` or `STORE_UNAVAILABLE`, then ACK `CAL`. Also printed at boot. |
+| `VC1 CAL SAVE <17 integers>` | Validates the record: version, ranges, plausible span, both endpoints from one encoder session (`ep5_raw ≡ ep1_raw + span`), travel covering both endpoints, verified PWM inside travel. Then writes it, commits, reads it back and compares, prints the stored line, and replies `CAL_SAVED`. Errors: `INVALID_CAL`, `STORE_ERROR`, `READBACK_MISMATCH`, `BUSY`. |
+| `VC1 CAL CLEAR` | `CAL_CLEARED` |
+
+**Rules:**
+- **Writes only with the PWM off.** A flash write stalls the cache and could delay pulse refills, so SAVE and CLEAR reply `BUSY` while driving or holding. The workbench sends OFF first.
+- **The firmware never erases NVS itself.** If NVS fails to initialise, it reports `STORE_UNAVAILABLE` and runs without a store.
+- **VC1 does not use the record for motion.** The positioning loop still runs in the workbench. Production firmware is expected to read this record.
+

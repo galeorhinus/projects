@@ -56,6 +56,53 @@
     S.observations = C.store.get(C.STORE.observations, []);
   }
   loadModeState();
+  /* ---- Assembly calibration <-> controller memory (VC1 NVS record) ---- */
+  const APPR = { direct: 0, lower: 1, higher: 2 }, APPR_N = ['direct', 'lower', 'higher'];
+  const CSTAT = { draft: 0, commissioned: 1, exception: 2, bench: 3 }, CSTAT_N = ['draft', 'commissioned', 'exception', 'bench'];
+  function calToRecord(c) {
+    const e1 = c.endpoints.outlet1, e5 = c.endpoints.outlet5;
+    const ver = [1, 2, 3, 4, 5].map(k => { const v = c.verification && c.verification.outlets && c.verification.outlets[k - 1]; return v && v.result === 'ok' ? v.finalPwmUs : 0; });
+    return [1, CSTAT[c.status] ?? 0, e1.pwmUs, e1.rawCount, APPR[e1.approach] ?? 0, e5.pwmUs, e5.rawCount, APPR[e5.approach] ?? 0,
+      c.encoder.direction * Math.round(c.spanDeg * 4096 / 360), c.travel.minPwmUs, c.travel.maxPwmUs, ...ver,
+      Math.floor(Date.parse(c.savedAt || c.createdAt || new Date().toISOString()) / 1000)];
+  }
+  function recordToCal(f) {
+    const [, st, u1, r1, a1, u5, r5, a5, span, tmin, tmax, v1, v2, v3, v4, v5, saved] = f;
+    const ep1 = { pwm: u1, raw: r1, rawDeg: r1 * 360 / 4096, unwrapped: r1 * 360 / 4096, approach: APPR_N[a1] };
+    const ep5 = { pwm: u5, raw: r5, rawDeg: r5 * 360 / 4096, unwrapped: (r1 + span) * 360 / 4096, approach: APPR_N[a5] };
+    const c = C.buildCalibration(ep1, ep5, profile(), SERIAL);
+    const at = new Date(saved * 1000).toISOString();
+    c.simulated = false; c.source = 'controller'; c.status = CSTAT_N[st]; c.savedAt = at;
+    c.travel = { minPwmUs: tmin, maxPwmUs: tmax, verified: c.status === 'commissioned' };
+    const ver = [v1, v2, v3, v4, v5];
+    c.verification = ver.some(Boolean) ? { at, result: c.status === 'commissioned' ? 'pass' : 'fail', restoredFromController: true, visualCheck: null,
+      outlets: ver.map((us, i) => ({ outlet: i + 1, result: us ? 'ok' : 'unknown', finalPwmUs: us || null })) } : null;
+    return c;
+  }
+  const sameRecord = (a, b) => a.slice(0, 16).join(' ') === b.slice(0, 16).join(' ');
+  let calNote = '';
+  async function syncFromController() {
+    const r = await USBHW.calGet();
+    if (r.state === 'OK') {
+      let mine = null; try { mine = S.cal ? calToRecord(S.cal) : null; } catch (e) { mine = null; }
+      if (mine && sameRecord(mine, r.fields)) calNote = 'Controller memory and this browser hold the same calibration.';
+      else {
+        if (S.cal) C.store.set(C.STORE.assembly + '.browserBackup', S.cal);
+        S.cal = recordToCal(r.fields); C.store.set(C.STORE.assembly, S.cal); S.learned = C.emptyLearned(SERIAL); S.learned.simulated = false; saveAll();
+        calNote = mine ? 'Loaded the calibration from controller memory. It differed from this browser\'s copy, which is kept as a backup.' : 'Loaded the calibration from controller memory.';
+      }
+    } else if (r.state === 'NONE') calNote = S.cal ? 'The controller has no stored calibration. Use Write to controller to store this browser\'s copy.' : 'No calibration on the controller. Run Product commissioning.';
+    else if (r.state === 'UNSUPPORTED') calNote = 'This VC1 cannot store a calibration. Flash the updated VC1 firmware.';
+    else calNote = `Could not read the controller calibration (${r.state}).`;
+    renderAll();
+    return r;
+  }
+  async function writeToController(c) {
+    sim.disablePwm('saving calibration');      // the firmware refuses flash writes while driving
+    const res = await USBHW.calSave(calToRecord(c));
+    calNote = res.ok ? `Stored in controller memory and confirmed by read-back (CRC ${res.back.crc}).` : `Controller did not store the calibration (${res.ack}${res.back.state !== 'OK' ? ', read-back ' + res.back.state : ', read-back differs'}).`;
+    return res;
+  }
   const fwName = () => sim.hw ? 'VC1 (USB)' : '0.9.3-sim';
   const assemblyLabel = () => sim.hw ? 'Real valve over USB' : SIM_VARIANTS[sim.variantKey].label;
   const profile = () => S.profiles.find(p => p.id === S.activeId) || S.profiles.find(p => p.status === 'approved') || S.profiles[0];
@@ -157,6 +204,7 @@
     if (type === 'link') {
       linkLabels(data);
       if (!data) { ctl.cancel(); ctl.setState('disconnected'); } else ctl.setState('disabled');
+      if (data && src.hw) syncFromController();
       renderAll();
     } else if (type === 'fault') { ctl.cancel(); ctl.setState('fault', { code: data.code }); $('linkErr').textContent = `${data.code}: ${data.text}`; }
     else if (type === 'serial' && S.view === 'diagnostics') queueLog();
@@ -386,9 +434,18 @@
     $('c4Lab').hidden = pass;
     $('c4Save').disabled = CS.saved;
   }
-  $('c4Save').onclick = () => {
+  $('c4Save').onclick = async () => {
     if (!sim.connected) { msg('c4Msg', 'Connect the controller to write calibration.', 'bad'); return; }
     const d = CS.draft; d.savedAt = new Date().toISOString();
+    if (sim.hw) {
+      if (S.busy) { msg('c4Msg', 'Wait for the running task to finish.', 'warn'); return; }
+      $('c4Save').disabled = true; msg('c4Msg', 'Writing to controller memory…');
+      const res = await writeToController(d);
+      S.cal = d; C.store.set(C.STORE.assembly, d); S.learned = C.emptyLearned(SERIAL); S.learned.simulated = false; saveAll();
+      CS.saved = res.ok; $('c4Save').disabled = res.ok;
+      msg('c4Msg', res.ok ? (d.status === 'commissioned' ? 'Saved to controller memory (confirmed by read-back) and to this browser.' : 'Exception record saved to controller memory and this browser. The controller is not released for operation.') : calNote + ' Kept in this browser; try again.', res.ok ? (d.status === 'commissioned' ? 'ok' : 'warn') : 'bad');
+      return;
+    }
     if (!sim.hw) {
       sim.log('tx', `CAL SAVE ${JSON.stringify({ ep1: d.endpoints.outlet1.pwmUs, ep5: d.endpoints.outlet5.pwmUs, ref: d.encoder.refRawCount, dir: d.encoder.direction, status: d.status })}`);
       sim.log('rx', 'OK NVS WRITE cal.v1 CRC=' + (Math.random() * 0xffff | 0).toString(16).toUpperCase().padStart(4, '0'));
@@ -959,8 +1016,26 @@
     const F = S.faults.slice(-40).reverse();
     $('gFaults').innerHTML = `<thead><tr><th>Time</th><th>Code</th><th>Source</th><th>Detail</th></tr></thead><tbody>` +
       (F.length ? F.map(f => `<tr><td>${time(f.at)}</td><td class="bad">${esc(f.code)}</td><td>${esc(f.source)}</td><td>${esc(f.message)}</td></tr>`).join('') : '<tr><td colspan="4" class="muted">No faults recorded.</td></tr>') + '</tbody>';
+    $('gCalMsg').textContent = sim.hw ? (isOpen() ? calNote : 'Connect to read the controller calibration.') : '';
     renderEncHealth(); renderLog(); renderJson();
   }
+  const calBtn = fn => async () => {
+    if (!sim.hw || !sim.connected) { calNote = 'Connect the controller first.'; renderDiag(); return; }
+    if (S.busy) { calNote = `Busy: ${S.busy} is running.`; renderDiag(); return; }
+    await fn(); renderAll();
+  };
+  $('gCalRead').onclick = calBtn(() => syncFromController());
+  $('gCalWrite').onclick = calBtn(async () => {
+    if (!S.cal) { calNote = 'No calibration in this browser to write. Run Product commissioning.'; return; }
+    S.cal.savedAt = S.cal.savedAt || new Date().toISOString();
+    await writeToController(S.cal);
+  });
+  $('gCalClear').onclick = calBtn(async () => {
+    if (!confirm('Erase the calibration stored in the controller? The browser copy is kept.')) return;
+    sim.disablePwm('clearing calibration');
+    const r = await USBHW.calClear();
+    calNote = r === 'CAL_CLEARED' ? 'Controller calibration erased. The browser copy is kept.' : `Controller did not erase the calibration (${r}).`;
+  });
   function renderEncHealth() {
     if (!sim.connected) { $('gEnc').innerHTML = '<dt>Status</dt><dd>Not connected</dd>'; return; }
     const e = sim.encoderState();

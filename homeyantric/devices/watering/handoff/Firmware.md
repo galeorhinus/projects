@@ -114,3 +114,14 @@ No source migration was needed from this conversation because the relevant imple
   - `RATE 20` acknowledged; `VC1 E` lines every 20 ms exactly (51 in 1 s), holding 0;
   - with no further host traffic the stream stopped about 2 s after the last command, as designed; `STATE` continued.
 - **Not yet observed on hardware:** held-pulse waveform, the 1 s hold lease and closed-loop positioning.
+
+**VC1 calibration in controller memory (Claude, 2026-12-14, base `b3fa1744`):**
+- **Firmware:** owner direction is to store the calibration on the controller. VC1 adds `CAL GET/SAVE/CLEAR`, storing a versioned, CRC-sealed assembly record in NVS (`vc1/cal`) with strict validation and read-back. Writes are refused while the PWM is on, and NVS is never auto-erased.
+- **Workbench:** writes the record on commissioning Save, reads it on every connect (the controller is the source of truth) and adds Read / Write / Clear controller buttons.
+- **Results:**
+  - Clean build: 0 warnings, app 0x42c10 (74 % free).
+  - Host tests cover CRC, parse, format and validation, including a workbench-written record.
+  - `workbench-usb-smoke.py` 3/3: save lands in the fake controller memory after OFF; a fresh browser restores identical outlet targets and verified PWM.
+  - Existing smokes pass.
+- **Not yet flashed.** The owner's first real commissioning (2026-12-14) is in that browser only and can be written to the controller with **Write to controller** after flashing.
+

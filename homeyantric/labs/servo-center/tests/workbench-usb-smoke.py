@@ -26,6 +26,7 @@ PROBE = r"""<script>
 
   // ---- fake VC1 firmware over a fake Web Serial port ----
   const model = new HYSim.HardwareSim(); model.setVariant('nominal'); model.clock.speed = 1;
+  let nvs = null;   // fake controller memory: survives reconnects
   let out, holding = false, pulse = 0, seen = 0, rate = 0, timer = null, leaseFired = false;
   const sent = [], filtersSeen = [];
   const emit = l => out && out.enqueue(enc.encode(l + '\n'));
@@ -34,6 +35,17 @@ PROBE = r"""<script>
     sent.push(c); seen = now();
     const [, op, arg] = c.split(' ');
     if (op === 'PING') return 'PONG';
+    if (op === 'CAL') {
+      const sub = arg, rest = c.split(' ').slice(3);
+      if (sub === 'GET') { emit('VC1 CAL ' + (nvs ? nvs.join(' ') + ' 0badc0de' : 'NONE')); return 'CAL'; }
+      if (holding) return 'BUSY';
+      if (sub === 'CLEAR') { nvs = null; return 'CAL_CLEARED'; }
+      if (sub === 'SAVE') {
+        const v = rest.map(Number);
+        if (v.length !== 17 || !v.every(Number.isSafeInteger) || ((v[3] + v[8]) % 4096 + 4096) % 4096 !== v[6]) return 'INVALID_CAL';
+        nvs = v; emit('VC1 CAL ' + v.join(' ') + ' 0badc0de'); return 'CAL_SAVED';
+      }
+    }
     if (op === 'RATE') { rate = +arg; return 'RATE'; }
     if (op === 'OFF') { if (holding) emit('VC1 EVENT HOLD_END'); holding = false; pulse = 0; model.disablePwm(); return 'OFF'; }
     if (op === 'HOLD') { const us = +arg; if (us < 500 || us > 2500) return 'INVALID_WIDTH'; holding = true; pulse = us; model.setPwm(us); return 'HOLD'; }
@@ -46,12 +58,14 @@ PROBE = r"""<script>
     emit(`VC1 STATE 1 ${holding ? 1 : 0} 0 ${pulse} ${model.lastRawInt} 0 103 60 0 0 0 0 0 0`);
   }
   const port = {
-    open: async () => { model.connect(); timer = setInterval(loop, 20); },
-    close: async () => { clearInterval(timer); model.disconnect(); },
-    readable: new ReadableStream({ start(c) { out = c; } }),
-    writable: new WritableStream({ write(chunk) {
-      dec.decode(chunk).split('\n').filter(Boolean).forEach(c => setTimeout(() => emit('VC1 ACK ' + command(c)), 2));
-    } })
+    open: async () => {   // fresh streams per open, like a real port
+      port.readable = new ReadableStream({ start(c) { out = c; } });
+      port.writable = new WritableStream({ write(chunk) {
+        dec.decode(chunk).split('\n').filter(Boolean).forEach(c => setTimeout(() => emit('VC1 ACK ' + command(c)), 2));
+      } });
+      model.connect(); timer = setInterval(loop, 20);
+    },
+    close: async () => { clearInterval(timer); model.disconnect(); out = null; }
   };
   Object.defineProperty(navigator, 'serial', { configurable: true, value: { requestPort: async o => { filtersSeen.push(o); return port; } } });
 
@@ -69,6 +83,7 @@ PROBE = r"""<script>
       if (sent[0] !== 'VC1 OFF' || sent[1] !== 'VC1 RATE 20') fail('connect sequence ' + sent.slice(0, 2));
       if (!by('hwMode').disabled) fail('mode switch must lock while connected');
       if (sent.some(c => c.startsWith('VC1 HOLD'))) fail('connecting moved the servo');
+      await wait(() => sent.includes('VC1 CAL GET'), 2000, 'calibration read on connect');
 
       // Commissioning: skip horn step, save outlet 1 and 5 where the servo lands.
       location.hash = 'commission';
@@ -92,12 +107,19 @@ PROBE = r"""<script>
       by('c3Yes').click();
       by('c3Next').click();
       by('c4Save').click();
+      await wait(() => B.CS.saved, 4000, () => 'controller save: ' + by('c4Msg').textContent);
+      if (!nvs || nvs[1] !== 1 || nvs[2] !== B.S.cal.endpoints.outlet1.pwmUs) fail('controller memory record ' + nvs);
+      if (!nvs.slice(11, 16).every(us => us >= 500)) fail('verified PWM not stored');
+      if (sent.lastIndexOf('VC1 OFF') > sent.findIndex(c => c.startsWith('VC1 CAL SAVE'))) fail('PWM must be off before the flash write');
+      log.push('nvs ' + nvs.join(' '));
       const saved = JSON.parse(localStorage.getItem('hy.bench.hw1.assemblyCalibration'));
       if (!saved || saved.simulated !== false || saved.status !== 'commissioned') fail('hardware calibration not saved separately');
       if (JSON.parse(localStorage.getItem('hy.bench.v1.assemblyCalibration')).marker !== 'sim-cal') fail('simulator calibration overwritten');
 
       // Lease: stop pinging while the servo is held; the firmware must end the pulse.
-      if (!B.USBHW.pwmEnabled) fail('expected a held pulse after verification');
+      // Saving turned the PWM off; hold a position again so the lease can be exercised.
+      B.USBHW.setPwm(1500); await wait(() => B.USBHW.last && B.USBHW.last.holding, 2000, 'hold for lease test');
+      if (!B.USBHW.pwmEnabled) fail('expected a held pulse');
       clearInterval(B.USBHW._ping);
       await wait(() => leaseFired && !B.USBHW.pwmEnabled, 3000, 'lease expiry');
       if (!B.USBHW.fault || !/LEASE_EXPIRED|HOLD_END/.test(B.USBHW.fault.code)) fail('lease fault not reported');
@@ -109,6 +131,17 @@ PROBE = r"""<script>
       await wait(() => !B.USBHW.open, 3000, 'disconnect');
       if (!sent.slice(n).includes('VC1 OFF') || !sent.slice(n).includes('VC1 RATE 0')) fail('disconnect sequence');
       if (by('hwMode').disabled) fail('mode switch should unlock');
+
+      // The controller is the source of truth: a fresh browser loads its calibration.
+      const want = JSON.stringify(B.S.cal.derivedTargets.map(t => [t.targetRawCount, t.pwmEstimateUs]));
+      localStorage.removeItem('hy.bench.hw1.assemblyCalibration'); B.S.cal = null;
+      by('linkBtn').click();
+      await wait(() => B.S.cal, 5000, 'calibration loaded from controller');
+      if (B.S.cal.source !== 'controller' || B.S.cal.status !== 'commissioned') fail('restored calibration');
+      if (JSON.stringify(B.S.cal.derivedTargets.map(t => [t.targetRawCount, t.pwmEstimateUs])) !== want) fail('restored targets differ');
+      if (!B.S.cal.verification.outlets.every(o => o.result === 'ok')) fail('restored verified PWM');
+      by('linkBtn').click();
+      await wait(() => !B.USBHW.open, 3000, 'second disconnect');
       document.body.dataset.log = log.join(' | ');
       document.body.dataset.check = 'passed';
     } catch (e) { if (!document.body.dataset.check) document.body.dataset.check = 'failed: ' + e.message; }
