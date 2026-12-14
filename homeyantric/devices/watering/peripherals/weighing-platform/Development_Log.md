@@ -102,3 +102,7 @@ Base `3ebbd722`. [WT1 lab](../../../../labs/watering/weight-test/README.md): HX7
 - **Pump-out:** 11.75 g/s (0.705 L/min) and steady, with the 12 V pump on a 5 V supply.
 - **Water left in the jug:** about 724 g. The flow stopped because the pump lost supply voltage, so this is not the intake limit.
 - **Low-water warning (owner requirement):** 500 mL before the level the pump can no longer draw from. That level is still to be measured with the production intake.
+
+## 2026-12-13 — second load cycle (Claude)
+
+With about 8.3 kg on the platform for about 3 h, a jug leak (about 1 g/min, accelerating) invalidated the drift readings during the hold. The bare zero after unloading moved only about +1 g (−22.4 → −21.3 g). The first overnight −21 g shift is therefore first-load settling. Span intact: the jug weighed 175.0 g by difference. [Details](Current_Specifications.md#2026-12-13--pump-out-test-low-water-warning-requirement-claude).

@@ -133,7 +133,8 @@ Measured with the WT1 logger (factor −345.0544 counts/g; reference 8175.2 g = 
   - jug removed: the jug weighs 174.7 g by difference, so the span is intact;
   - bare platform: −24.1 g, recovering to −20.8 g within 40 min, then flat (−21.0 g at 11:18).
 - **Conclusion:** the overnight fall was a **zero shift of about −21 g** in the load cells or the PETG frame, not a load shunt. It is 0.26 % of 8 kg, and only about 3 g recovered in 70 min.
-- **Next:** repeat the load–unload cycle to tell first-load settling from a shift that recurs with every fill.
+- **Second cycle (2026-12-13):** about 8.3 kg for about 3 h, cut short by a jug leak. The bare zero went from −22.4 g before to about −21.3 g after, so it moved about +1 g. The −21 g shift is therefore first-load settling, not a shift on every fill. This rests on one short repeat. [Details](../../../../labs/watering/weight-test/VALIDATION.md).
+- **Leak:** the jug, cap or funnel leaked at about 1 g/min. The weight showed the leak clearly as a smooth, accelerating loss. Sealing must be confirmed before long holds and before the reservoir is used.
 - **For production:** re-zero when the empty jug is known to be in place, or budget about ±25 g. That is well inside the 500 mL low-water margin.
 
 ### Overload stops

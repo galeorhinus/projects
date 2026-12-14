@@ -85,3 +85,30 @@ Board MAC 98:88:E0:04:4A:00, WT1 as flashed above, HX711 at DT GPIO5 / SCK GPIO6
 - The 24 g drop at pump switch-off (1178 → 1154 g) is unexplained.
 
 Raw log (58 MB) kept locally at `captures/2026-12-12-overnight-8175g.csv`; per-minute summary committed as `captures/2026-12-12-overnight-8175g.minute.csv`.
+
+## 2026-12-13 — second load cycle: leak, and the zero holds (Claude)
+
+The board was re-plugged and came up as `/dev/cu.usbmodem14401`, with the same WT1 calibration (factor −345.0544, tare 200464.1). Logged with `tools/wt1_log.py`, read-only. The HX711 timeout counter stayed at 1, a count already reached when the board was re-plugged, so no new timeouts. 0 invalid, 0 saturated.
+
+- **Bare platform before loading:** −22.4 g (13:40–13:41).
+- **Steps by difference:**
+  - empty jug: 175.0 g, its true weight, so the span is intact;
+  - funnel and cap: 127.6 g;
+  - water, four lots of about 2 kg weighed on the kitchen scale: 2006.9, about 2021, 2003.8 and 2008 g, total about 8040 g.
+  - Each lot read 4–21 g over its kitchen-scale weight. The kitchen scale's accuracy is unknown.
+- **Hold (13:48–16:43):**
+  - **Creep:** +5.3 g rise in the first 15 minutes.
+  - **Leak:** then an accelerating, smooth fall: 30 g/h, then 46 g/h, then 62 g/h, −113 g by 16:40. The owner then found a **leak**, so these hold readings say nothing about drift.
+  - **Bench disturbance:** at 14:35–14:40 the reading swung about ±110 g; the cause was not recorded.
+  - **Noise:** unchanged at about 0.07 g per sample throughout.
+- **Bare platform after unloading** (jug removed about 16:44):
+  - −20.8 g, settling between −20.96 and −21.34 g, and −21.26 g at 17:13 when USB dropped;
+  - net change across the cycle: about **+1 g**, against **−21 g** after the first overnight hold.
+- **Conclusion:** the first night's zero shift does not repeat. A second load of about 8.3 kg for about 3 h left the zero within about 1 g, so the −21 g looks like a **one-off first-load settling** of the PETG frame or the cell mounts, not a shift on every fill.
+- **Caveats:**
+  - one short (3 h) repeat only;
+  - the leak means the platform carried a slowly falling load rather than a constant one;
+  - more cycles, including a long hold, would confirm the result.
+- **Afterwards:** a USB disconnect at 17:13:18. When the port returned on 2026-12-14 at 13:50 it was sending `VC1 STATE` lines, so VC1 is now on the board at that port. The logger never transmits. It was stopped at 14:23.
+
+Per-minute summary: `captures/2026-12-13-cycle2.minute.csv`. Raw log (17 MB) kept locally only.
