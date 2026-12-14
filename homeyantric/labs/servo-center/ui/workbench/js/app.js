@@ -1,6 +1,6 @@
 /* ==========================================================================
    HomeYantric Calibration Bench — USER INTERFACE
-   Depends on: sim.js (HYSim), core.js (HYCore), charts.js (HYChart)
+   Depends on: sim.js (HYSim), usb.js (HYUsb), core.js (HYCore), charts.js (HYChart)
    Sections: shared state & helpers · header/status · routing ·
              1 commissioning · 2 design lab (A–E) · 3 diagnostics · boot
    ========================================================================== */
@@ -24,21 +24,40 @@
 
   /* ---------------- shared state ---------------- */
   const SERIAL = 'HYW-24-0117';
-  const sim = new HardwareSim();
+  /* Hardware: the simulator or the real valve over USB (VC1). Both implement
+     the same interface, so core.js is unchanged. Each mode keeps its own
+     calibration, learned data, experiments and history: a simulated
+     calibration must never drive the real servo. Design profiles are shared. */
+  const SIMHW = new HardwareSim();
+  const USBHW = new HYUsb.UsbLink();
+  const MODE_KEY = 'hy.bench.mode';
+  const PER_MODE = ['assembly', 'learned', 'experiments', 'history', 'faults', 'observations'];
+  const BASE_KEYS = Object.fromEntries(PER_MODE.map(k => [k, C.STORE[k]]));
+  let mode = C.store.get(MODE_KEY, 'sim') === 'usb' ? 'usb' : 'sim';
+  let sim = mode === 'usb' ? USBHW : SIMHW;
   const ctl = new C.Controller(sim);
+  const isOpen = () => sim.hw ? sim.open : sim.connected;
+  function useKeys() { PER_MODE.forEach(k => { C.STORE[k] = mode === 'usb' ? BASE_KEYS[k].replace('hy.bench.v1.', 'hy.bench.hw1.') : BASE_KEYS[k]; }); }
+  useKeys();
   const S = {
     profiles: C.loadProfiles(),
     activeId: C.store.get(C.STORE.activeProfile, 'HY-RSV5-C@1.2.0'),
-    cal: C.store.get(C.STORE.assembly, null),
-    learned: C.store.get(C.STORE.learned, null) || C.emptyLearned(SERIAL),
-    experiments: C.store.get(C.STORE.experiments, []),
-    history: C.store.get(C.STORE.history, []),
-    faults: C.store.get(C.STORE.faults, []),
-    observations: C.store.get(C.STORE.observations, []),
     busy: null,
     lastMove: null,
     view: 'commission'
   };
+  function loadModeState() {
+    S.cal = C.store.get(C.STORE.assembly, null);
+    S.learned = C.store.get(C.STORE.learned, null) || C.emptyLearned(SERIAL);
+    S.learned.simulated = mode !== 'usb';
+    S.experiments = C.store.get(C.STORE.experiments, []);
+    S.history = C.store.get(C.STORE.history, []);
+    S.faults = C.store.get(C.STORE.faults, []);
+    S.observations = C.store.get(C.STORE.observations, []);
+  }
+  loadModeState();
+  const fwName = () => sim.hw ? 'VC1 (USB)' : '0.9.3-sim';
+  const assemblyLabel = () => sim.hw ? 'Real valve over USB' : SIM_VARIANTS[sim.variantKey].label;
   const profile = () => S.profiles.find(p => p.id === S.activeId) || S.profiles.find(p => p.status === 'approved') || S.profiles[0];
   const saveAll = () => {
     C.store.set(C.STORE.profiles, S.profiles); C.store.set(C.STORE.activeProfile, S.activeId);
@@ -65,7 +84,7 @@
     if (r.result !== 'ok') recordFault(r.code, `Outlet ${r.outlet}: ${r.code}`, source, r.outlet);
   }
   function recordFault(code, text, source, outlet) {
-    S.faults.push({ at: new Date().toISOString(), code, outlet: outlet ?? null, source, message: text, simVariant: sim.variantKey });
+    S.faults.push({ at: new Date().toISOString(), code, outlet: outlet ?? null, source, message: text, simVariant: sim.hw ? null : sim.variantKey, simulated: !sim.hw });
     saveAll();
   }
 
@@ -76,7 +95,8 @@
     S.busy = name; const tok = ctl.newToken(); updateBusy();
     try { return await fn(tok); }
     catch (e) {
-      if (e.cancelled) { msg(msgId, e.message === 'PWM disabled' ? 'Stopped: PWM disabled.' : 'Cancelled.', 'warn'); ctl.setState(sim.pwmEnabled ? 'idle' : 'disabled'); }
+      if (e.cancelled && sim.hw && sim.fault) { msg(msgId, `Stopped: ${sim.fault.code} (${sim.fault.text}).`, 'bad'); recordFault(sim.fault.code, sim.fault.text, name); ctl.setState('fault', { code: sim.fault.code }); }
+      else if (e.cancelled) { msg(msgId, e.message === 'PWM disabled' ? 'Stopped: PWM disabled.' : 'Cancelled.', 'warn'); ctl.setState(sim.pwmEnabled ? 'idle' : 'disabled'); }
       else if (e.code) { msg(msgId, `Fault ${e.code}: ${e.message}`, 'bad'); recordFault(e.code, e.message, name); ctl.setState('fault', { code: e.code }); }
       else { console.error(e); msg(msgId, 'Error: ' + e.message, 'bad'); }
     } finally { S.busy = null; updateBusy(); }
@@ -98,20 +118,50 @@
     sim.setVariant(e.target.value);
     if (was) sim.connect();
   };
-  $('simSpeed').onchange = e => { sim.clock.speed = +e.target.value; };
-  sim.clock.speed = 4;
-  $('linkBtn').onclick = () => sim.connected ? sim.disconnect() : sim.connect();
+  $('simSpeed').onchange = e => { SIMHW.clock.speed = +e.target.value; };
+  SIMHW.clock.speed = 4;
+  function linkLabels(on) {
+    $('linkPill').dataset.s = on ? 'connected' : 'disconnected';
+    $('linkPill').textContent = on ? (sim.hw ? 'Connected · USB VC1' : 'Connected · SIM ttyACM0') : 'Disconnected';
+    $('linkBtn').textContent = on ? (sim.hw ? 'Disconnect USB' : 'Disconnect simulator') : (sim.hw ? 'Connect USB' : 'Connect simulator');
+    $('linkBtn').classList.toggle('primary', !on);
+    $('hwMode').disabled = on;
+  }
+  function applyMode() {
+    document.body.dataset.hw = mode;
+    $('hwMode').value = mode;
+    $('simbar').innerHTML = mode === 'usb'
+      ? '<b>Live hardware.</b> Commands move the real servo. Disconnect the pump and keep the servo power cutoff within reach. Calibration, learned data and experiments here are kept separate from the simulator. Needs VC1 firmware with HOLD and the encoder stream.'
+      : 'Simulated hardware. No serial port is opened. Every encoder reading, movement and timing on this page comes from a model of the servo, valve and encoder. <a href="../index.html">Open real USB valve bench</a>';
+    linkLabels(false);
+  }
+  $('hwMode').onchange = e => {
+    if (isOpen()) { e.target.value = mode; return; }
+    mode = e.target.value === 'usb' ? 'usb' : 'sim';
+    C.store.set(MODE_KEY, mode);
+    sim = mode === 'usb' ? USBHW : SIMHW; ctl.sim = sim;
+    useKeys(); loadModeState(); CS.draft = null; CS.ep = { 1: null, 5: null }; CS.verify = []; CS.result = null; CS.done = { 1: false, 2: false, 3: false }; CS.step = 1;
+    window.__bench.sim = sim;
+    applyMode(); ctl.setState('disconnected'); renderAll();
+  };
+  $('linkBtn').onclick = async () => {
+    if (isOpen()) { ctl.cancel(); await sim.disconnect(); return; }
+    $('linkBtn').disabled = true; $('linkErr').textContent = '';
+    try { await sim.connect(); }
+    catch (e) { $('linkErr').textContent = e.name === 'NotFoundError' ? 'No port selected.' : e.message; }
+    finally { $('linkBtn').disabled = false; }
+  };
   $('disableBtn').onclick = () => { ctl.cancel(); sim.disablePwm('operator'); ctl.setState(sim.connected ? 'disabled' : 'disconnected'); };
-  sim.on((type, data) => {
+  const onLink = src => (type, data) => {
+    if (src !== sim) return;
     if (type === 'link') {
-      $('linkPill').dataset.s = data ? 'connected' : 'disconnected';
-      $('linkPill').textContent = data ? 'Connected · SIM ttyACM0' : 'Disconnected';
-      $('linkBtn').textContent = data ? 'Disconnect simulator' : 'Connect simulator';
-      $('linkBtn').classList.toggle('primary', !data);
+      linkLabels(data);
       if (!data) { ctl.cancel(); ctl.setState('disconnected'); } else ctl.setState('disabled');
       renderAll();
-    } else if (type === 'serial' && S.view === 'diagnostics') queueLog();
-  });
+    } else if (type === 'fault') { ctl.cancel(); ctl.setState('fault', { code: data.code }); $('linkErr').textContent = `${data.code}: ${data.text}`; }
+    else if (type === 'serial' && S.view === 'diagnostics') queueLog();
+  };
+  SIMHW.on(onLink(SIMHW)); USBHW.on(onLink(USBHW));
 
   /* ============================ ROUTING ============================ */
   const VIEWS = ['commission', 'lab', 'diagnostics'];
@@ -237,7 +287,7 @@
   };
   function buildDraft() {
     const p = profile();
-    CS.draft = C.buildCalibration(CS.ep[1], CS.ep[5], p, SERIAL);
+    CS.draft = C.buildCalibration(CS.ep[1], CS.ep[5], p, SERIAL); CS.draft.simulated = !sim.hw;
     CS.verify = []; CS.result = null; CS.done[3] = false;
     const d = CS.draft;
     const spanErr = d.spanDeg - p.commissioning.expectedSpanDeg;
@@ -339,12 +389,14 @@
   $('c4Save').onclick = () => {
     if (!sim.connected) { msg('c4Msg', 'Connect the controller to write calibration.', 'bad'); return; }
     const d = CS.draft; d.savedAt = new Date().toISOString();
-    sim.log('tx', `CAL SAVE ${JSON.stringify({ ep1: d.endpoints.outlet1.pwmUs, ep5: d.endpoints.outlet5.pwmUs, ref: d.encoder.refRawCount, dir: d.encoder.direction, status: d.status })}`);
-    sim.log('rx', 'OK NVS WRITE cal.v1 CRC=' + (Math.random() * 0xffff | 0).toString(16).toUpperCase().padStart(4, '0'));
+    if (!sim.hw) {
+      sim.log('tx', `CAL SAVE ${JSON.stringify({ ep1: d.endpoints.outlet1.pwmUs, ep5: d.endpoints.outlet5.pwmUs, ref: d.encoder.refRawCount, dir: d.encoder.direction, status: d.status })}`);
+      sim.log('rx', 'OK NVS WRITE cal.v1 CRC=' + (Math.random() * 0xffff | 0).toString(16).toUpperCase().padStart(4, '0'));
+    }
     S.cal = d; C.store.set(C.STORE.assembly, d);
     S.learned = C.emptyLearned(SERIAL); saveAll();
     CS.saved = true; $('c4Save').disabled = true;
-    msg('c4Msg', d.status === 'commissioned' ? 'Saved to controller memory (simulated NVS) and browser storage.' : 'Exception record saved. The controller is not released for operation.', d.status === 'commissioned' ? 'ok' : 'warn');
+    msg('c4Msg', d.status === 'commissioned' ? (sim.hw ? 'Saved to this browser. VC1 keeps no calibration on the controller; export the JSON from Diagnostics to keep a record.' : 'Saved to controller memory (simulated NVS) and browser storage.') : 'Exception record saved. The controller is not released for operation.', d.status === 'commissioned' ? 'ok' : 'warn');
   };
   $('c4Lab').onclick = () => {
     const bad = CS.verify.find(v => v && v.result !== 'ok');
@@ -377,17 +429,18 @@
   }
   function commissionLive(e) {
     const tr = sim.truth(); const cal = liveCal();
-    const [rx, ry] = polar(tr.rotor, 62);
-    const r = $('sRotor'); if (r) { r.setAttribute('x2', rx.toFixed(1)); r.setAttribute('y2', ry.toFixed(1)); r.style.opacity = sim.connected ? 1 : 0.3; }
+    const r = $('sRotor');
+    if (r && tr) { const [rx, ry] = polar(tr.rotor, 62); r.setAttribute('x2', rx.toFixed(1)); r.setAttribute('y2', ry.toFixed(1)); r.style.opacity = sim.connected ? 1 : 0.3; }
+    else if (r) r.style.opacity = 0;
     const la = e && cal ? C.logicalAngle(e.rawDeg, cal) : null;
     const s = $('sEnc'); if (s) { const [ex, ey] = la == null ? [0, 0] : polar(la, 86); s.setAttribute('x2', ex.toFixed(1)); s.setAttribute('y2', ey.toFixed(1)); }
-    const near = Math.max(1, Math.min(5, Math.round(tr.rotor / 60) + 1));
-    const off = tr.rotor - 60 * (near - 1);
+    const near = tr ? Math.max(1, Math.min(5, Math.round(tr.rotor / 60) + 1)) : null;
+    const off = tr ? tr.rotor - 60 * (near - 1) : null;
     $('cLive').innerHTML = `<dt>PWM command</dt><dd class="k-cmd">${sim.connected && sim.pwmEnabled ? us(sim.pwm) : 'Off'}</dd>
       <dt>Encoder raw</dt><dd class="k-meas">${e ? e.raw + ' · ' + deg(e.rawDeg) : '—'}</dd>
       <dt>Logical angle</dt><dd class="k-calc">${la == null ? 'needs endpoints' : deg(la)}</dd>
       <dt>Magnet</dt><dd>${e ? (e.magnet === 'ok' ? 'OK' : 'Weak') : '—'}</dd>
-      <dt>Visual, sim view</dt><dd class="k-sim">${sim.connected ? `${sgn(off, 1)}° from outlet ${near}` : '—'}</dd>`;
+      ${tr ? `<dt>Visual, sim view</dt><dd class="k-sim">${sim.connected ? `${sgn(off, 1)}° from outlet ${near}` : '—'}</dd>` : '<dt>Visual</dt><dd>Look at the valve</dd>'}`;
     if (CS.step === 2) {
       $('c2Pwm').textContent = sim.connected && sim.pwmEnabled ? us(sim.pwm) : 'Off';
       $('c2Enc').textContent = e ? deg(e.rawDeg) : '—';
@@ -407,7 +460,7 @@
   $$('#labTabs button').forEach(b => b.onclick = () => setLab(b.dataset.lab));
   function renderLab() {
     const p = profile();
-    $('labWorking').innerHTML = `Active design profile <b>${esc(p.id)}</b> (${p.status}) · Assembly calibration <b>${S.cal ? esc(S.cal.status) + ', span ' + deg(S.cal.spanDeg) : 'none'}</b> · Simulated assembly <b>${esc(SIM_VARIANTS[sim.variantKey].label)}</b>`;
+    $('labWorking').innerHTML = `Active design profile <b>${esc(p.id)}</b> (${p.status}) · Assembly calibration <b>${S.cal ? esc(S.cal.status) + ', span ' + deg(S.cal.spanDeg) : 'none'}</b> · ${sim.hw ? 'Hardware' : 'Simulated assembly'} <b>${esc(assemblyLabel())}</b>`;
     if (LAB.tab === 'manual') renderManual();
     if (LAB.tab === 'approach') { fillTargets(); renderPlan(); renderTrials(); }
     if (LAB.tab === 'results') renderResults();
@@ -457,7 +510,7 @@
       ['Last commanded PWM', sim.connected ? (sim.pwmEnabled ? us(sim.pwm) : 'Off (' + us(sim.pwm) + ' last)') : '—', 'k-cmd'],
       ['Settling', ctl.state === 'moving' || ctl.state === 'settling' ? STATE_TXT[ctl.state] : lm ? (lm.settled ? `Settled in ${ms(lm.settleMs)}` : 'Timeout') : '—', ''],
       ['Last move', lm ? `${lm.mode === 'approach' ? 'Std approach' : 'Direct'} · ${deg(lm.movedDeg)}` : '—', 'k-meas'],
-      ['Rotor, sim truth', sim.connected ? deg(sim.truth().rotor) : '—', 'k-sim']
+      sim.hw ? ['Encoder stream', sim.connected ? `${sim.telemetry.length} readings` : '—', ''] : ['Rotor, sim truth', sim.connected ? deg(sim.truth().rotor) : '—', 'k-sim']
     ];
     $('mRead').innerHTML = cells.map(c => `<div><small>${c[0]}</small><b class="${c[2]}">${esc(c[1])}</b></div>`).join('');
   }
@@ -498,7 +551,7 @@
       if (c.dirs.includes('higher')) h += `<li>Move to <span class="k-cmd">${us(Math.min(c.travel.maxPwmUs, c.curve.to + 100))}</span>, then descend: ${pts.slice().reverse().slice(0, 4).map(us).join(', ')}${pts.length > 4 ? ' … ' + us(pts[0]) : ''}</li>`;
       h += '</ol>';
       const moves = c.dirs.length * (pts.length + 1);
-      h += `<p class="muted">${moves} moves · about ${num(moves * perMove / 1000, 0)} s of controller time, ${num(moves * perMove / 1000 / sim.clock.speed, 0)} s at ${sim.clock.speed}× sim speed</p>`;
+      h += `<p class="muted">${moves} moves · about ${num(moves * perMove / 1000, 0)} s of controller time, ${sim.hw ? 'in real time' : `${num(moves * perMove / 1000 / sim.clock.speed, 0)} s at ${sim.clock.speed}× sim speed`}</p>`;
       $('bPlan').innerHTML = h; return;
     }
     if (!c.dirs.length) { $('bPlan').innerHTML = '<p class="err">Select at least one approach direction.</p>'; return; }
@@ -517,7 +570,7 @@
     if (bad.length) h += `<p class="err">Skipped, outside verified travel: ${esc(bad.join('; '))}</p>`;
     const trials = c.dists.length * c.dirs.length * c.reps - bad.length * c.reps;
     const moves = trials * 3;
-    h += `<p class="muted">${c.dists.length} distance${c.dists.length > 1 ? 's' : ''} × ${c.dirs.length} direction${c.dirs.length > 1 ? 's' : ''} × ${c.reps} repetitions = ${trials} trials, ${moves} moves · about ${num(moves * perMove / 1000, 0)} s of controller time, ${num(moves * perMove / 1000 / sim.clock.speed, 0)} s at ${sim.clock.speed}× sim speed. A movement under ${deg(c.stallDeg)} on the final approach counts as a stall.</p>`;
+    h += `<p class="muted">${c.dists.length} distance${c.dists.length > 1 ? 's' : ''} × ${c.dirs.length} direction${c.dirs.length > 1 ? 's' : ''} × ${c.reps} repetitions = ${trials} trials, ${moves} moves · about ${num(moves * perMove / 1000, 0)} s of controller time, ${sim.hw ? 'in real time' : `${num(moves * perMove / 1000 / sim.clock.speed, 0)} s at ${sim.clock.speed}× sim speed`}. A movement under ${deg(c.stallDeg)} on the final approach counts as a stall.</p>`;
     $('bPlan').innerHTML = h;
   }
   $('bForm').addEventListener('input', renderPlan);
@@ -527,8 +580,8 @@
   const frameAngle = (rawDeg, unwrapped) => S.cal ? C.calAngle(rawDeg, S.cal) : unwrapped;
   $('bStart').onclick = () => runTask('approach experiment', 'bMsg', async tok => {
     const c = bCfg();
-    RUN = { schema: 'hy.experiment-result/1', id: 'EXP-' + Date.now().toString(36).toUpperCase(), type: c.type, createdAt: new Date().toISOString(), status: 'running', simulated: true,
-      controller: { serial: SERIAL, firmware: '0.9.3-sim' }, simVariant: sim.variantKey, profileId: profile().id, calibration: S.cal ? { status: S.cal.status, spanDeg: S.cal.spanDeg } : null,
+    RUN = { schema: 'hy.experiment-result/1', id: 'EXP-' + Date.now().toString(36).toUpperCase(), type: c.type, createdAt: new Date().toISOString(), status: 'running', simulated: !sim.hw,
+      controller: { serial: SERIAL, firmware: fwName() }, simVariant: sim.hw ? null : sim.variantKey, profileId: profile().id, calibration: S.cal ? { status: S.cal.status, spanDeg: S.cal.spanDeg } : null,
       angleFrame: S.cal ? 'calibrated' : 'session-unwrapped', config: c, trials: [], curve: [], telemetry: [] };
     const t0 = sim.clock.t; const o = { driveMs: c.driveMs, windowMs: c.windowMs, bandDeg: c.bandDeg, timeoutMs: c.timeoutMs };
     let done = 0;
@@ -753,7 +806,7 @@
       const a = await ctl.approach(pwm, dir, 100, t, o, tok);
       const e = a.final.end; eps[k] = { pwm, raw: e.raw, rawDeg: e.rawDeg, unwrapped: e.unwrapped, approach: dir };
     }
-    S.cal = C.buildCalibration(eps[1], eps[5], profile(), SERIAL); S.cal.status = 'bench'; S.cal.travel.verified = false;
+    S.cal = C.buildCalibration(eps[1], eps[5], profile(), SERIAL); S.cal.simulated = !sim.hw; S.cal.status = 'bench'; S.cal.travel.verified = false;
     C.store.set(C.STORE.assembly, S.cal); ctl.setState('idle'); renderLab(); msg('dMsg', 'Bench calibration recorded at nominal endpoints (not commissioned).', 'ok');
   });
   function renderDRuns() {
@@ -876,10 +929,10 @@
   /* ============================ 3. CONTROLLER DIAGNOSTICS ============================ */
   function renderDiag() {
     const p = profile(); const cal = S.cal;
-    $('gId').innerHTML = `<dt>Serial number</dt><dd>${SERIAL}</dd><dt>Firmware</dt><dd>0.9.3-sim</dd><dt>Hardware</dt><dd>ESP32-S3 · AS5600 · PWM servo</dd>
+    $('gId').innerHTML = `<dt>Serial number</dt><dd>${SERIAL}</dd><dt>Firmware</dt><dd>${fwName()}</dd><dt>Hardware</dt><dd>ESP32-S3 · AS5600 · PWM servo</dd>
       <dt>Mechanical design</dt><dd>${esc(p.designId)} rev ${esc(p.revision)}</dd><dt>Active design profile</dt><dd>${esc(p.id)} (${p.status})</dd>
-      <dt>Link</dt><dd>${sim.connected ? 'USB, simulated /dev/ttyACM0' : 'Disconnected'}</dd><dt>Pump</dt><dd>Off, interlocked during calibration and motion</dd>
-      <dt>Simulated assembly</dt><dd>${esc(SIM_VARIANTS[sim.variantKey].label)}</dd>`;
+      <dt>Link</dt><dd>${sim.connected ? (sim.hw ? 'USB, native Serial/JTAG (VC1)' : 'USB, simulated /dev/ttyACM0') : 'Disconnected'}</dd><dt>Pump</dt><dd>Off, interlocked during calibration and motion</dd>
+      <dt>${sim.hw ? 'Hardware' : 'Simulated assembly'}</dt><dd>${esc(assemblyLabel())}</dd>`;
     $('gDesign').innerHTML = `<dt>Profile</dt><dd>${esc(p.id)}</dd><dt>Status</dt><dd>${p.status}</dd><dt>Outlets</dt><dd>${p.mechanics.outletCount} at ${p.mechanics.nominalOutletAnglesDeg.join(', ')}°</dd>
       <dt>Approach</dt><dd>${p.approach.distanceUs} µs, ${p.approach.preferredDirection} (${p.approach.perOutletDirection.join(', ')})</dd>
       <dt>Settling</dt><dd>${p.settling.windowMs} ms within ${p.settling.bandDeg}°, timeout ${p.settling.timeoutMs} ms</dd>
@@ -911,11 +964,12 @@
   function renderEncHealth() {
     if (!sim.connected) { $('gEnc').innerHTML = '<dt>Status</dt><dd>Not connected</dd>'; return; }
     const e = sim.encoderState();
+    if (!e) { $('gEnc').innerHTML = '<dt>Status</dt><dd>Waiting for readings</dd>'; return; }
     const tail = sim.telemetry.slice(-50).map(p => p.enc);
     const noise = C.stats(tail).sd;
     const still = tail.length > 10 && Math.max(...tail) - Math.min(...tail) < 1;
     $('gEnc').innerHTML = `<dt>Magnet</dt><dd class="${e.magnet === 'ok' ? 'ok' : 'bad'}">${e.magnet === 'ok' ? 'Detected, field in range (MD)' : 'Weak field (ML)'}</dd>
-      <dt>AGC</dt><dd>${e.agc} of 255</dd><dt>Magnitude</dt><dd>${e.magnitude}</dd><dt>Raw count</dt><dd class="k-meas">${e.raw} (${deg(e.rawDeg)})</dd>
+      <dt>AGC</dt><dd>${e.agc} of 255</dd><dt>Magnitude</dt><dd>${e.magnitude ?? '—'}</dd><dt>Raw count</dt><dd class="k-meas">${e.raw} (${deg(e.rawDeg)})</dd>
       <dt>Noise, 1 s</dt><dd class="${still && noise > 0.15 ? 'bad' : ''}">${still ? 'σ ' + deg(noise, 3) : 'moving'}</dd><dt>Resolution</dt><dd>12-bit, 0.088° per count</dd>`;
   }
   let logQueued = false;
@@ -931,8 +985,8 @@
   $('gLogClear').onclick = () => { sim.serialLog.length = 0; renderLog(); };
   $('gLogCopy').onclick = () => copyText(sim.serialLog.map(l => `${(l.t / 1000).toFixed(3)} ${l.dir} ${l.text}`).join('\n'), 'gJsonMsg');
   let JSEL = 'design';
-  const snapshot = () => ({ schema: 'hy.controller-snapshot/1', exportedAt: new Date().toISOString(), simulated: true,
-    controller: { serial: SERIAL, firmware: '0.9.3-sim', hardware: 'ESP32-S3', simVariant: sim.variantKey },
+  const snapshot = () => ({ schema: 'hy.controller-snapshot/1', exportedAt: new Date().toISOString(), simulated: !sim.hw,
+    controller: { serial: SERIAL, firmware: fwName(), hardware: 'ESP32-S3', simVariant: sim.hw ? null : sim.variantKey },
     designProfile: profile(), assemblyCalibration: S.cal, learnedOperational: S.learned, positioningHistory: S.history.slice(-50), faultHistory: S.faults.slice(-50) });
   const jsonFor = k => k === 'design' ? profile() : k === 'assembly' ? S.cal : k === 'learned' ? S.learned : snapshot();
   function renderJson() { $('gJson').textContent = JSON.stringify(jsonFor(JSEL), null, 2) || 'null'; }
@@ -953,7 +1007,7 @@
         const r = await ctl.positionOutlet(k, S.cal, P, { learnedPwm: o => pwmFor(o) }, tok);
         att += r.attempts; if (r.result !== 'ok') f++;
         C.learnFrom(S.learned, r); recordHistory('operation', r); saveAll();
-        if (r.result === 'ok') { sim.log('sys', `cycle ${i}: outlet ${k} verified, pump would run now (pump not simulated)`); }
+        if (r.result === 'ok') { sim.log('sys', `cycle ${i}: outlet ${k} verified, pump would run now (${sim.hw ? 'pump not connected on this bench' : 'pump not simulated'})`); }
         else break;
         renderDiag();
       }
@@ -983,10 +1037,11 @@
     if (S.view === 'lab') renderLab();
     if (S.view === 'diagnostics') renderDiag();
   }
+  applyMode();
   ctl.setState('disconnected');
   updateBusy();
   route();
   requestAnimationFrame(frame);
   // Test hook for automated checks (no effect on the UI).
-  window.__bench = { sim, ctl, S, CS };
+  window.__bench = { sim, ctl, S, CS, SIMHW, USBHW };
 }

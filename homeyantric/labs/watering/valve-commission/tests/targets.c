@@ -28,4 +28,10 @@ int main(void)
     mark_t a={700,3600},b={2300,3300};
     assert(!vc_span(a,b)); b.counts=a.counts;assert(!vc_span(a,b));
     b=(mark_t){701,3600+2731};assert(!vc_span(a,b));
+    // Held-pulse helpers.
+    assert(vc_width_ok(500) && vc_width_ok(2500) && !vc_width_ok(499) && !vc_width_ok(2501));
+    assert(vc_rate_ok(0) && vc_rate_ok(20) && vc_rate_ok(1000) && !vc_rate_ok(19) && !vc_rate_ok(1001) && !vc_rate_ok(-1));
+    assert(vc_hold_refill(true,0,0)==2 && vc_hold_refill(true,5,4)==1 && vc_hold_refill(true,6,4)==0);
+    assert(vc_hold_refill(false,0,0)==0 && vc_hold_refill(true,1,UINT32_MAX)==0 && vc_hold_refill(true,0,UINT32_MAX)==1);
+    assert(!vc_lease_expired(2000,1000,1000) && vc_lease_expired(2001,1000,1000));
 }

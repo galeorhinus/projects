@@ -93,3 +93,16 @@ No source migration was needed from this conversation because the relevant imple
 **VC1 USB selection (Codex, 2026-12-14, base d15d43b5):** Operator reports UART open/close before native USB works more consistently; cause not established. Live bench now filters the picker to the observed native Serial/JTAG VID/PID 303a:1001 and gives guidance if no device was selected. This excludes the UART bridge; it cannot exclude other apps from reading the same port. Simulated picker and handoff tests passed; no hardware command, reset, flash or logger stop.
 
 **2026-12-14, Codex, base b849cb78:** Live bench now keeps connection status immediately below Connect USB, independent of motion messages. A dismissed picker, an open failure (with browser detail), an open port without VC1 readings, and live valve telemetry are distinct. Chrome smoke tests exercised picker dismissal and a simulated failed port open; no hardware or logger change.
+
+**VC1 held pulse and workbench USB closed loop (Claude, 2026-12-14, base `1fa39651`):**
+- **Firmware:** VC1 adds `HOLD` (a continuous 50 Hz train refilled in 2-frame RMT transactions, so width changes start on frame boundaries), `PING`, `RATE` and the `VC1 E` encoder stream. A 1 s host lease ends a hold, a 2 s lease stops the stream, and tracking loss ends a hold. Existing commands and STATE are unchanged.
+- **Workbench:** a Simulator / USB hardware switch. The new `js/usb.js` implements the simulator interface over Web Serial, so `core.js` positioning (rough move, encoder error, gain-limited correction, fixed-direction final approach, retries and faults) drives the real valve. Calibration, learned data, experiments and history are kept per mode.
+- **Results:**
+  - Clean ESP32-S3 build: 0 warnings, `valve_commission.bin` 0x389f0 (78 % of the app slot free).
+  - Host target/helper tests pass.
+  - `workbench-usb-smoke.py` passed 3 of 3 runs against a fake VC1 port driving the simulator model: all five outlets verified within ±0.6° in 1–2 attempts, separate storage, lease expiry and disconnect.
+  - Existing workbench, commission, jig browser and profile tests pass.
+  - `hydraulic.test.js` cannot run on this Mac (Node 11 lacks `node:assert/strict`). That predates this change.
+- **Not done:** nothing flashed, no hardware command sent. Real hold waveform, lease behaviour, servo resolution and closed-loop convergence are unverified.
+- **Next gate (owner approval):** flash VC1 to the valve board with the pump disconnected and the servo cutoff in reach. Connect the workbench in USB mode and check that connecting does not move the servo. Then run commissioning and compare encoder verification with the visual check.
+

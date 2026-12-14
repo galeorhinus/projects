@@ -31,3 +31,20 @@ Serve the existing bench UI directory on loopback port 8765 as in the servo-cent
 After teaching the ends, select outlet 1 and wait for **settled**, then select 3. The target pulse input takes the width reported by the controller. The initial settled error is logged before you trim. Use +/-10, 20 or 50 us from the last acknowledged pulse (or type an exact value). At visual alignment, wait for settling and click **Record visual center**. Repeat via 5 then 3. The route describes the requested outlet sequence, not a measured direction of gear engagement. History compares the latest paired visual centers in encoder degrees and microseconds. No correction or motor command is issued by recording. Only the latest 12 rows are displayed; export the session to keep all results before disconnect, reset or refresh.
 
 Use Initialize for physical horn indexing, Calibrate for teaching assembly endpoints, and Verify for checking outlets without reteaching. Navigation sends no USB commands. To physically reindex with endpoints present, export first and explicitly clear them in Calibrate. Routine assembly verification needs only visual alignment. Expand Design diagnostics under Verify for directional tests, trims and center measurements. Stale telemetry and missing live endpoints have distinct indicators. The latest complete calibration/test snapshot remains exportable in that browser tab after tracking loss; it is never restored as live encoder state.
+
+### Held pulse and encoder stream (workbench closed loop)
+
+Additive commands used by the [workbench](../../servo-center/ui/workbench/README.md) USB mode. The VC1 page doesn't use them, and its behaviour is unchanged.
+
+| Command | Reply | Effect |
+|---|---|---|
+| `VC1 HOLD <us>` | `HOLD` | Continuous 50 Hz pulse train at 500–2500 µs, until OFF. Repeat it to change the width; the change starts on a frame boundary (queued in 2-frame transactions, so latency is 40–80 ms). Needs encoder tracking. `BUSY` during a MOVE/TEST burst; while holding, MOVE/TEST/FIRST/LAST reply `BUSY`. |
+| `VC1 OFF` | `OFF` | Ends the hold after the queued frames finish, so no truncated pulse. Prints `VC1 EVENT HOLD_END`. |
+| `VC1 PING` | `PONG` | Keeps the host lease alive. Any command counts. |
+| `VC1 RATE <ms>` | `RATE` | `0` (off, the default at boot) or 20–1000 ms. Streams `VC1 E t_ms valid raw unwrapped status agc holding pulse`. |
+
+**Safety:**
+- **Lease:** with no command for 1 s, a hold ends (`VC1 EVENT LEASE_EXPIRED`); after 2 s the stream stops.
+- **Tracking loss:** losing encoder tracking (a read error or a >150 ms sample gap) also ends the hold.
+- **The browser runs the loop.** The positioning loop runs in the browser (`core.js`); the firmware only holds the commanded width and reports the encoder.
+

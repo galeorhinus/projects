@@ -21,8 +21,10 @@
     <a href="#diagnostics" data-view="diagnostics">Controller diagnostics</a>
   </nav>
   <div class="status">
+    <label class="ro"><small>Hardware</small><select id="hwMode" aria-label="Hardware"><option value="sim">Simulator</option><option value="usb">USB · real valve (VC1)</option></select></label>
     <span class="pill" id="linkPill" data-s="disconnected">Disconnected</span>
     <button class="btn sm" id="linkBtn">Connect simulator</button>
+    <span class="link-err" id="linkErr" role="status"></span>
     <span class="pill" id="statePill" data-s="disconnected">No link</span>
     <span class="ro"><small>PWM</small><b class="k-cmd" id="hPwm">—</b></span>
     <span class="ro"><small>Encoder</small><b class="k-meas" id="hEnc">—</b></span>
@@ -32,7 +34,7 @@
     <button class="btn danger" id="disableBtn" title="Stop PWM output and cancel any running task">Disable PWM</button>
   </div>
 </header>
-<div class="simbar">Simulated hardware. No serial port is opened. Every encoder reading, movement and timing on this page comes from a model of the servo, valve and encoder. <a href="../index.html">Open real USB valve bench</a></div>
+<div class="simbar" id="simbar">Simulated hardware. No serial port is opened. Every encoder reading, movement and timing on this page comes from a model of the servo, valve and encoder. <a href="../index.html">Open real USB valve bench</a></div>
 
 <main>
 <!-- ======================= PRODUCT COMMISSIONING ======================= -->
@@ -381,6 +383,7 @@
 </main>
 
 <script src="js/sim.js"></script>
+<script src="js/usb.js"></script>
 <script src="js/core.js"></script>
 <script src="js/charts.js"></script>
 <script src="js/app.js"></script>

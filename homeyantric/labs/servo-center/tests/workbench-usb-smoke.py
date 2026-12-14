@@ -1,0 +1,137 @@
+"""Drive the workbench's USB mode against a fake VC1 port (no device opened).
+
+The fake port speaks the VC1 HOLD / OFF / PING / RATE protocol and moves a
+separate instance of the workbench's own servo/valve/encoder model, so the
+real core.js closed loop runs through usb.js exactly as it would on hardware:
+commission (two endpoints, automatic verification of five outlets, visual
+check, save), then check that the firmware lease stops a held pulse when the
+browser stops pinging, and that disconnect sends OFF and RATE 0.
+"""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ui = Path(__file__).resolve().parents[1] / "ui"
+chrome = os.environ.get("CHROME") or shutil.which("chromium") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+
+PROBE = r"""<script>
+(() => {
+  const log = [];
+  const fail = m => { document.body.dataset.check = 'failed: ' + m; throw Error(m); };
+  const wait = async (fn, ms, what) => { const t = performance.now(); while (!fn()) { if (performance.now() - t > ms) fail('timeout: ' + (typeof what === 'function' ? what() : what)); await new Promise(r => setTimeout(r, 20)); } };
+  const enc = new TextEncoder(), dec = new TextDecoder();
+
+  // ---- fake VC1 firmware over a fake Web Serial port ----
+  const model = new HYSim.HardwareSim(); model.setVariant('nominal'); model.clock.speed = 1;
+  let out, holding = false, pulse = 0, seen = 0, rate = 0, timer = null, leaseFired = false;
+  const sent = [], filtersSeen = [];
+  const emit = l => out && out.enqueue(enc.encode(l + '\n'));
+  const now = () => Math.round(performance.now());
+  function command(c) {
+    sent.push(c); seen = now();
+    const [, op, arg] = c.split(' ');
+    if (op === 'PING') return 'PONG';
+    if (op === 'RATE') { rate = +arg; return 'RATE'; }
+    if (op === 'OFF') { if (holding) emit('VC1 EVENT HOLD_END'); holding = false; pulse = 0; model.disablePwm(); return 'OFF'; }
+    if (op === 'HOLD') { const us = +arg; if (us < 500 || us > 2500) return 'INVALID_WIDTH'; holding = true; pulse = us; model.setPwm(us); return 'HOLD'; }
+    return 'UNKNOWN';
+  }
+  function loop() {
+    if (holding && now() - seen > 1000) { holding = false; pulse = 0; model.disablePwm(); emit('VC1 EVENT HOLD_END'); emit('VC1 EVENT LEASE_EXPIRED'); leaseFired = true; }
+    if (rate && now() - seen > 2000) rate = 0;
+    if (rate) emit(`VC1 E ${now()} 1 ${model.lastRawInt} ${Math.round(model.unwrapped * 4096 / 360)} 103 60 ${holding ? 1 : 0} ${pulse}`);
+    emit(`VC1 STATE 1 ${holding ? 1 : 0} 0 ${pulse} ${model.lastRawInt} 0 103 60 0 0 0 0 0 0`);
+  }
+  const port = {
+    open: async () => { model.connect(); timer = setInterval(loop, 20); },
+    close: async () => { clearInterval(timer); model.disconnect(); },
+    readable: new ReadableStream({ start(c) { out = c; } }),
+    writable: new WritableStream({ write(chunk) {
+      dec.decode(chunk).split('\n').filter(Boolean).forEach(c => setTimeout(() => emit('VC1 ACK ' + command(c)), 2));
+    } })
+  };
+  Object.defineProperty(navigator, 'serial', { configurable: true, value: { requestPort: async o => { filtersSeen.push(o); return port; } } });
+
+  addEventListener('load', async () => {
+    try {
+      const B = window.__bench, by = id => document.getElementById(id);
+      // Switch to USB mode with a simulator calibration present: it must not leak into USB mode.
+      localStorage.setItem('hy.bench.v1.assemblyCalibration', JSON.stringify({ marker: 'sim-cal' }));
+      by('hwMode').value = 'usb'; by('hwMode').onchange({ target: by('hwMode') });
+      if (B.S.cal) fail('simulator calibration leaked into USB mode');
+      if (document.body.dataset.hw !== 'usb') fail('mode flag');
+      by('linkBtn').click();
+      await wait(() => by('linkPill').textContent.includes('USB VC1'), 5000, () => 'USB connect [' + by('linkErr').textContent + '] sent=' + sent.slice(0, 4) + ' open=' + B.USBHW.open + ' last=' + JSON.stringify(B.USBHW.last));
+      if (filtersSeen[0].filters[0].usbVendorId !== 0x303a) fail('port filter');
+      if (sent[0] !== 'VC1 OFF' || sent[1] !== 'VC1 RATE 20') fail('connect sequence ' + sent.slice(0, 2));
+      if (!by('hwMode').disabled) fail('mode switch must lock while connected');
+      if (sent.some(c => c.startsWith('VC1 HOLD'))) fail('connecting moved the servo');
+
+      // Commissioning: skip horn step, save outlet 1 and 5 where the servo lands.
+      location.hash = 'commission';
+      by('c1Skip').click();
+      await wait(() => !B.S.busy && B.USBHW.pwmEnabled, 8000, 'move to outlet 1');
+      by('c2Save').click();
+      await wait(() => !B.S.busy && B.CS.cur === 5 && B.USBHW.pwm >= 2300, 8000, 'move to outlet 5');
+      by('c2Save').click();
+      if (!B.CS.draft || B.CS.draft.simulated !== false) fail('draft provenance');
+      const span = B.CS.draft.spanDeg;
+      if (Math.abs(span - 240) > 12) fail('span ' + span);
+      by('c2Next').click();
+      by('c3Run').click();
+      await wait(() => !by('c3Spot').hidden || (B.CS.verify.length === 5 && !B.S.busy && B.CS.verify.some(v => v.result !== 'ok')), 90000, 'verification');
+      const v = B.CS.verify.map(x => `${x.outlet}:${x.result}/${x.attempts}/${x.finalErrDeg.toFixed(2)}`);
+      log.push('verify ' + v.join(' '));
+      if (!B.CS.verify.every(x => x.result === 'ok')) fail('verification ' + v.join(' '));
+      if (!B.CS.verify.every(x => Math.abs(x.finalErrDeg) <= 0.6)) fail('tolerance');
+      const holds = sent.filter(c => c.startsWith('VC1 HOLD')).length;
+      log.push('holds ' + holds);
+      by('c3Yes').click();
+      by('c3Next').click();
+      by('c4Save').click();
+      const saved = JSON.parse(localStorage.getItem('hy.bench.hw1.assemblyCalibration'));
+      if (!saved || saved.simulated !== false || saved.status !== 'commissioned') fail('hardware calibration not saved separately');
+      if (JSON.parse(localStorage.getItem('hy.bench.v1.assemblyCalibration')).marker !== 'sim-cal') fail('simulator calibration overwritten');
+
+      // Lease: stop pinging while the servo is held; the firmware must end the pulse.
+      if (!B.USBHW.pwmEnabled) fail('expected a held pulse after verification');
+      clearInterval(B.USBHW._ping);
+      await wait(() => leaseFired && !B.USBHW.pwmEnabled, 3000, 'lease expiry');
+      if (!B.USBHW.fault || !/LEASE_EXPIRED|HOLD_END/.test(B.USBHW.fault.code)) fail('lease fault not reported');
+      B.USBHW._ping = setInterval(() => B.USBHW.send('PING'), 250);
+
+      // Disconnect sends OFF and RATE 0, then the mode can change again.
+      const n = sent.length;
+      by('linkBtn').click();
+      await wait(() => !B.USBHW.open, 3000, 'disconnect');
+      if (!sent.slice(n).includes('VC1 OFF') || !sent.slice(n).includes('VC1 RATE 0')) fail('disconnect sequence');
+      if (by('hwMode').disabled) fail('mode switch should unlock');
+      document.body.dataset.log = log.join(' | ');
+      document.body.dataset.check = 'passed';
+    } catch (e) { if (!document.body.dataset.check) document.body.dataset.check = 'failed: ' + e.message; }
+  });
+})();
+</script></body>"""
+
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    shutil.copytree(ui, root / "ui")
+    page = root / "ui/workbench/index.html"
+    page.write_text(page.read_text().replace("</body>", PROBE))
+    result = subprocess.run([chrome, "--headless", "--disable-gpu", "--disable-background-networking",
+                             "--host-resolver-rules=MAP fonts.googleapis.com ~NOTFOUND",
+                             "--user-data-dir=" + str(root / "chrome"), "--virtual-time-budget=180000",
+                             "--dump-dom", page.as_uri() + "#commission"], capture_output=True, text=True, timeout=240)
+    out = result.stdout
+    import re
+    check = re.search(r'data-check="([^"]*)"', out)
+    logline = re.search(r'data-log="([^"]*)"', out)
+    if not check or check.group(1) != "passed":
+        print("FAIL", check.group(1) if check else "no result (page did not finish)", file=sys.stderr)
+        sys.exit(1)
+    print("PASS USB mode: connect, commission (endpoints, 5 outlets closed-loop, visual, save), lease expiry, disconnect")
+    if logline:
+        print("  ", logline.group(1).replace("&amp;", "&"))

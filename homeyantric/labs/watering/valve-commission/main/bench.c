@@ -25,6 +25,26 @@ static mark_t first,last,goal;
 static int pulse;
 static int64_t now,started,anchor,quiet_since,initial_error;
 static bool driving;
+// Held-pulse mode (VC1 HOLD): a continuous 50 Hz train, refilled from the main
+// loop in VC_HOLD_FRAMES transactions so a width change starts on a frame
+// boundary. Ends on OFF, tracking loss or an expired host lease.
+static bool holding;
+static volatile uint32_t done_count;
+static uint32_t queued_count;
+static int64_t host_seen,stream_next;
+static int stream_ms;
+
+static bool on_done(rmt_channel_handle_t ch,const rmt_tx_done_event_data_t *ev,void *ctx)
+{
+    done_count++;
+    return false;
+}
+static void send(int frames)
+{
+    rmt_transmit_config_t cfg={.loop_count=frames};
+    ESP_ERROR_CHECK(rmt_transmit(tx,copy,&frame,sizeof frame,&cfg));
+    queued_count++;
+}
 
 static int read_register(void *ctx,uint8_t reg,uint8_t *dst,size_t n)
 {
@@ -33,9 +53,22 @@ static int read_register(void *ctx,uint8_t reg,uint8_t *dst,size_t n)
 static void off(void)
 {
     if (!driving) return;
-    ESP_ERROR_CHECK(rmt_disable(tx));
-    ESP_ERROR_CHECK(rmt_tx_wait_all_done(tx,100));
-    ESP_ERROR_CHECK(rmt_enable(tx));
+    if (holding) {
+        // Let queued frames finish (at most VC_HOLD_DEPTH*VC_HOLD_FRAMES*20 ms)
+        // so the last pulse is never truncated.
+        holding=false;
+        if (rmt_tx_wait_all_done(tx,200)!=ESP_OK) {
+            ESP_ERROR_CHECK(rmt_disable(tx));
+            ESP_ERROR_CHECK(rmt_tx_wait_all_done(tx,100));
+            ESP_ERROR_CHECK(rmt_enable(tx));
+        }
+        puts("VC1 EVENT HOLD_END");
+    } else {
+        ESP_ERROR_CHECK(rmt_disable(tx));
+        ESP_ERROR_CHECK(rmt_tx_wait_all_done(tx,100));
+        ESP_ERROR_CHECK(rmt_enable(tx));
+    }
+    queued_count=done_count;
     driving=false;
 }
 static void clear_session(void)
@@ -51,8 +84,7 @@ static bool settled(void)
 static void move(int width)
 {
     frame=(rmt_symbol_word_t){.level0=1,.duration0=width,.level1=0,.duration1=20000-width};
-    rmt_transmit_config_t cfg={.loop_count=40};
-    ESP_ERROR_CHECK(rmt_transmit(tx,copy,&frame,sizeof frame,&cfg));
+    send(40);
     driving=true;
     started=quiet_since=now;
     anchor=track.unwrapped;
@@ -66,8 +98,24 @@ static int number(const char *s)
 static const char *command(const char *s)
 {
     if (!strcmp(s,"VC1 OFF")) {off(); pulse=0;goal=(mark_t){0};return "OFF";}
+    if (!strcmp(s,"VC1 PING")) return "PONG";
+    if (!strncmp(s,"VC1 RATE ",9)) {
+        int ms=number(s+9);
+        if (!vc_rate_ok(ms)) return "INVALID_RATE";
+        stream_ms=ms;stream_next=0;return "RATE";
+    }
     if (!strcmp(s,"VC1 RESET")) {clear_session();return "CLEARED";}
     if (!track.continuous) return "NO_TRACK";
+    if (!strncmp(s,"VC1 HOLD ",9)) {
+        int us=number(s+9);
+        if (!vc_width_ok(us)) return "INVALID_WIDTH";
+        if (driving && !holding) return "BUSY";
+        // A single aligned 32-bit store; a queued transaction picks it up.
+        frame=(rmt_symbol_word_t){.level0=1,.duration0=us,.level1=0,.duration1=20000-us};
+        if (!holding) {holding=driving=true;started=now;}
+        goal=(mark_t){0};pulse=us;quiet_since=now;anchor=track.unwrapped;
+        return "HOLD";
+    }
     if (driving) return "BUSY";
     if (!strncmp(s,"VC1 MOVE ",9)) {
         int us=number(s+9);
@@ -92,10 +140,12 @@ static const char *command(const char *s)
 void app_main(void)
 {
     rmt_tx_channel_config_t rc={.gpio_num=4,.clk_src=RMT_CLK_SRC_DEFAULT,
-        .resolution_hz=1000000,.mem_block_symbols=48,.trans_queue_depth=1};
+        .resolution_hz=1000000,.mem_block_symbols=48,.trans_queue_depth=VC_HOLD_DEPTH};
     rmt_copy_encoder_config_t cc={};
     ESP_ERROR_CHECK(rmt_new_tx_channel(&rc,&tx));
     ESP_ERROR_CHECK(rmt_new_copy_encoder(&cc,&copy));
+    rmt_tx_event_callbacks_t cbs={.on_trans_done=on_done};
+    ESP_ERROR_CHECK(rmt_tx_register_event_callbacks(tx,&cbs,NULL));
     ESP_ERROR_CHECK(rmt_enable(tx));
     i2c_master_bus_handle_t bus;
     i2c_master_bus_config_t bc={.i2c_port=I2C_NUM_0,.sda_io_num=1,.scl_io_num=47,
@@ -117,11 +167,15 @@ void app_main(void)
                 llabs(goal.counts-track.unwrapped)>initial_error-8) {
             off();pulse=0;puts("VC1 EVENT NO_PROGRESS");
         }
-        if (driving && now-started>=820) off();
+        if (driving && !holding && now-started>=820) off();
+        if (holding && vc_lease_expired(now,host_seen,VC_LEASE_MS)) {off();pulse=0;puts("VC1 EVENT LEASE_EXPIRED");}
+        if (stream_ms && vc_lease_expired(now,host_seen,VC_STREAM_LEASE_MS)) stream_ms=0;
+        for (int n=vc_hold_refill(holding,queued_count,done_count);n>0;--n) send(VC_HOLD_FRAMES);
         char c;
         for (int i=0;i<48 && read(STDIN_FILENO,&c,1)==1;++i) {
             if (c=='\n') {
                 line[len]=0;
+                host_seen=now;
                 printf("VC1 ACK %s\n",discard?"INVALID":command(line));
                 discard=false;len=0;report=0;
             } else if (c<' ' || c>'~' || len==sizeof(line)-1) discard=true;
@@ -132,6 +186,11 @@ void app_main(void)
                 track.continuous,driving,settled(),pulse,sample.raw,track.unwrapped,sample.status,
                 sample.agc,first.us,first.counts,last.us,last.counts,goal.us,goal.counts);
             report=now+100;
+        }
+        if (stream_ms && now>=stream_next) {
+            printf("VC1 E %" PRId64 " %d %d %" PRId64 " %u %d %d %d\n",now,track.continuous,sample.raw,
+                track.unwrapped,sample.status,sample.agc,holding,pulse);
+            stream_next=now+stream_ms;
         }
         vTaskDelay(pdMS_TO_TICKS(20));
     }

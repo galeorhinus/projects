@@ -9,13 +9,30 @@ Served alongside VC1 at http://127.0.0.1:8765/workbench/. The Connect simulator 
 
 Imported from the editable source of homeyantric-bench.zip (SHA-256 `c0beb6292cf3ba88c1e339eca9b5df58be1c2c506467291ac4d2079009792c8d`). The redundant inlined HTML is not maintained here.
 
+## Real hardware over USB (VC1)
+
+Choose **Hardware → USB · real valve (VC1)** in the header, then **Connect USB** and pick the native USB Serial/JTAG port (VID/PID 303a:1001, the left port). The same `core.js` loop then drives the real servo: commissioning moves it, and Automatic verification seats each outlet by encoder (rough move, measure, correct, always finishing from the same direction).
+
+- **Firmware:** VC1 with `HOLD`, `PING`, `RATE` and the `VC1 E` encoder stream ([VC1 README](../../../watering/valve-commission/README.md)). If the board runs an older VC1, Connect reports that the encoder stream is missing.
+- **Safety:**
+  - Connecting sends `OFF` and never moves the servo. Only a button you press moves it.
+  - The browser pings every 250 ms. If the tab closes, the cable is pulled or the page stalls, the firmware ends the held pulse after 1 s and stops streaming after 2 s.
+  - A firmware tracking loss also ends the pulse, and the running task stops with a fault.
+  - Keep the pump disconnected and the servo power cutoff within reach. Stopping the pulse does not guarantee that a digital servo stops instantly or goes limp.
+- **Separate records:** calibration, learned data, experiments, history and faults are stored per mode (`hy.bench.v1.*` for the simulator, `hy.bench.hw1.*` for hardware), so a simulated calibration never drives the real servo. Design profiles are shared. Records from hardware are marked `simulated: false`.
+- **No calibration on the controller:** VC1 has none. Commissioning saves to the browser only; export the JSON from Diagnostics.
+- **Timing:** hardware runs in real time. The sim-speed and sim-assembly selectors are hidden.
+- **`js/usb.js`:** implements the simulator interface over Web Serial. It unwraps the encoder angle on the host from the single-turn reading at 50 Hz, so the session angle survives a firmware tracking reset.
+- **Test:** `tests/workbench-usb-smoke.py` drives USB mode against a fake VC1 port backed by the simulator model. It covers connect, commissioning with all five outlets closed-loop, separate storage, lease expiry and disconnect. It is not a hardware test.
+
 ## Files
 
 | File | Purpose | Port to firmware? |
 |---|---|---|
 | `index.html` | Markup for the three areas | No (UI) |
 | `css/app.css` | Styles | No |
-| `js/sim.js` | **Simulated hardware**: servo, valve rotor, AS5600, USB link, serial log, virtual clock | No. Replace with Web Serial + real firmware |
+| `js/sim.js` | **Simulated hardware**: servo, valve rotor, AS5600, USB link, serial log, virtual clock | No |
+| `js/usb.js` | **Real hardware link**: the same interface over Web Serial to VC1 (HOLD/OFF/PING/RATE, encoder stream, real-time clock) | No |
 | `js/core.js` | **Controller logic**: calibrated encoder frame, derived targets, standard approach, settle detection, iterative positioning, learning, profile schema | **Yes**. This is the algorithm reference |
 | `js/charts.js` | Small dependency-free SVG chart helper | No |
 | `js/app.js` | UI wiring for commissioning, lab and diagnostics | No |
