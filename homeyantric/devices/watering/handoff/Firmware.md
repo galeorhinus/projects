@@ -125,3 +125,8 @@ No source migration was needed from this conversation because the relevant imple
   - Existing smokes pass.
 - **Not yet flashed.** The owner's first real commissioning (2026-12-14) is in that browser only and can be written to the controller with **Write to controller** after flashing.
 
+**First real closed-loop commissioning, and VC1 NVS flashed (Claude, 2026-12-14, `40f556b0`):**
+- **Commissioning:** the owner commissioned HYW-24-0117 in workbench USB mode on VC1 `59817448`. It passed all five outlets within ±0.6° by encoder, plus a visual check at outlet 3. Exports and results are in [records](../../../labs/watering/valve-commission/records/README.md). 15 positionings with 0 faults, but up to 5 attempts (the limit), so tuning is the next step.
+- **Flash:** `40f556b0` flashed to MAC fc:01:2c:d1:33:3c with the owner's approval, all regions hash-verified.
+- **Check:** `CAL GET` returned `NONE`, so the store is available and empty. The calibration has not yet been written to the controller.
+

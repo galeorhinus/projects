@@ -1,0 +1,131 @@
+{
+  "schema": "hy.assembly-calibration/1",
+  "serial": "HYW-24-0117",
+  "designId": "HY-RSV5",
+  "designRevision": "C",
+  "profileId": "HY-RSV5-C@1.2.0",
+  "createdAt": "2026-12-14T21:05:50.315Z",
+  "simulated": false,
+  "encoder": {
+    "direction": 1,
+    "refRawDeg": 315,
+    "refRawCount": 3584
+  },
+  "endpoints": {
+    "outlet1": {
+      "pwmUs": 550,
+      "rawCount": 3584,
+      "rawDeg": 315,
+      "approach": "direct"
+    },
+    "outlet5": {
+      "pwmUs": 2400,
+      "rawCount": 2253,
+      "rawDeg": 198.018,
+      "approach": "lower"
+    }
+  },
+  "spanDeg": 243.018,
+  "travel": {
+    "minPwmUs": 500,
+    "maxPwmUs": 2500,
+    "verified": true
+  },
+  "derivedTargets": [
+    {
+      "outlet": 1,
+      "logicalDeg": 0,
+      "targetCalDeg": 0,
+      "targetRawCount": 3584,
+      "pwmEstimateUs": 550
+    },
+    {
+      "outlet": 2,
+      "logicalDeg": 60,
+      "targetCalDeg": 60.754,
+      "targetRawCount": 179,
+      "pwmEstimateUs": 1013
+    },
+    {
+      "outlet": 3,
+      "logicalDeg": 120,
+      "targetCalDeg": 121.509,
+      "targetRawCount": 871,
+      "pwmEstimateUs": 1475
+    },
+    {
+      "outlet": 4,
+      "logicalDeg": 180,
+      "targetCalDeg": 182.263,
+      "targetRawCount": 1562,
+      "pwmEstimateUs": 1938
+    },
+    {
+      "outlet": 5,
+      "logicalDeg": 240,
+      "targetCalDeg": 243.018,
+      "targetRawCount": 2253,
+      "pwmEstimateUs": 2400
+    }
+  ],
+  "verification": {
+    "at": "2026-12-14T21:11:45.657Z",
+    "result": "pass",
+    "toleranceDeg": 0.6,
+    "outlets": [
+      {
+        "outlet": 1,
+        "result": "ok",
+        "code": null,
+        "finalPwmUs": 550,
+        "measuredCalDeg": 0.439,
+        "errorDeg": 0.439,
+        "attempts": 1
+      },
+      {
+        "outlet": 2,
+        "result": "ok",
+        "code": null,
+        "finalPwmUs": 1076,
+        "measuredCalDeg": 61.348,
+        "errorDeg": 0.594,
+        "attempts": 3
+      },
+      {
+        "outlet": 3,
+        "result": "ok",
+        "code": null,
+        "finalPwmUs": 1528,
+        "measuredCalDeg": 121.465,
+        "errorDeg": -0.044,
+        "attempts": 4
+      },
+      {
+        "outlet": 4,
+        "result": "ok",
+        "code": null,
+        "finalPwmUs": 1967,
+        "measuredCalDeg": 181.758,
+        "errorDeg": -0.505,
+        "attempts": 2
+      },
+      {
+        "outlet": 5,
+        "result": "ok",
+        "code": null,
+        "finalPwmUs": 2400,
+        "measuredCalDeg": 242.49,
+        "errorDeg": -0.528,
+        "attempts": 1
+      }
+    ],
+    "visualCheck": {
+      "outlet": 3,
+      "result": "aligned",
+      "at": "2026-12-14T21:12:00.646Z",
+      "source": "operator"
+    }
+  },
+  "status": "commissioned",
+  "savedAt": "2026-12-14T21:12:13.831Z"
+}

@@ -1,0 +1,447 @@
+{
+  "schema": "hy.controller-snapshot/1",
+  "exportedAt": "2026-12-14T21:25:15.341Z",
+  "simulated": false,
+  "controller": {
+    "serial": "HYW-24-0117",
+    "firmware": "VC1 (USB)",
+    "hardware": "ESP32-S3",
+    "simVariant": null
+  },
+  "designProfile": {
+    "schema": "hy.design-profile/1",
+    "id": "HY-RSV5-C@1.2.0",
+    "designId": "HY-RSV5",
+    "revision": "C",
+    "version": "1.2.0",
+    "status": "approved",
+    "name": "Five-outlet rotary selector, rev C",
+    "createdAt": "2026-11-28T10:00:00Z",
+    "notes": "Approved after approach sweep on 12 assemblies. 100 µs approach is the smallest distance with no stalls in sweep data.",
+    "mechanics": {
+      "outletCount": 5,
+      "nominalOutletAnglesDeg": [
+        0,
+        60,
+        120,
+        180,
+        240
+      ],
+      "encoderGearRatio": 1,
+      "encoderDirection": -1,
+      "servoPwmAbsMinUs": 500,
+      "servoPwmAbsMaxUs": 2500,
+      "overtravelUs": 100
+    },
+    "approach": {
+      "distanceUs": 100,
+      "preferredDirection": "auto",
+      "perOutletDirection": [
+        "higher",
+        "lower",
+        "lower",
+        "lower",
+        "lower"
+      ],
+      "driveMs": 250
+    },
+    "settling": {
+      "windowMs": 300,
+      "bandDeg": 0.2,
+      "timeoutMs": 2500
+    },
+    "positioning": {
+      "toleranceDeg": 0.6,
+      "correctionGain": 0.8,
+      "maxCorrectionUs": 40,
+      "maxRetries": 4,
+      "minVerifiedMoveDeg": 0.3
+    },
+    "commissioning": {
+      "verifyToleranceDeg": 0.6,
+      "spotCheckOutlet": 3,
+      "expectedSpanDeg": 240,
+      "spanToleranceDeg": 12
+    },
+    "safety": {
+      "pumpInterlockDuringMotion": true,
+      "maxConsecutiveNoMove": 2,
+      "motionTimeoutMs": 3000,
+      "latchFaults": true
+    }
+  },
+  "assemblyCalibration": {
+    "schema": "hy.assembly-calibration/1",
+    "serial": "HYW-24-0117",
+    "designId": "HY-RSV5",
+    "designRevision": "C",
+    "profileId": "HY-RSV5-C@1.2.0",
+    "createdAt": "2026-12-14T21:05:50.315Z",
+    "simulated": false,
+    "encoder": {
+      "direction": 1,
+      "refRawDeg": 315,
+      "refRawCount": 3584
+    },
+    "endpoints": {
+      "outlet1": {
+        "pwmUs": 550,
+        "rawCount": 3584,
+        "rawDeg": 315,
+        "approach": "direct"
+      },
+      "outlet5": {
+        "pwmUs": 2400,
+        "rawCount": 2253,
+        "rawDeg": 198.018,
+        "approach": "lower"
+      }
+    },
+    "spanDeg": 243.018,
+    "travel": {
+      "minPwmUs": 500,
+      "maxPwmUs": 2500,
+      "verified": true
+    },
+    "derivedTargets": [
+      {
+        "outlet": 1,
+        "logicalDeg": 0,
+        "targetCalDeg": 0,
+        "targetRawCount": 3584,
+        "pwmEstimateUs": 550
+      },
+      {
+        "outlet": 2,
+        "logicalDeg": 60,
+        "targetCalDeg": 60.754,
+        "targetRawCount": 179,
+        "pwmEstimateUs": 1013
+      },
+      {
+        "outlet": 3,
+        "logicalDeg": 120,
+        "targetCalDeg": 121.509,
+        "targetRawCount": 871,
+        "pwmEstimateUs": 1475
+      },
+      {
+        "outlet": 4,
+        "logicalDeg": 180,
+        "targetCalDeg": 182.263,
+        "targetRawCount": 1562,
+        "pwmEstimateUs": 1938
+      },
+      {
+        "outlet": 5,
+        "logicalDeg": 240,
+        "targetCalDeg": 243.018,
+        "targetRawCount": 2253,
+        "pwmEstimateUs": 2400
+      }
+    ],
+    "verification": {
+      "at": "2026-12-14T21:11:45.657Z",
+      "result": "pass",
+      "toleranceDeg": 0.6,
+      "outlets": [
+        {
+          "outlet": 1,
+          "result": "ok",
+          "code": null,
+          "finalPwmUs": 550,
+          "measuredCalDeg": 0.439,
+          "errorDeg": 0.439,
+          "attempts": 1
+        },
+        {
+          "outlet": 2,
+          "result": "ok",
+          "code": null,
+          "finalPwmUs": 1076,
+          "measuredCalDeg": 61.348,
+          "errorDeg": 0.594,
+          "attempts": 3
+        },
+        {
+          "outlet": 3,
+          "result": "ok",
+          "code": null,
+          "finalPwmUs": 1528,
+          "measuredCalDeg": 121.465,
+          "errorDeg": -0.044,
+          "attempts": 4
+        },
+        {
+          "outlet": 4,
+          "result": "ok",
+          "code": null,
+          "finalPwmUs": 1967,
+          "measuredCalDeg": 181.758,
+          "errorDeg": -0.505,
+          "attempts": 2
+        },
+        {
+          "outlet": 5,
+          "result": "ok",
+          "code": null,
+          "finalPwmUs": 2400,
+          "measuredCalDeg": 242.49,
+          "errorDeg": -0.528,
+          "attempts": 1
+        }
+      ],
+      "visualCheck": {
+        "outlet": 3,
+        "result": "aligned",
+        "at": "2026-12-14T21:12:00.646Z",
+        "source": "operator"
+      }
+    },
+    "status": "commissioned",
+    "savedAt": "2026-12-14T21:12:13.831Z"
+  },
+  "learnedOperational": {
+    "schema": "hy.learned-operational/1",
+    "serial": "HYW-24-0117",
+    "updatedAt": null,
+    "simulated": true,
+    "outlets": [
+      {
+        "outlet": 1,
+        "learnedPwmUs": null,
+        "samples": 0,
+        "successes": 0,
+        "faults": 0,
+        "meanAttempts": null,
+        "lastErrorDeg": null
+      },
+      {
+        "outlet": 2,
+        "learnedPwmUs": null,
+        "samples": 0,
+        "successes": 0,
+        "faults": 0,
+        "meanAttempts": null,
+        "lastErrorDeg": null
+      },
+      {
+        "outlet": 3,
+        "learnedPwmUs": null,
+        "samples": 0,
+        "successes": 0,
+        "faults": 0,
+        "meanAttempts": null,
+        "lastErrorDeg": null
+      },
+      {
+        "outlet": 4,
+        "learnedPwmUs": null,
+        "samples": 0,
+        "successes": 0,
+        "faults": 0,
+        "meanAttempts": null,
+        "lastErrorDeg": null
+      },
+      {
+        "outlet": 5,
+        "learnedPwmUs": null,
+        "samples": 0,
+        "successes": 0,
+        "faults": 0,
+        "meanAttempts": null,
+        "lastErrorDeg": null
+      }
+    ],
+    "reliability": {
+      "moves": 0,
+      "successes": 0,
+      "faults": 0,
+      "firstTrySuccesses": 0
+    },
+    "correctionHistory": []
+  },
+  "positioningHistory": [
+    {
+      "at": "2026-12-14T21:06:00.462Z",
+      "source": "commissioning",
+      "outlet": 1,
+      "result": "ok",
+      "code": null,
+      "attempts": 1,
+      "startPwmUs": 550,
+      "finalPwmUs": 550,
+      "finalErrorDeg": 0.439,
+      "durationMs": 2782.800000011921
+    },
+    {
+      "at": "2026-12-14T21:06:04.325Z",
+      "source": "commissioning",
+      "outlet": 2,
+      "result": "ok",
+      "code": null,
+      "attempts": 3,
+      "startPwmUs": 1013,
+      "finalPwmUs": 1076,
+      "finalErrorDeg": -0.109,
+      "durationMs": 3862
+    },
+    {
+      "at": "2026-12-14T21:06:10.571Z",
+      "source": "commissioning",
+      "outlet": 3,
+      "result": "ok",
+      "code": null,
+      "attempts": 5,
+      "startPwmUs": 1475,
+      "finalPwmUs": 1531,
+      "finalErrorDeg": 0.132,
+      "durationMs": 6245.5
+    },
+    {
+      "at": "2026-12-14T21:06:14.453Z",
+      "source": "commissioning",
+      "outlet": 4,
+      "result": "ok",
+      "code": null,
+      "attempts": 3,
+      "startPwmUs": 1938,
+      "finalPwmUs": 1972,
+      "finalErrorDeg": -0.593,
+      "durationMs": 3882
+    },
+    {
+      "at": "2026-12-14T21:06:18.257Z",
+      "source": "commissioning",
+      "outlet": 5,
+      "result": "ok",
+      "code": null,
+      "attempts": 3,
+      "startPwmUs": 2400,
+      "finalPwmUs": 2404,
+      "finalErrorDeg": -0.44,
+      "durationMs": 3802.800000011921
+    },
+    {
+      "at": "2026-12-14T21:07:14.468Z",
+      "source": "commissioning",
+      "outlet": 1,
+      "result": "ok",
+      "code": null,
+      "attempts": 2,
+      "startPwmUs": 550,
+      "finalPwmUs": 546,
+      "finalErrorDeg": -0.264,
+      "durationMs": 3123
+    },
+    {
+      "at": "2026-12-14T21:07:18.239Z",
+      "source": "commissioning",
+      "outlet": 2,
+      "result": "ok",
+      "code": null,
+      "attempts": 3,
+      "startPwmUs": 1013,
+      "finalPwmUs": 1074,
+      "finalErrorDeg": 0.594,
+      "durationMs": 3771.0999999940395
+    },
+    {
+      "at": "2026-12-14T21:07:24.306Z",
+      "source": "commissioning",
+      "outlet": 3,
+      "result": "ok",
+      "code": null,
+      "attempts": 5,
+      "startPwmUs": 1475,
+      "finalPwmUs": 1531,
+      "finalErrorDeg": -0.22,
+      "durationMs": 6066.399999976158
+    },
+    {
+      "at": "2026-12-14T21:07:30.512Z",
+      "source": "commissioning",
+      "outlet": 4,
+      "result": "ok",
+      "code": null,
+      "attempts": 5,
+      "startPwmUs": 1938,
+      "finalPwmUs": 1973,
+      "finalErrorDeg": -0.505,
+      "durationMs": 6205.300000011921
+    },
+    {
+      "at": "2026-12-14T21:07:34.375Z",
+      "source": "commissioning",
+      "outlet": 5,
+      "result": "ok",
+      "code": null,
+      "attempts": 3,
+      "startPwmUs": 2400,
+      "finalPwmUs": 2403,
+      "finalErrorDeg": -0.176,
+      "durationMs": 3862.0999999940395
+    },
+    {
+      "at": "2026-12-14T21:11:32.629Z",
+      "source": "commissioning",
+      "outlet": 1,
+      "result": "ok",
+      "code": null,
+      "attempts": 1,
+      "startPwmUs": 550,
+      "finalPwmUs": 550,
+      "finalErrorDeg": 0.439,
+      "durationMs": 1890.9000000059605
+    },
+    {
+      "at": "2026-12-14T21:11:36.433Z",
+      "source": "commissioning",
+      "outlet": 2,
+      "result": "ok",
+      "code": null,
+      "attempts": 3,
+      "startPwmUs": 1013,
+      "finalPwmUs": 1076,
+      "finalErrorDeg": 0.594,
+      "durationMs": 3803.800000011921
+    },
+    {
+      "at": "2026-12-14T21:11:41.386Z",
+      "source": "commissioning",
+      "outlet": 3,
+      "result": "ok",
+      "code": null,
+      "attempts": 4,
+      "startPwmUs": 1475,
+      "finalPwmUs": 1528,
+      "finalErrorDeg": -0.044,
+      "durationMs": 4952.5
+    },
+    {
+      "at": "2026-12-14T21:11:44.066Z",
+      "source": "commissioning",
+      "outlet": 4,
+      "result": "ok",
+      "code": null,
+      "attempts": 2,
+      "startPwmUs": 1938,
+      "finalPwmUs": 1967,
+      "finalErrorDeg": -0.505,
+      "durationMs": 2679.300000011921
+    },
+    {
+      "at": "2026-12-14T21:11:45.657Z",
+      "source": "commissioning",
+      "outlet": 5,
+      "result": "ok",
+      "code": null,
+      "attempts": 1,
+      "startPwmUs": 2400,
+      "finalPwmUs": 2400,
+      "finalErrorDeg": -0.528,
+      "durationMs": 1590.199999988079
+    }
+  ],
+  "faultHistory": []
+}

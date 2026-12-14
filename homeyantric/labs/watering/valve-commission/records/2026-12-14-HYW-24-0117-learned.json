@@ -1,0 +1,60 @@
+{
+  "schema": "hy.learned-operational/1",
+  "serial": "HYW-24-0117",
+  "updatedAt": null,
+  "simulated": true,
+  "outlets": [
+    {
+      "outlet": 1,
+      "learnedPwmUs": null,
+      "samples": 0,
+      "successes": 0,
+      "faults": 0,
+      "meanAttempts": null,
+      "lastErrorDeg": null
+    },
+    {
+      "outlet": 2,
+      "learnedPwmUs": null,
+      "samples": 0,
+      "successes": 0,
+      "faults": 0,
+      "meanAttempts": null,
+      "lastErrorDeg": null
+    },
+    {
+      "outlet": 3,
+      "learnedPwmUs": null,
+      "samples": 0,
+      "successes": 0,
+      "faults": 0,
+      "meanAttempts": null,
+      "lastErrorDeg": null
+    },
+    {
+      "outlet": 4,
+      "learnedPwmUs": null,
+      "samples": 0,
+      "successes": 0,
+      "faults": 0,
+      "meanAttempts": null,
+      "lastErrorDeg": null
+    },
+    {
+      "outlet": 5,
+      "learnedPwmUs": null,
+      "samples": 0,
+      "successes": 0,
+      "faults": 0,
+      "meanAttempts": null,
+      "lastErrorDeg": null
+    }
+  ],
+  "reliability": {
+    "moves": 0,
+    "successes": 0,
+    "faults": 0,
+    "firstTrySuccesses": 0
+  },
+  "correctionHistory": []
+}
