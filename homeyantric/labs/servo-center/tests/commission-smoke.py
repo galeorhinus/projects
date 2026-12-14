@@ -29,9 +29,11 @@ addEventListener('DOMContentLoaded',async()=>{
   for(const name of ['verify','initialize','calibrate','verify']){
     button('nav [data-view='+name+']').click();check(!el(name).hidden && !cmds.length && state.a===690 && state.b===2300,'navigation preserves endpoints');
   }
-  el('analysisTools').open=true;
+  check(!el('analysisTools').open && el('analysisTools').contains(el('candidate')) && !el('outlets').hidden,'outlets first, pulses optional');
   button('[data-test="3"]').click();check(cmds.pop()==='VC1 TEST 3','outlet 3');
   ingest('VC1 ACK TEST');ingest('VC1 STATE 1 0 1 1495 1869 1869 32 70 690 500 2300 3231 1495 1866');
+  check(!el('visualCheck').hidden,'visual inspection ready');button('[data-visual=aligned]').click();
+  check(snapshot.results[0].visual==='aligned' && !cmds.length,'inspection saved without motion');el('analysisTools').open=true;
   check(results.length===1 && results[0].errorCounts===3,'settled error');
   check(el('width').value==='1495','TEST telemetry synchronizes editable target');
   el('width').value=1499;

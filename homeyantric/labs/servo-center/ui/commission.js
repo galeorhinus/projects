@@ -24,7 +24,7 @@ const query=new URLSearchParams(location.search);
 const draftOutlet=Number(query.get('outlet')), draftPulse=Number(query.get('candidate'));
 let hasDraft=[1,2,3,4,5].includes(draftOutlet) && Number.isInteger(draftPulse) && draftPulse>=500 && draftPulse<=2500;
 if(hasDraft){
-  view='verify';
+  view='verify';el('analysisTools').open=true;
   el('approachOutlet').value=draftOutlet;
   el('candidate').value=draftPulse;
   approachMessage='Draft only. Connect to VC1 and review real travel limits before testing.';
@@ -67,8 +67,8 @@ const angles=[0,60,120,180,240];
 const displayDeg=c=>(c*360/4096).toFixed(2)+'°';
 const freshSession=()=>!!writer && !!state && performance.now()-lastSeen<900;
 const notify=text=>{el('message').textContent=text;};
-for (const [i,a] of angles.entries()) {
-  const b=document.createElement('button'); b.dataset.test=i+1;b.textContent='Outlet '+(i+1)+' · '+a+'°';el('outlets').append(b);
+for (const i of angles.keys()) {
+  const b=document.createElement('button'); b.dataset.test=i+1;b.textContent='Outlet '+(i+1);el('outlets').append(b);
 }
 function route(row){return (row.from??'—')+' → '+row.outlet;}
 function showHistory(){
@@ -114,7 +114,11 @@ function render() {
   el('step').textContent=!online?'Calibration status unknown':!state.valid?'Waiting for tracking':taughtLast?'Endpoints taught':taughtFirst?'Align outlet 5':'Align outlet 1';
   el('hint').textContent=!online?'Connect to see the current endpoints.':taughtLast?'Switch to Verify to check alignment. Start a new calibration only if you need to replace the endpoints.':
     'Look through outlet '+(taughtFirst?'5':'1')+'. Trim until visually centered, then save.';
-  el('verifyHint').textContent=!online?'Waiting for controller telemetry.':!state.valid?'Tracking unavailable.':!taughtLast?'Two live endpoints are required. Go to Calibrate; initialization is not required.':'Choose an outlet, wait for settling, then check the physical hole. No additional calibration points are needed.';
+  el('verifyHint').textContent=!online?
+    (writer?'USB is open, but no current valve readings. Use the native USB JTAG/serial debug port, not the UART port.':'Click Connect USB and select the USB JTAG/serial debug unit to enable the outlet buttons.'):
+    !state.valid?'The encoder is not tracking. Check its wiring and magnet before moving the valve.':
+    !taughtLast?(taughtFirst?'In Calibrate, save outlet 5 to enable verification.':'In Calibrate, save outlets 1 and 5 to enable verification.'):
+    !ready || trial?'Wait for the current command to finish.':'Click an outlet to move the valve there, then check alignment by eye.';
   document.querySelector('[data-action="first"]').hidden=!!taughtFirst;
   document.querySelector('[data-action="last"]').hidden=!taughtFirst || taughtLast;
   el('off').disabled=!writer;
@@ -130,7 +134,13 @@ function render() {
   el('last').textContent=online && state.b?state.b+' µs · '+state.bc+' counts':(online?'Not taught':'Unknown');
   el('reset').disabled=view!=='calibrate' || !ready || !taughtFirst;el('export').disabled=!snapshot && !taughtLast;
   el('export').textContent=taughtLast && (results.length || !snapshot)?'Export measurements':'Export last recorded run';
-  el('outlets').hidden=!taughtLast;
+  const canInspect=!!(view==='verify' && ready && taughtLast && state.settled && state.g && observation);
+  el('visualCheck').hidden=!canInspect;
+  if(canInspect){
+    el('visualPrompt').textContent=observation.visual?'Outlet '+observation.outlet+' recorded: '+observation.visual+'. Choose another outlet or test this one again.':
+      'Look through outlet '+observation.outlet+'. Is the rotor hole centered?';
+  }
+  for(const b of document.querySelectorAll('[data-visual]'))b.disabled=!canInspect || !!observation?.visual;
   for(const b of el('outlets').children){
     b.setAttribute('aria-pressed',String(Number(b.dataset.test)===selected?.outlet));
   }
@@ -178,6 +188,7 @@ function ingest(line) {
   if(state?.a && !a)lostEndpoints=true;
   if(a || waitingAck==='RESET')lostEndpoints=false;
   if(run && !freshSession())abortRun('telemetry gap');
+  if(el('message').textContent==='Waiting for VC1 telemetry. Connecting does not command motion.')notify('Valve controller connected.');
   const changed=pulse!==state?.pulse;
   state={valid,on,settled,pulse,raw,pos,status,agc,a,ac,b,bc,g,gc};lastSeen=performance.now();
   const pair=[a,ac,b,bc].join('/');if(pair!==previousPair){abortRun('endpoints changed');directionalTests=[];el('approachMax').value=b?Math.max(a,b):'';if(!hasDraft)el('candidate').value=b?Math.round(a+(b-a)*(Number(el('approachOutlet').value)-1)/4):'';if(b)hasDraft=false;results=[];trial=selected=observation=null;previousPair=pair;showHistory();}
@@ -235,6 +246,10 @@ document.querySelector('main').addEventListener('click',e=>{
     trial=observation=selected=null;send('MOVE '+pulses[0]);return;
   }
   const a=b.dataset.action;
+  if(b.dataset.visual){
+    if(!freshSession() || pending || !state.valid || state.on || !state.settled || !state.g || !observation || observation.visual)return;
+    observation.visual=b.dataset.visual;rememberRun();render();return;
+  }
   if(b.id==='captureCenter'){
     if(!freshSession() || pending || !state.valid || !state.settled || !observation || observation.center)return;
     observation.center={pulse:state.pulse,raw:state.raw,counts:state.pos,errorCounts:state.pos-observation.targetCounts,at:new Date().toISOString()};
