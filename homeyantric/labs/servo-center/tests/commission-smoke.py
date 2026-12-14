@@ -15,6 +15,10 @@ addEventListener('DOMContentLoaded',async()=>{
   Object.defineProperty(navigator,'serial',{configurable:true,value:{requestPort:async options=>{picker=options;throw new DOMException('not selected','NotFoundError')}}});
   await el('usb').onclick();
   check(picker.filters.length===1 && picker.filters[0].usbVendorId===0x303a && picker.filters[0].usbProductId===0x1001 && el('message').textContent.includes('not UART'),'native USB picker and empty selection guidance');
+  check(el('usbStatus').textContent.includes('no port was selected'),'cancel visible beside USB');
+  navigator.serial.requestPort=async()=>({open:async()=>{throw new DOMException('Failed to open serial port','NetworkError')},close:async()=>{}});
+  await el('usb').onclick();render();
+  check(el('usb').textContent==='Connect USB' && el('usbStatus').textContent.includes('Cannot connect') && el('usbStatus').textContent.includes('Failed to open serial port'),'persistent open failure and browser reason');
   const cmds=[]; writer={write:async data=>cmds.push(new TextDecoder().decode(data).trim())};
   window.confirm=window.alert=window.prompt=()=>{throw Error('Unexpected popup')};
   ingest('ACK ca13 0 0 1500 500 2500');check(first.disabled,'reject old firmware');

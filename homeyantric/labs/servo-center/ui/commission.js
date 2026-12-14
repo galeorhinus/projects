@@ -1,7 +1,15 @@
 'use strict';
 const el = id => document.getElementById(id);
 let port, reader, writer, stream, state, lastSeen=0, pending=false, sent=0, connecting=false;
-let indexRequested=false;
+let indexRequested=false, usbNotice='Not connected.', usbOpened=0, usbReadError='';
+function usbFailure(e){
+  const why=e.name==='SecurityError' || e.name==='NotAllowedError'
+    ? 'Serial access was denied. Open this page directly in Chrome and allow serial access.'
+    : e.name==='NetworkError' || e.name==='InvalidStateError'
+    ? 'Chrome could not open the port. Close any serial monitor or logger using it and try again.'
+    : 'Check the native USB cable and try again in desktop Chrome.';
+  return 'Cannot connect. '+why+' Browser: '+e.message;
+}
 const views=['initialize','calibrate','verify'];
 let view=views.includes(sessionStorage.getItem('vc1.view'))?sessionStorage.getItem('vc1.view'):'initialize';
 let lostEndpoints=false, savedEndpoint=false, snapshot=null;
@@ -110,7 +118,11 @@ function render() {
     view==='verify' && !state.b?'Move locked: save outlets 1 and 5 in Calibrate first.':'';
   el('motionLock').hidden=!lock;
   if(el('motionLock').textContent!==lock)el('motionLock').textContent=lock;
-  el('usb').textContent=port?'Disconnect':'Connect USB'; el('usb').disabled=connecting;
+  const usbText=usbReadError || (writer && !connecting ? online?'Connected · receiving valve readings.':
+    performance.now()-usbOpened>2500?'USB open, but no current VC1 valve readings. Check the valve firmware and close other serial tools.':
+    'USB open · waiting for the first valve reading.':usbNotice);
+  if(el('usbStatus').textContent!==usbText)el('usbStatus').textContent=usbText;
+  el('usb').textContent=connecting?'Please wait…':port?'Disconnect':'Connect USB'; el('usb').disabled=connecting;
   el('drive').textContent=!online?'Awaiting valve controller':state.on?'PWM active':'PWM off';
   el('angle').textContent=online && state.valid?displayDeg(state.raw):'—';
   el('field').textContent=online?'Magnet '+(state.status&32?'detected':'not detected')+' · '+(state.status&16?'too weak':state.status&8?'too strong':'no strength flags')+' · AGC '+state.agc:'Waiting for VC1 telemetry';
@@ -223,8 +235,8 @@ async function listen(r) {
     const {value,done}=await r.read();if(done)break;
     const lines=(buffer+decoder.decode(value,{stream:true})).split('\n');buffer=lines.pop().slice(-512);
     lines.forEach(l=>ingest(l.trim()));
-  }} catch(e){notify('Connection lost: '+e.message);}
-  finally {abortRun('USB closed');r.releaseLock();state=null;render();}
+  }} catch(e){usbReadError='USB read failed: '+e.message+'. Disconnect and try again.';notify(usbReadError);}
+  finally {if(!connecting && !usbReadError)usbReadError='The USB stream ended. Disconnect and try again.';abortRun('USB closed');r.releaseLock();state=null;render();}
 }
 async function closeUSB(){
   abortRun('disconnected');
@@ -232,8 +244,9 @@ async function closeUSB(){
   finally {reader=writer=port=state=null;pending=false;waitingAck='';results=[];trial=null;previousPair='';selected=observation=null;syncWidth=false;showHistory();render();}
 }
 async function openUSB(device){
+  usbReadError='';usbNotice='Opening the selected USB port…';render();
   port=device;await port.open({baudRate:115200});
-  reader=port.readable.getReader();writer=port.writable.getWriter();stream=listen(reader);
+  usbOpened=performance.now();reader=port.readable.getReader();writer=port.writable.getWriter();stream=listen(reader);
   notify('Waiting for VC1 telemetry. Connecting does not command motion.');
 }
 el('recoverUSB').onclick=async()=>{
@@ -247,20 +260,21 @@ el('recoverUSB').onclick=async()=>{
     ({results,directionalTests,previousPair}=retained);
     indexRequested=syncCandidate=savedEndpoint=false;
     showHistory();await openUSB(device);
-  }catch(e){notify('Reconnect failed: '+e.message+'. Close other serial tools, then choose Connect USB.');try{await closeUSB();}catch(_){}}
+  }catch(e){usbNotice=usbFailure(e);notify(usbNotice);try{await closeUSB();}catch(_){}}
   finally{connecting=false;render();}
 };
 el('usb').onclick=async()=>{
   connecting=true;render();
   try {
-    if(port){await closeUSB();return;}
+    if(port){await closeUSB();usbReadError='';usbNotice='Disconnected.';return;}
     if(!navigator.serial)throw Error('Use a Web Serial browser on localhost.');
     const filters=[{usbVendorId:0x303a,usbProductId:0x1001}];
+    usbNotice='In the chooser, click the USB JTAG/serial debug unit row, then click Connect.';render();
     let device;
     try{device=await navigator.serial.requestPort({filters});}
-    catch(e){if(e.name!=='NotFoundError')throw e;notify('No valve port selected. Plug into the native USB socket (not UART), then choose USB JTAG/serial debug unit.');return;}
+    catch(e){if(e.name!=='NotFoundError')throw e;usbNotice='Not connected: no port was selected. Use the native USB socket (not UART). Click the device row, then Connect.';notify(usbNotice);return;}
     await openUSB(device);
-  }catch(e){notify(e.message);try{await closeUSB();}catch(_){}}
+  }catch(e){usbNotice=usbFailure(e);notify(usbNotice);try{await closeUSB();}catch(_){}}
   finally{connecting=false;render();}
 };
 async function send(cmd,index=false){

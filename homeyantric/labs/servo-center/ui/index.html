@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Valve commissioning · HomeYantric</title><link rel="stylesheet" href="style.css?v=5"><script defer src="commission.js?v=10"></script></head>
+<title>Valve commissioning · HomeYantric</title><link rel="stylesheet" href="style.css?v=5"><script defer src="commission.js?v=11"></script></head>
 <body><main>
-<header><a href="workbench/">HomeYantric / Simulation workbench</a><button id="usb">Connect USB</button></header>
+<header><a href="workbench/">HomeYantric / Simulation workbench</a><button id="usb" aria-describedby="usbStatus">Connect USB</button></header>
+<p id="usbStatus" role="status" aria-live="polite">Not connected.</p>
 <h1>Valve bench</h1><p class="subtitle">Assembled Design D · encoder installed · pump disconnected</p>
 <section class="bench"><div class="instrument"><p>Live encoder angle</p><output id="angle">—</output><p id="field">Waiting for sensor</p></div>
 <div id="controls"><strong id="drive">Not connected</strong><p id="reading">Use the native USB port and valve-commission firmware.</p>
