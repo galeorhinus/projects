@@ -255,7 +255,11 @@ el('usb').onclick=async()=>{
   try {
     if(port){await closeUSB();return;}
     if(!navigator.serial)throw Error('Use a Web Serial browser on localhost.');
-    await openUSB(await navigator.serial.requestPort());
+    const filters=[{usbVendorId:0x303a,usbProductId:0x1001}];
+    let device;
+    try{device=await navigator.serial.requestPort({filters});}
+    catch(e){if(e.name!=='NotFoundError')throw e;notify('No valve port selected. Plug into the native USB socket (not UART), then choose USB JTAG/serial debug unit.');return;}
+    await openUSB(device);
   }catch(e){notify(e.message);try{await closeUSB();}catch(_){}}
   finally{connecting=false;render();}
 };

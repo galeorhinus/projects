@@ -11,6 +11,10 @@ addEventListener('DOMContentLoaded',async()=>{
   const button=s=>document.querySelector(s);
   const first=button('[data-action=first]'),last=button('[data-action=last]');
   check(first.disabled && last.hidden && button('[data-test]').disabled,'offline');
+  let picker;
+  Object.defineProperty(navigator,'serial',{configurable:true,value:{requestPort:async options=>{picker=options;throw new DOMException('not selected','NotFoundError')}}});
+  await el('usb').onclick();
+  check(picker.filters.length===1 && picker.filters[0].usbVendorId===0x303a && picker.filters[0].usbProductId===0x1001 && el('message').textContent.includes('not UART'),'native USB picker and empty selection guidance');
   const cmds=[]; writer={write:async data=>cmds.push(new TextDecoder().decode(data).trim())};
   window.confirm=window.alert=window.prompt=()=>{throw Error('Unexpected popup')};
   ingest('ACK ca13 0 0 1500 500 2500');check(first.disabled,'reject old firmware');
