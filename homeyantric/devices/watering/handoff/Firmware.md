@@ -130,3 +130,8 @@ No source migration was needed from this conversation because the relevant imple
 - **Flash:** `40f556b0` flashed to MAC fc:01:2c:d1:33:3c with the owner's approval, all regions hash-verified.
 - **Check:** `CAL GET` returned `NONE`, so the store is available and empty. The calibration has not yet been written to the controller.
 
+**Calibration stored on the controller (owner, 2026-12-14):**
+- **Write:** the owner's workbench reported "Stored in controller memory and confirmed by read-back (CRC 496ddcc3)" for the HYW-24-0117 calibration, in VC1 NVS `vc1/cal`.
+- **Reconnect:** a later connect reported "Controller memory and this browser hold the same calibration". Whether the board was power-cycled in between was not stated.
+- **Still open:** VC1 does not yet use the record for motion; positioning still runs in the workbench. Retries need tuning (see records).
+

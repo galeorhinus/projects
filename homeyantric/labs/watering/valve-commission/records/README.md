@@ -24,3 +24,4 @@ Valve board MAC fc:01:2c:d1:33:3c. Design profile HY-RSV5-C@1.2.0: 100 µs appro
 - **Visual check:** the owner confirmed outlet 3 as aligned and reported that the run "worked perfectly".
 - **History:** 15 positionings and 0 faults. Outlet 3 twice needed **5 attempts**, the maximum for this profile; outlets 2 and 4 often needed 3–5. Several final errors sit near the ±0.6° edge. The loop works, but it is close to its retry limit. The next step is to tune approach distance, gain and tolerance with the Design laboratory experiments.
 - **Labelling bug:** `learned.json` is marked `simulated: true`. The workbench version used reset the learned data with the simulator's default label when saving. The data is from hardware; this was fixed in `40f556b0`.
+- **Stored on the controller:** written to VC1 NVS with the owner's approval on 2026-12-14, CRC 496ddcc3, confirmed by read-back. A later connect matched the browser copy.
