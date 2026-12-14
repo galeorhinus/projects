@@ -106,3 +106,11 @@ No source migration was needed from this conversation because the relevant imple
 - **Not done:** nothing flashed, no hardware command sent. Real hold waveform, lease behaviour, servo resolution and closed-loop convergence are unverified.
 - **Next gate (owner approval):** flash VC1 to the valve board with the pump disconnected and the servo cutoff in reach. Connect the workbench in USB mode and check that connecting does not move the servo. Then run commissioning and compare encoder verification with the visual check.
 
+
+**VC1 held-pulse firmware flashed (Claude, 2026-12-14, `59817448`):**
+- **Flash:** owner-approved. Valve board ESP32-S3 rev v0.2, MAC fc:01:2c:d1:33:3c, 16 MB Boya flash, native USB `/dev/cu.usbmodem14401`. Flashed at 460800; bootloader, app (231,920 bytes) and partition table all hash-verified.
+- **Passive check (no HOLD sent; the only commands were `RATE 20` and nothing else):**
+  - `STATE` at 10 Hz with tracking valid, status 103, AGC 59, PWM off, pulse 0;
+  - `RATE 20` acknowledged; `VC1 E` lines every 20 ms exactly (51 in 1 s), holding 0;
+  - with no further host traffic the stream stopped about 2 s after the last command, as designed; `STATE` continued.
+- **Not yet observed on hardware:** held-pulse waveform, the 1 s hold lease and closed-loop positioning.
