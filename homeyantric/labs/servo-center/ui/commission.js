@@ -96,6 +96,17 @@ function render() {
   }
   for(const id of ['candidate','approachMax','approachOutlet'])el(id).disabled=!!run;
   el('approachStatus').textContent=run?'Outlet '+run.outlet+' · step '+(run.positions.length+1)+'/3 · awaiting settled '+run.pulses[run.positions.length]+' µs.':approachMessage;
+  const lock=pending && waitingAck && performance.now()-sent>2000?
+    'Move locked: no reply to '+waitingAck+'. Do not repeat the move. Close any other serial monitor or logger, then disconnect and reconnect this bench.':
+    !writer?'Move locked: connect the valve controller by USB.':
+    !online?'Move locked: no current valve readings. Check the native USB connection.':
+    !state.valid?'Move locked: the encoder is not tracking.':
+    run?'Move locked: a directional test is running.':
+    pending?'Move locked: waiting for the controller to confirm the previous command.':
+    state.on?'Move locked: the current move is still running.':
+    view==='verify' && !state.b?'Move locked: save outlets 1 and 5 in Calibrate first.':'';
+  el('motionLock').hidden=!lock;
+  if(el('motionLock').textContent!==lock)el('motionLock').textContent=lock;
   el('usb').textContent=port?'Disconnect':'Connect USB'; el('usb').disabled=connecting;
   el('drive').textContent=!online?'Awaiting valve controller':state.on?'PWM active':'PWM off';
   el('angle').textContent=online && state.valid?displayDeg(state.raw):'—';

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Valve commissioning · HomeYantric</title><link rel="stylesheet" href="style.css?v=5"><script defer src="commission.js?v=7"></script></head>
+<title>Valve commissioning · HomeYantric</title><link rel="stylesheet" href="style.css?v=5"><script defer src="commission.js?v=8"></script></head>
 <body><main>
 <header><a href="workbench/">HomeYantric / Simulation workbench</a><button id="usb">Connect USB</button></header>
 <h1>Valve bench</h1><p class="subtitle">Assembled Design D · encoder installed · pump disconnected</p>
@@ -33,8 +33,8 @@
 <p>Reset commands the nominal midpoint (1500 µs); it does not erase endpoints or verify physical angle. After PWM is off, cut servo power and fit the nearest spline tooth without turning the shaft. If you reindex a previously taught assembly, clear the session and teach both ends again.</p>
 </details><p><button data-view="calibrate">Go to Calibrate</button></p></section>
 <section id="calibrate" class="sheet" data-panel hidden><small>Assembly · teach or reteach the two end outlets</small><h2 id="step">Align outlet 1</h2><p id="hint">Look through the outlet. Move near the mark, trim until the rotor hole is centered, then save.</p>
-<div id="calTrims"><div id="manualControls"><div class="fields"><label>Target pulse · µs <input id="width" type="number" value="1500" min="500" max="2500" step="1"></label>
-<button data-action="move">Move to pulse</button></div>
+<div id="calTrims"><div id="manualControls"><p id="motionLock" role="status" hidden></p><div class="fields"><label>Target pulse · µs <input id="width" type="number" value="1500" min="500" max="2500" step="1"></label>
+<button data-action="move" aria-describedby="motionLock">Move to pulse</button></div>
 <div class="trim" aria-label="Trim from last commanded pulse"><button data-step="-50">−50 µs</button><button data-step="-20">−20 µs</button><button data-step="-10">−10 µs</button><button data-step="10">+10 µs</button><button data-step="20">+20 µs</button><button data-step="50">+50 µs</button></div>
 </div></div><div class="fields"><button data-action="first">Save outlet 1 · 0°</button><button data-action="last">Save outlet 5 · 240°</button></div>
 <p>Outlet 1: <output id="first">Unknown</output><br>Outlet 5: <output id="last">Unknown</output></p>

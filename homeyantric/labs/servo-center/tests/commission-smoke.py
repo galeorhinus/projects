@@ -21,6 +21,7 @@ addEventListener('DOMContentLoaded',async()=>{
   ingest('VC1 STATE 1 0 1 690 500 500 32 72 0 0 0 0 0 0');
   button('nav [data-view=calibrate]').click();check(!cmds.length && !el('calibrate').hidden,'Calibrate navigation only');
   first.click();check(cmds.pop()==='VC1 FIRST','save first');
+  sent=performance.now()-3000;render();check(button('[data-action=move]').disabled && !el('motionLock').hidden && el('motionLock').textContent.includes('no reply to FIRST'),'missing ACK explains lock beside Move');
   ingest('VC1 ACK SAVED');ingest('VC1 STATE 1 0 1 690 500 500 32 72 690 500 0 0 0 0');
   check(first.hidden && !last.hidden && !last.disabled,'second endpoint');
   ingest('VC1 STATE 1 0 1 2300 3231 3231 32 72 690 500 0 0 0 0');last.click();
