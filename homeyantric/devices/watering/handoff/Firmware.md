@@ -132,6 +132,6 @@ No source migration was needed from this conversation because the relevant imple
 
 **Calibration stored on the controller (owner, 2026-12-14):**
 - **Write:** the owner's workbench reported "Stored in controller memory and confirmed by read-back (CRC 496ddcc3)" for the HYW-24-0117 calibration, in VC1 NVS `vc1/cal`.
-- **Reconnect:** a later connect reported "Controller memory and this browser hold the same calibration". Whether the board was power-cycled in between was not stated.
+- **Reconnect:** a later connect reported "Controller memory and this browser hold the same calibration". The owner then confirmed it survived a power cycle.
 - **Still open:** VC1 does not yet use the record for motion; positioning still runs in the workbench. Retries need tuning (see records).
 
