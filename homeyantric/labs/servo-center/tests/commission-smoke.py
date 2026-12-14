@@ -83,6 +83,13 @@ addEventListener('DOMContentLoaded',async()=>{
   ingest('VC1 STATE 1 0 0 0 500 500 32 72 0 0 0 0 0 0');
   check(!el('verify').hidden && el('sessionStatus').textContent.includes('lost'),'tracking recovery does not navigate');
   lastSeen=-2000;render();check(el('sessionStatus').textContent.includes('unknown') && !el('verify').hidden,'stale telemetry is not loss');
+  let opens=0;
+  const device={open:async()=>opens++,close:async()=>{},readable:{getReader:()=>({read:()=>new Promise(()=>{})})},writable:{getWriter:()=>({write:()=>{throw Error('unexpected recovery command')}})}};
+  port=device; writer={releaseLock(){}};
+  pending=true;waitingAck='MOVE 601';sent=performance.now()-3000;render();
+  check(!el('recovery').hidden,'show recovery');
+  await el('recoverUSB').onclick();
+  check(opens===1 && !pending && !cmds.length && el('recovery').hidden && button('[data-test]').disabled,'reopen without replay; wait for live state');
   document.body.dataset.test='PASS';
  }catch(e){document.body.dataset.test='FAIL '+e.message}
 });

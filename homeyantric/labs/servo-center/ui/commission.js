@@ -96,8 +96,11 @@ function render() {
   }
   for(const id of ['candidate','approachMax','approachOutlet'])el(id).disabled=!!run;
   el('approachStatus').textContent=run?'Outlet '+run.outlet+' · step '+(run.positions.length+1)+'/3 · awaiting settled '+run.pulses[run.positions.length]+' µs.':approachMessage;
-  const lock=pending && waitingAck && performance.now()-sent>2000?
-    'Move locked: no reply to '+waitingAck+'. Do not repeat the move. Close any other serial monitor or logger, then disconnect and reconnect this bench.':
+  const unconfirmed=pending && waitingAck && performance.now()-sent>2000;
+  el('recovery').hidden=!unconfirmed;
+  el('recoverUSB').disabled=connecting || !port;
+  const lock=unconfirmed?
+    'Move locked: no reply to '+waitingAck+'. Do not repeat the move. Use Reconnect this valve above after closing other tools using the board.':
     !writer?'Move locked: connect the valve controller by USB.':
     !online?'Move locked: no current valve readings. Check the native USB connection.':
     !state.valid?'Move locked: the encoder is not tracking.':
@@ -228,14 +231,31 @@ async function closeUSB(){
   try {await reader?.cancel();await stream;writer?.releaseLock();await port?.close();}
   finally {reader=writer=port=state=null;pending=false;waitingAck='';results=[];trial=null;previousPair='';selected=observation=null;syncWidth=false;showHistory();render();}
 }
+async function openUSB(device){
+  port=device;await port.open({baudRate:115200});
+  reader=port.readable.getReader();writer=port.writable.getWriter();stream=listen(reader);
+  notify('Waiting for VC1 telemetry. Connecting does not command motion.');
+}
+el('recoverUSB').onclick=async()=>{
+  if(connecting || !port || !pending || !waitingAck)return;
+  const device=port;
+  connecting=true;render();
+  try{
+    // Keep completed observations if the controller still reports the same endpoints.
+    const retained={results,directionalTests,previousPair};
+    await closeUSB();
+    ({results,directionalTests,previousPair}=retained);
+    indexRequested=syncCandidate=savedEndpoint=false;
+    showHistory();await openUSB(device);
+  }catch(e){notify('Reconnect failed: '+e.message+'. Close other serial tools, then choose Connect USB.');try{await closeUSB();}catch(_){}}
+  finally{connecting=false;render();}
+};
 el('usb').onclick=async()=>{
   connecting=true;render();
   try {
     if(port){await closeUSB();return;}
     if(!navigator.serial)throw Error('Use a Web Serial browser on localhost.');
-    port=await navigator.serial.requestPort();await port.open({baudRate:115200});
-    reader=port.readable.getReader();writer=port.writable.getWriter();stream=listen(reader);
-    notify('Waiting for VC1 telemetry. Connecting does not command motion.');
+    await openUSB(await navigator.serial.requestPort());
   }catch(e){notify(e.message);try{await closeUSB();}catch(_){}}
   finally{connecting=false;render();}
 };
@@ -293,5 +313,5 @@ for(const id of ['candidate','approachMax','approachOutlet'])el(id).oninput=()=>
   if(id==='approachOutlet' && state?.b)el('candidate').value=Math.round(state.a+(state.b-state.a)*(Number(el(id).value)-1)/4);
   approachMessage='';render();
 };
-setInterval(()=>{if(run && (!freshSession() || performance.now()-sent>5000))abortRun('telemetry or settle timeout');if(pending && performance.now()-sent>2000 && waitingAck){notify('No acknowledgement. Disconnect and verify firmware before retrying.');}render();},250);
+setInterval(()=>{if(run && (!freshSession() || performance.now()-sent>5000))abortRun('telemetry or settle timeout');if(pending && performance.now()-sent>2000 && waitingAck){notify('Command not confirmed. Follow the USB recovery steps below.');}render();},250);
 render();

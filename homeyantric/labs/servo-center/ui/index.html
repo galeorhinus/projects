@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Valve commissioning · HomeYantric</title><link rel="stylesheet" href="style.css?v=5"><script defer src="commission.js?v=8"></script></head>
+<title>Valve commissioning · HomeYantric</title><link rel="stylesheet" href="style.css?v=5"><script defer src="commission.js?v=9"></script></head>
 <body><main>
 <header><a href="workbench/">HomeYantric / Simulation workbench</a><button id="usb">Connect USB</button></header>
 <h1>Valve bench</h1><p class="subtitle">Assembled Design D · encoder installed · pump disconnected</p>
@@ -8,6 +8,11 @@
 <div id="controls"><strong id="drive">Not connected</strong><p id="reading">Use the native USB port and valve-commission firmware.</p>
 <button id="off" disabled>Disable PWM</button></div></section>
 <p role="status" id="message">Bench only. Each move sends PWM for at most 0.8 s. Keep the physical cutoff accessible.</p>
+<section class="sheet" id="recovery" hidden aria-labelledby="recoveryTitle">
+<h2 id="recoveryTitle">The last command wasn't confirmed</h2>
+<p>The valve may already have moved. Don't repeat the command. If a weighing logger or serial monitor is using this board, stop or disconnect it first.</p>
+<button id="recoverUSB">Reconnect this valve</button>
+<small>Reopens the same USB connection without repeating the command. Check the valve position before continuing.</small></section>
 <nav class="workflow" aria-label="Assembly workflow">
 <button data-view="initialize" aria-controls="initialize">01 · Initialize</button>
 <button data-view="calibrate" aria-controls="calibrate">02 · Calibrate</button>
