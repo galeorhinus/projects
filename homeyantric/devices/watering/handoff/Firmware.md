@@ -135,3 +135,5 @@ No source migration was needed from this conversation because the relevant imple
 - **Reconnect:** a later connect reported "Controller memory and this browser hold the same calibration". The owner then confirmed it survived a power cycle.
 - **Still open:** VC1 does not yet use the record for motion; positioning still runs in the workbench. Retries need tuning (see records).
 
+
+**2026-12-14, Claude, base 1fb3c518 — VC2 pump channel reviewed and merged:** Claude web's branch `claude/project-thread-n0i6vp` (1 commit) fast-forwarded onto main. Adds a timed pump channel on GPIO7 (LEDC; steady or tone; 50 ms–30 s), off at boot, refused while the servo pulse or a HOLD is on, stopped by any move, OFF/RESET, run time (loop plus `esp_timer` backstop) and the 1 s host lease; VC1 commands and the NVS record unchanged. Workbench gains a pump panel and an outlet dose test. Re-verified independently: host tests pass; ESP-IDF 5.2.2 build for ESP32-S3 clean (0x4b660, 71% free); simulator pump, USB (fake VC2), workbench and commissioning smoke tests pass. Owner confirms the stand-in is an active buzzer (use Steady). Not yet flashed at time of review.
