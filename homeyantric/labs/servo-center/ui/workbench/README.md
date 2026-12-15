@@ -18,12 +18,23 @@ Choose **Hardware → USB · real valve (VC1)** in the header, then **Connect US
   - Connecting sends `OFF` and never moves the servo. Only a button you press moves it.
   - The browser pings every 250 ms. If the tab closes, the cable is pulled or the page stalls, the firmware ends the held pulse after 1 s and stops streaming after 2 s.
   - A firmware tracking loss also ends the pulse, and the running task stops with a fault.
-  - Keep the pump disconnected and the servo power cutoff within reach. Stopping the pulse does not guarantee that a digital servo stops instantly or goes limp.
+  - Keep the servo power cutoff within reach, and connect the real pump only for a pump or dose test (VC2). Stopping the pulse does not guarantee that a digital servo stops instantly or goes limp.
 - **Separate records:** calibration, learned data, experiments, history and faults are stored per mode (`hy.bench.v1.*` for the simulator, `hy.bench.hw1.*` for hardware), so a simulated calibration never drives the real servo. Design profiles are shared. Records from hardware are marked `simulated: false`.
 - **Calibration lives on the controller:** Commissioning **Save** turns the PWM off, writes the record to VC1's NVS and confirms it by read-back; the browser keeps a copy. On every connect the workbench reads the controller's record. If the browser has none, or a different one, the controller's wins and the old browser copy is kept under `…assemblyCalibration.browserBackup`. Diagnostics has **Read from controller**, **Write to controller** (for example, to store a calibration made before this feature) and **Clear on controller**. The full commissioning record (errors, attempts, visual check, history) stays in the browser; export the snapshot JSON to keep it.
 - **Timing:** hardware runs in real time. The sim-speed and sim-assembly selectors are hidden.
 - **`js/usb.js`:** implements the simulator interface over Web Serial. It unwraps the encoder angle on the host from the single-turn reading at 50 Hz, so the session angle survives a firmware tracking reset.
+- **Pump channel (VC2):** connecting reads `PUMP GET`; on VC1 firmware the pump controls say the channel is missing. The header **Pump** readout shows the live output and time left. **Disable PWM** is an all-stop: it stops the servo pulse and the pump. See [Pump and dose test](#pump-and-dose-test-vc2).
 - **Test:** `tests/workbench-usb-smoke.py` drives USB mode against a fake VC1 port backed by the simulator model. It covers connect, commissioning with all five outlets closed-loop, separate storage, lease expiry and disconnect. It is not a hardware test.
+
+## Pump and dose test (VC2)
+
+Under **Controller diagnostics**. Works the same in the simulator and over USB.
+
+- **Pump channel:** choose **Steady** (real pump or an active buzzer, the default) or **Tone** (passive buzzer, 100–5000 Hz), set a run time (50 ms–30 s) and press **Run pump**. The controller refuses a run while the servo pulse is on, stops the pump if a move is requested, and stops it within 1 s if the browser stops pinging. It times every run itself.
+- **Outlet dose test:** seats the chosen outlet with the normal encoder positioning routine, turns the servo pulse off, waits the release time, runs the pump for the dose time with the output set above, then compares the encoder before and after. **Dry-run cycle** does outlets 1 to 5 in order. In tone mode each outlet gets its own pitch (C6, E6, G6, C7, E7) so you can hear which one is dosing. A dose passes when the run reaches its time and the drift stays within the allowed drift. This measures the open TODO item *position during pumping*.
+- **Dose results** are stored per mode with the rest of the history (`hy.bench.v1.doseTests` / `hy.bench.hw1.doseTests`), included in the controller snapshot and copyable as CSV.
+- The simulator lets the unheld horn creep slowly while the pump runs (more on the *Large gear backlash* assembly), so drift shows up there too. That creep is a model, not a measurement.
+- **Tests:** `tests/workbench-pump-smoke.py` (simulator) and the pump section of `tests/workbench-usb-smoke.py` (fake VC2 port). Neither opens a device.
 
 ## Files
 

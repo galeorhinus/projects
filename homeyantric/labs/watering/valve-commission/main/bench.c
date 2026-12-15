@@ -7,6 +7,8 @@
 #include "model.h"
 #include "driver/i2c_master.h"
 #include "driver/rmt_tx.h"
+#include "driver/gpio.h"
+#include "driver/ledc.h"
 #include "esp_timer.h"
 #include "nvs.h"
 #include "nvs_flash.h"
@@ -35,6 +37,53 @@ static volatile uint32_t done_count;
 static uint32_t queued_count;
 static int64_t host_seen,stream_next;
 static int stream_ms;
+
+// Pump channel (VC2). LEDC drives GPIO7: idle low when off, idle high for a
+// steady run, a 50% square wave for a tone. A one-shot esp_timer forces the
+// output low at the end of the run even if this loop is stalled (flash write,
+// I2C timeout); the loop then reports the stop.
+#define PUMP_MODE LEDC_LOW_SPEED_MODE
+#define PUMP_CH LEDC_CHANNEL_0
+#define PUMP_TIMER LEDC_TIMER_0
+enum { PUMP_RES_BITS = 10 };
+static vc_pump_t pump;
+static esp_timer_handle_t pump_deadline;
+static void pump_low(void) { ledc_stop(PUMP_MODE,PUMP_CH,0); }
+static void pump_deadline_cb(void *arg) { pump_low(); }
+static void pump_output(int mode,int hz)
+{
+    if (mode==VC_PUMP_TONE) {
+        ledc_set_freq(PUMP_MODE,PUMP_TIMER,hz);
+        ledc_set_duty(PUMP_MODE,PUMP_CH,1u<<(PUMP_RES_BITS-1));
+        ledc_update_duty(PUMP_MODE,PUMP_CH);
+    } else ledc_stop(PUMP_MODE,PUMP_CH,mode==VC_PUMP_STEADY);
+}
+static void pump_stop(int reason)
+{
+    pump_low();
+    esp_timer_stop(pump_deadline);
+    int ran=(int)(now-pump.started);
+    if (vc_pump_stop(&pump,reason)) printf("VC1 EVENT PUMP_OFF %s %d\n",vc_stop_name(reason),ran);
+}
+static const char *pump_command(const char *s)
+{
+    static char reply[64];
+    if (!strcmp(s,"GET")) {
+        snprintf(reply,sizeof reply,"PUMP %d %d %d %s %" PRIu32,pump.mode,pump.hz,vc_pump_left(&pump,now),vc_stop_name(pump.stop),pump.runs);
+        return reply;
+    }
+    if (!strcmp(s,"OFF")) {pump_stop(VC_STOP_CMD);return "PUMP_OFF";}
+    int mode,hz=0,ms; char tail;
+    if (sscanf(s,"RUN %5d%c",&ms,&tail)==1) mode=VC_PUMP_STEADY;
+    else if (sscanf(s,"TONE %4d %5d%c",&hz,&ms,&tail)==2) mode=VC_PUMP_TONE;
+    else return "UNKNOWN";
+    const char *why=vc_pump_start(&pump,mode,hz,ms,now,driving);
+    if (why) return why;
+    pump_output(mode,hz);
+    esp_timer_start_once(pump_deadline,(uint64_t)ms*1000);
+    printf("VC1 EVENT PUMP_ON %d %d %d\n",mode,pump.hz,ms);
+    return "PUMP_ON";
+}
 
 static bool on_done(rmt_channel_handle_t ch,const rmt_tx_done_event_data_t *ev,void *ctx)
 {
@@ -72,6 +121,7 @@ static const char *cal_command(const char *s)
 {
     if (!strcmp(s,"GET")) {cal_print();return "CAL";}
     if (driving) return "BUSY";
+    if (pump.mode) return "PUMP_ACTIVE";
     if (store_err!=ESP_OK) return "STORE_UNAVAILABLE";
     if (!strcmp(s,"CLEAR")) {
         esp_err_t e=nvs_erase_key(store,"cal");
@@ -141,7 +191,12 @@ static int number(const char *s)
 }
 static const char *command(const char *s)
 {
-    if (!strcmp(s,"VC1 OFF")) {off(); pulse=0;goal=(mark_t){0};return "OFF";}
+    // OFF is an all-stop: servo pulse and pump.
+    if (!strcmp(s,"VC1 OFF")) {pump_stop(VC_STOP_CMD);off(); pulse=0;goal=(mark_t){0};return "OFF";}
+    if (!strcmp(s,"VC1 VERSION")) return "VC2";
+    // The pump does not need encoder tracking, so the buzzer and MOSFET can be
+    // checked without the valve. Dosing at an outlet is sequenced by the host.
+    if (!strncmp(s,"VC1 PUMP ",9)) return pump_command(s+9);
     if (!strcmp(s,"VC1 PING")) return "PONG";
     if (!strncmp(s,"VC1 RATE ",9)) {
         int ms=number(s+9);
@@ -149,8 +204,12 @@ static const char *command(const char *s)
         stream_ms=ms;stream_next=0;return "RATE";
     }
     if (!strncmp(s,"VC1 CAL ",8)) return cal_command(s+8);
-    if (!strcmp(s,"VC1 RESET")) {clear_session();return "CLEARED";}
+    if (!strcmp(s,"VC1 RESET")) {pump_stop(VC_STOP_RESET);clear_session();return "CLEARED";}
     if (!track.continuous) return "NO_TRACK";
+    // A move request while pumping stops the pump and is refused.
+    if (pump.mode && (!strncmp(s,"VC1 HOLD ",9) || !strncmp(s,"VC1 MOVE ",9) || !strncmp(s,"VC1 TEST ",9))) {
+        pump_stop(VC_STOP_MOTION);return "PUMP_ACTIVE";
+    }
     if (!strncmp(s,"VC1 HOLD ",9)) {
         int us=number(s+9);
         if (!vc_width_ok(us)) return "INVALID_WIDTH";
@@ -184,6 +243,18 @@ static const char *command(const char *s)
 }
 void app_main(void)
 {
+    // Pump gate low before anything else; the 10k pulldown holds it during reset.
+    gpio_set_level(VC_PUMP_GPIO,0);
+    gpio_set_direction(VC_PUMP_GPIO,GPIO_MODE_OUTPUT);
+    ledc_timer_config_t lt={.speed_mode=PUMP_MODE,.duty_resolution=PUMP_RES_BITS,.timer_num=PUMP_TIMER,
+        .freq_hz=2000,.clk_cfg=LEDC_AUTO_CLK};
+    ESP_ERROR_CHECK(ledc_timer_config(&lt));
+    ledc_channel_config_t lc={.gpio_num=VC_PUMP_GPIO,.speed_mode=PUMP_MODE,.channel=PUMP_CH,
+        .timer_sel=PUMP_TIMER,.duty=0,.hpoint=0};
+    ESP_ERROR_CHECK(ledc_channel_config(&lc));
+    pump_low();
+    esp_timer_create_args_t ta={.callback=pump_deadline_cb,.name="pump"};
+    ESP_ERROR_CHECK(esp_timer_create(&ta,&pump_deadline));
     rmt_tx_channel_config_t rc={.gpio_num=4,.clk_src=RMT_CLK_SRC_DEFAULT,
         .resolution_hz=1000000,.mem_block_symbols=48,.trans_queue_depth=VC_HOLD_DEPTH};
     rmt_copy_encoder_config_t cc={};
@@ -220,6 +291,8 @@ void app_main(void)
         if (driving && !holding && now-started>=820) off();
         if (holding && vc_lease_expired(now,host_seen,VC_LEASE_MS)) {off();pulse=0;puts("VC1 EVENT LEASE_EXPIRED");}
         if (stream_ms && vc_lease_expired(now,host_seen,VC_STREAM_LEASE_MS)) stream_ms=0;
+        int due=vc_pump_due(&pump,now,host_seen);
+        if (due) pump_stop(due);
         for (int n=vc_hold_refill(holding,queued_count,done_count);n>0;--n) send(VC_HOLD_FRAMES);
         char c;
         for (int i=0;i<sizeof(line) && read(STDIN_FILENO,&c,1)==1;++i) {

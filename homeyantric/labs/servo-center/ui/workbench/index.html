@@ -21,17 +21,17 @@
     <a href="#diagnostics" data-view="diagnostics">Controller diagnostics</a>
   </nav>
   <div class="status">
-    <label class="ro"><small>Hardware</small><select id="hwMode" aria-label="Hardware"><option value="sim">Simulator</option><option value="usb">USB · real valve (VC1)</option></select></label>
+    <label class="ro"><small>Hardware</small><select id="hwMode" aria-label="Hardware"><option value="sim">Simulator</option><option value="usb">USB · real valve (VC1/VC2)</option></select></label>
     <span class="pill" id="linkPill" data-s="disconnected">Disconnected</span>
     <button class="btn sm" id="linkBtn">Connect simulator</button>
     <span class="link-err" id="linkErr" role="status"></span>
     <span class="pill" id="statePill" data-s="disconnected">No link</span>
     <span class="ro"><small>PWM</small><b class="k-cmd" id="hPwm">—</b></span>
     <span class="ro"><small>Encoder</small><b class="k-meas" id="hEnc">—</b></span>
-    <span class="ro pump" title="Pump output is interlocked off during calibration and selector movement"><small>Pump</small><b>Off, interlocked</b></span>
+    <span class="ro pump" id="hPumpWrap" data-s="off" title="Pump output (GPIO7). Refused while the servo pulse is on; any move or Disable PWM stops it."><small>Pump</small><b id="hPump">Off</b></span>
     <label class="ro simsel"><small>Sim assembly</small><select id="simVariant" aria-label="Simulated assembly variant"></select></label>
     <label class="ro simsel"><small>Sim speed</small><select id="simSpeed" aria-label="Simulation speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="12">12×</option><option value="40">40×</option></select></label>
-    <button class="btn danger" id="disableBtn" title="Stop PWM output and cancel any running task">Disable PWM</button>
+    <button class="btn danger" id="disableBtn" title="Stop PWM output and the pump, and cancel any running task">Disable PWM</button>
   </div>
 </header>
 <div class="simbar" id="simbar">Simulated hardware. No serial port is opened. Every encoder reading, movement and timing on this page comes from a model of the servo, valve and encoder. <a href="../index.html">Open real USB valve bench</a></div>
@@ -371,6 +371,28 @@
       <div class="row gap wrap"><button class="btn" id="gCycles">Run 10 simulated watering cycles</button><button class="btn sm" id="gResetL">Reset learned data</button><span class="inline-msg" id="gMsg"></span></div>
       <dl class="kv inline" id="gRel"></dl>
     </div>
+    <div class="panel"><h3>Pump channel <span class="muted">GPIO7, low-side MOSFET</span></h3>
+      <div class="form">
+        <label class="fld"><small>Output</small><select class="k-edit" id="pMode"><option value="steady" selected>Steady (pump, active buzzer)</option><option value="tone">Tone (passive buzzer)</option></select></label>
+        <label class="fld" data-pump="tone"><small>Tone</small><span class="inp"><input class="k-edit num" id="pHz" type="number" min="100" max="5000" value="2000"><span class="unit">Hz</span></span></label>
+        <label class="fld"><small>Run time</small><span class="inp"><input class="k-edit num" id="pMs" type="number" min="50" max="30000" step="50" value="1000"><span class="unit">ms</span></span></label>
+      </div>
+      <div class="row gap wrap"><button class="btn primary" id="pRun">Run pump</button><button class="btn" id="pStop">Stop pump</button><span class="inline-msg" id="pMsg"></span></div>
+      <dl class="kv" id="pState"></dl>
+      <p class="muted small">The controller times every run itself (50 ms to 30 s), refuses a run while the servo pulse is on, stops the pump if a move is requested, and stops it within 1 s if the browser stops responding. Disable PWM stops the pump too.</p></div>
+    <div class="panel"><h3>Outlet dose test <span class="muted">seat, release servo, pump, re-check</span></h3>
+      <div class="form">
+        <label class="fld"><small>Outlet</small><select class="k-edit" id="dsOutlet"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+        <label class="fld"><small>Dose time</small><span class="inp"><input class="k-edit num" id="dsMs" type="number" min="50" max="30000" step="50" value="2000"><span class="unit">ms</span></span></label>
+        <label class="fld"><small>Servo release</small><span class="inp"><input class="k-edit num" id="dsRelease" type="number" min="100" max="3000" step="50" value="400"><span class="unit">ms</span></span></label>
+        <label class="fld"><small>Allowed drift</small><span class="inp"><input class="k-edit num" id="dsTol" type="number" min="0.1" max="10" step="0.1" value="1.0"><span class="unit">°</span></span></label>
+      </div>
+      <label class="chk" data-pump="tone"><input type="checkbox" id="dsPitch" checked> Different pitch per outlet (tone output only)</label>
+      <div class="row gap wrap"><button class="btn primary" id="dsRun">Dose one outlet</button><button class="btn" id="dsCycle">Dry-run cycle, outlets 1 to 5</button><button class="btn" id="dsCancel" disabled>Cancel</button><span class="inline-msg" id="dsMsg"></span></div>
+      <p class="muted small">Uses the output and tone set in Pump channel. Each dose seats the outlet by encoder, turns the servo pulse off, waits, runs the pump for the dose time and compares the encoder before and after. Needs a commissioned assembly.</p></div>
+    <div class="panel span2"><h3>Dose results <span class="muted">encoder drift while pumping with the servo off</span></h3>
+      <div class="scroll"><table class="t" id="dsTable"></table></div>
+      <div class="row gap"><button class="btn sm" id="dsCopy">Copy CSV</button><button class="btn sm" id="dsClear">Clear</button></div></div>
     <div class="panel span2"><h3>Positioning history</h3><div class="scroll tall"><table class="t" id="gHist"></table></div></div>
     <div class="panel"><h3>Fault history</h3><div class="scroll tall"><table class="t" id="gFaults"></table></div><div class="row"><button class="btn sm" id="gClearF">Clear faults</button></div></div>
     <div class="panel"><h3>Serial command log <span class="tag sim">simulated</span></h3>

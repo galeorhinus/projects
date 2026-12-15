@@ -20,7 +20,8 @@
     experiments: 'hy.bench.v1.experiments',
     history: 'hy.bench.v1.positioningHistory',
     faults: 'hy.bench.v1.faultHistory',
-    observations: 'hy.bench.v1.observations'
+    observations: 'hy.bench.v1.observations',
+    doses: 'hy.bench.v1.doseTests'
   };
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },

@@ -31,7 +31,7 @@
   const SIMHW = new HardwareSim();
   const USBHW = new HYUsb.UsbLink();
   const MODE_KEY = 'hy.bench.mode';
-  const PER_MODE = ['assembly', 'learned', 'experiments', 'history', 'faults', 'observations'];
+  const PER_MODE = ['assembly', 'learned', 'experiments', 'history', 'faults', 'observations', 'doses'];
   const BASE_KEYS = Object.fromEntries(PER_MODE.map(k => [k, C.STORE[k]]));
   let mode = C.store.get(MODE_KEY, 'sim') === 'usb' ? 'usb' : 'sim';
   let sim = mode === 'usb' ? USBHW : SIMHW;
@@ -54,6 +54,7 @@
     S.history = C.store.get(C.STORE.history, []);
     S.faults = C.store.get(C.STORE.faults, []);
     S.observations = C.store.get(C.STORE.observations, []);
+    S.doses = C.store.get(C.STORE.doses, []);
   }
   loadModeState();
   /* ---- Assembly calibration <-> controller memory (VC1 NVS record) ---- */
@@ -103,13 +104,13 @@
     calNote = res.ok ? `Stored in controller memory and confirmed by read-back (CRC ${res.back.crc}).` : `Controller did not store the calibration (${res.ack}${res.back.state !== 'OK' ? ', read-back ' + res.back.state : ', read-back differs'}).`;
     return res;
   }
-  const fwName = () => sim.hw ? 'VC1 (USB)' : '0.9.3-sim';
+  const fwName = () => sim.hw ? (sim.pump.supported ? 'VC2 (USB)' : 'VC1 (USB)') : '0.9.3-sim';
   const assemblyLabel = () => sim.hw ? 'Real valve over USB' : SIM_VARIANTS[sim.variantKey].label;
   const profile = () => S.profiles.find(p => p.id === S.activeId) || S.profiles.find(p => p.status === 'approved') || S.profiles[0];
   const saveAll = () => {
     C.store.set(C.STORE.profiles, S.profiles); C.store.set(C.STORE.activeProfile, S.activeId);
     C.store.set(C.STORE.learned, S.learned); C.store.set(C.STORE.history, S.history.slice(-200));
-    C.store.set(C.STORE.faults, S.faults.slice(-100)); C.store.set(C.STORE.observations, S.observations.slice(-200));
+    C.store.set(C.STORE.faults, S.faults.slice(-100)); C.store.set(C.STORE.observations, S.observations.slice(-200)); C.store.set(C.STORE.doses, S.doses.slice(-200));
     if (!C.store.set(C.STORE.experiments, S.experiments)) { S.experiments.forEach(e => delete e.telemetry); C.store.set(C.STORE.experiments, S.experiments); }
   };
   // The calibration used for live angles: the saved one, or the commissioning draft while commissioning.
@@ -150,8 +151,8 @@
   }
   function updateBusy() {
     const b = !!S.busy;
-    ['c3Cancel', 'bCancel', 'dCancel'].forEach(id => { $(id).disabled = !b; });
-    ['c3Run', 'bStart', 'dRun', 'dAll', 'dRand', 'gCycles', 'c2Save'].forEach(id => { $(id).disabled = b; });
+    ['c3Cancel', 'bCancel', 'dCancel', 'dsCancel'].forEach(id => { $(id).disabled = !b; });
+    ['c3Run', 'bStart', 'dRun', 'dAll', 'dRand', 'gCycles', 'c2Save', 'dsRun', 'dsCycle', 'pRun'].forEach(id => { $(id).disabled = b; });
   }
   const moveOpts = (p = profile()) => ({ driveMs: p.approach.driveMs, windowMs: p.settling.windowMs, bandDeg: p.settling.bandDeg, timeoutMs: p.settling.timeoutMs });
   const absTravel = () => { const m = profile().mechanics; return { minPwmUs: m.servoPwmAbsMinUs, maxPwmUs: m.servoPwmAbsMaxUs }; };
@@ -178,7 +179,7 @@
     document.body.dataset.hw = mode;
     $('hwMode').value = mode;
     $('simbar').innerHTML = mode === 'usb'
-      ? '<b>Live hardware.</b> Commands move the real servo. Disconnect the pump and keep the servo power cutoff within reach. Calibration, learned data and experiments here are kept separate from the simulator. Needs VC1 firmware with HOLD and the encoder stream.'
+      ? '<b>Live hardware.</b> Commands move the real servo. Keep the servo power cutoff within reach, and connect the real pump only for a pump or dose test. Calibration, learned data and experiments here are kept separate from the simulator. Needs VC1 firmware with HOLD and the encoder stream; the pump channel needs VC2.'
       : 'Simulated hardware. No serial port is opened. Every encoder reading, movement and timing on this page comes from a model of the servo, valve and encoder. <a href="../index.html">Open real USB valve bench</a>';
     linkLabels(false);
   }
@@ -205,9 +206,10 @@
       linkLabels(data);
       if (!data) { ctl.cancel(); ctl.setState('disconnected'); } else ctl.setState('disabled');
       if (data && src.hw) syncFromController();
-      renderAll();
+      pumpHeader(); renderAll();
     } else if (type === 'fault') { ctl.cancel(); ctl.setState('fault', { code: data.code }); $('linkErr').textContent = `${data.code}: ${data.text}`; }
     else if (type === 'serial' && S.view === 'diagnostics') queueLog();
+    else if (type === 'pump') { pumpHeader(); if (S.view === 'diagnostics') renderPump(); }
   };
   SIMHW.on(onLink(SIMHW)); USBHW.on(onLink(USBHW));
 
@@ -234,6 +236,7 @@
     $('hPwm').textContent = sim.connected ? (sim.pwmEnabled ? us(sim.pwm) : 'Off') : '—';
     const cal = liveCal();
     $('hEnc').textContent = e ? (cal ? deg(C.logicalAngle(e.rawDeg, cal), 1) + ' logical' : deg(e.rawDeg, 2) + ' raw') : '—';
+    pumpHeader();
     if (S.view === 'commission') commissionLive(e);
     if (S.view === 'lab' && LAB.tab === 'manual') manualLive(e);
   }
@@ -242,7 +245,7 @@
       if (LAB.tab === 'manual') telemetryCharts(chM, 12000);
       if (LAB.tab === 'approach') telemetryCharts(chB, 15000);
     }
-    if (S.view === 'diagnostics') renderEncHealth();
+    if (S.view === 'diagnostics') { renderEncHealth(); renderPump(); }
   }
   function telemetryCharts(pair, spanMs) {
     const tel = sim.telemetry; const now = sim.clock.t;
@@ -988,7 +991,7 @@
     const p = profile(); const cal = S.cal;
     $('gId').innerHTML = `<dt>Serial number</dt><dd>${SERIAL}</dd><dt>Firmware</dt><dd>${fwName()}</dd><dt>Hardware</dt><dd>ESP32-S3 · AS5600 · PWM servo</dd>
       <dt>Mechanical design</dt><dd>${esc(p.designId)} rev ${esc(p.revision)}</dd><dt>Active design profile</dt><dd>${esc(p.id)} (${p.status})</dd>
-      <dt>Link</dt><dd>${sim.connected ? (sim.hw ? 'USB, native Serial/JTAG (VC1)' : 'USB, simulated /dev/ttyACM0') : 'Disconnected'}</dd><dt>Pump</dt><dd>Off, interlocked during calibration and motion</dd>
+      <dt>Link</dt><dd>${sim.connected ? (sim.hw ? 'USB, native Serial/JTAG (VC1)' : 'USB, simulated /dev/ttyACM0') : 'Disconnected'}</dd><dt>Pump</dt><dd>${!sim.connected ? '—' : sim.pump.supported ? 'GPIO7, refused while the servo pulse is on' : 'Not supported by this firmware (flash VC2)'}</dd>
       <dt>${sim.hw ? 'Hardware' : 'Simulated assembly'}</dt><dd>${esc(assemblyLabel())}</dd>`;
     $('gDesign').innerHTML = `<dt>Profile</dt><dd>${esc(p.id)}</dd><dt>Status</dt><dd>${p.status}</dd><dt>Outlets</dt><dd>${p.mechanics.outletCount} at ${p.mechanics.nominalOutletAnglesDeg.join(', ')}°</dd>
       <dt>Approach</dt><dd>${p.approach.distanceUs} µs, ${p.approach.preferredDirection} (${p.approach.perOutletDirection.join(', ')})</dd>
@@ -1017,7 +1020,7 @@
     $('gFaults').innerHTML = `<thead><tr><th>Time</th><th>Code</th><th>Source</th><th>Detail</th></tr></thead><tbody>` +
       (F.length ? F.map(f => `<tr><td>${time(f.at)}</td><td class="bad">${esc(f.code)}</td><td>${esc(f.source)}</td><td>${esc(f.message)}</td></tr>`).join('') : '<tr><td colspan="4" class="muted">No faults recorded.</td></tr>') + '</tbody>';
     $('gCalMsg').textContent = sim.hw ? (isOpen() ? calNote : 'Connect to read the controller calibration.') : '';
-    renderEncHealth(); renderLog(); renderJson();
+    renderEncHealth(); renderPump(); renderDoses(); renderLog(); renderJson();
   }
   const calBtn = fn => async () => {
     if (!sim.hw || !sim.connected) { calNote = 'Connect the controller first.'; renderDiag(); return; }
@@ -1062,7 +1065,7 @@
   let JSEL = 'design';
   const snapshot = () => ({ schema: 'hy.controller-snapshot/1', exportedAt: new Date().toISOString(), simulated: !sim.hw,
     controller: { serial: SERIAL, firmware: fwName(), hardware: 'ESP32-S3', simVariant: sim.hw ? null : sim.variantKey },
-    designProfile: profile(), assemblyCalibration: S.cal, learnedOperational: S.learned, positioningHistory: S.history.slice(-50), faultHistory: S.faults.slice(-50) });
+    designProfile: profile(), assemblyCalibration: S.cal, learnedOperational: S.learned, positioningHistory: S.history.slice(-50), faultHistory: S.faults.slice(-50), doseTests: S.doses.slice(-50) });
   const jsonFor = k => k === 'design' ? profile() : k === 'assembly' ? S.cal : k === 'learned' ? S.learned : snapshot();
   function renderJson() { $('gJson').textContent = JSON.stringify(jsonFor(JSEL), null, 2) || 'null'; }
   $$('#gJsonSel button').forEach(b => b.onclick = () => { JSEL = b.dataset.j; $$('#gJsonSel button').forEach(x => x.classList.toggle('on', x === b)); renderJson(); });
@@ -1082,7 +1085,7 @@
         const r = await ctl.positionOutlet(k, S.cal, P, { learnedPwm: o => pwmFor(o) }, tok);
         att += r.attempts; if (r.result !== 'ok') f++;
         C.learnFrom(S.learned, r); recordHistory('operation', r); saveAll();
-        if (r.result === 'ok') { sim.log('sys', `cycle ${i}: outlet ${k} verified, pump would run now (${sim.hw ? 'pump not connected on this bench' : 'pump not simulated'})`); }
+        if (r.result === 'ok') { sim.log('sys', `cycle ${i}: outlet ${k} verified (no dose in this test; use Outlet dose test)`); }
         else break;
         renderDiag();
       }
@@ -1091,6 +1094,119 @@
       renderDiag();
     });
   };
+
+  /* ---------------- pump channel (VC2) ---------------- */
+  const PUMP_TXT = { steady: 'On', tone: 'Tone' };
+  const pumpLeft = p => Math.max(0, p.ms - (sim.clock.t - p.startedAt));
+  function pumpHeader() {
+    const p = sim.pump, w = $('hPumpWrap');
+    let txt = 'Off', st = 'off';
+    if (!sim.connected) txt = '—';
+    else if (!p.supported) { txt = 'Not on VC1'; st = 'na'; }
+    else if (p.mode !== 'off') { txt = `${PUMP_TXT[p.mode]}${p.mode === 'tone' ? ' ' + p.hz + ' Hz' : ''} · ${num(pumpLeft(p) / 1000, 1)} s`; st = 'on'; }
+    $('hPump').textContent = txt; w.dataset.s = st;
+  }
+  function renderPump() {
+    const p = sim.pump;
+    $$('[data-pump=tone]').forEach(el => { el.hidden = $('pMode').value !== 'tone'; });
+    if (!sim.connected) { $('pState').innerHTML = '<dt>Status</dt><dd>Not connected</dd>'; return; }
+    if (!p.supported) { $('pState').innerHTML = '<dt>Status</dt><dd class="bad">This firmware has no pump channel. Flash VC2.</dd>'; return; }
+    $('pState').innerHTML = `<dt>Output</dt><dd class="${p.mode !== 'off' ? 'k-cmd' : ''}">${p.mode === 'off' ? 'Off' : PUMP_TXT[p.mode] + (p.mode === 'tone' ? ', ' + p.hz + ' Hz' : '')}</dd>
+      <dt>Time left</dt><dd>${p.mode === 'off' ? '—' : ms(pumpLeft(p))}</dd><dt>Last stop</dt><dd>${esc(STOP_TXT[p.lastStop] || p.lastStop)}</dd>
+      <dt>Runs this session</dt><dd>${p.runs}</dd><dt>Servo pulse</dt><dd class="${sim.pwmEnabled ? 'bad' : ''}">${sim.pwmEnabled ? 'On, pump refused' : 'Off'}</dd>`;
+  }
+  const STOP_TXT = { NONE: 'None yet', DONE: 'Run time reached', CMD: 'Stopped by command', LEASE: 'Browser stopped responding', MOTION: 'Move requested while pumping', RESET: 'Controller reset', LINK_CLOSED: 'USB link closed' };
+  const PUMP_ERR = { SERVO_ACTIVE: 'the servo pulse is on. Disable PWM first.', PUMP_ACTIVE: 'the pump is already running.', INVALID_DURATION: 'run time must be 50 to 30000 ms.',
+    INVALID_TONE: 'tone must be 100 to 5000 Hz.', UNSUPPORTED: 'this firmware has no pump channel. Flash VC2.', LINK_LOST: 'the link is down.', TIMEOUT: 'the controller did not answer.' };
+  const pumpCfg = () => ({ mode: $('pMode').value === 'tone' ? 'tone' : 'steady', hz: Math.round(+$('pHz').value), ms: Math.round(+$('pMs').value) });
+  $('pMode').onchange = renderPump;
+  $('pRun').onclick = async () => {
+    if (!sim.connected) { msg('pMsg', 'Connect the controller first.', 'bad'); return; }
+    if (S.busy) { msg('pMsg', `Busy: ${S.busy} is running.`, 'warn'); return; }
+    const c = pumpCfg();
+    const r = await sim.pumpStart(c.mode, c.hz, c.ms);
+    msg('pMsg', r === 'PUMP_ON' ? `Running for ${c.ms} ms.` : `Refused: ${PUMP_ERR[r] || r}`, r === 'PUMP_ON' ? 'ok' : 'bad');
+    renderPump();
+  };
+  $('pStop').onclick = async () => { if (!sim.connected) return; await sim.pumpStop(); msg('pMsg', 'Pump stopped.'); renderPump(); };
+
+  /* ---- Outlet dose test: seat by encoder, servo off, pump, re-check ----
+     Answers the open TODO "position during pumping": how far does the valve
+     drift while the pump runs with the servo pulse off? */
+  const OUTLET_HZ = [1047, 1319, 1568, 2093, 2637];   // C6 E6 G6 C7 E7: one pitch per outlet
+  async function meanAngle(windowMs, tok) {
+    const a = []; const t0 = sim.clock.t;
+    while (sim.clock.t - t0 < windowMs) { ctl.check(tok); a.push(C.calAngle(sim.encoderState().rawDeg, S.cal)); await sim.clock.sleep(20); }
+    return C.stats(a).mean;
+  }
+  async function doseOutlet(k, tok) {
+    const c = pumpCfg(), doseMs = Math.round(+$('dsMs').value), releaseMs = Math.round(+$('dsRelease').value), tol = +$('dsTol').value;
+    if (c.mode === 'tone' && $('dsPitch').checked) c.hz = OUTLET_HZ[k - 1];
+    const row = { at: new Date().toISOString(), outlet: k, mode: c.mode, hz: c.mode === 'tone' ? c.hz : null, doseMs, releaseMs, simulated: !sim.hw };
+    msg('dsMsg', `Outlet ${k}: seating by encoder`);
+    const P = C.paramsFromProfile(profile());
+    const r = await ctl.positionOutlet(k, S.cal, P, { learnedPwm: o => pwmFor(o) }, tok);
+    C.learnFrom(S.learned, r); recordHistory('dose test', r);
+    Object.assign(row, { position: r.result, positionCode: r.code, attempts: r.attempts, seatErrorDeg: +r.finalErrDeg.toFixed(3), targetDeg: r.targetCalDeg });
+    if (r.result !== 'ok') { row.result = 'not seated'; return row; }
+    sim.disablePwm('pump interlock: servo off before dosing'); ctl.setState('disabled');
+    msg('dsMsg', `Outlet ${k}: servo off, waiting ${releaseMs} ms`);
+    await sim.clock.sleep(releaseMs); ctl.check(tok);
+    const before = await meanAngle(200, tok);
+    const ack = await sim.pumpStart(c.mode, c.hz, doseMs);
+    if (ack !== 'PUMP_ON') { row.result = 'pump refused'; row.pumpAck = ack; return row; }
+    msg('dsMsg', `Outlet ${k}: pumping ${doseMs} ms`);
+    let lo = before, hi = before; const t0 = sim.clock.t;
+    try {
+      while (sim.pump.mode !== 'off' && sim.clock.t - t0 < doseMs + 1500) {
+        await sim.clock.sleep(20); ctl.check(tok);
+        const a = C.calAngle(sim.encoderState().rawDeg, S.cal); lo = Math.min(lo, a); hi = Math.max(hi, a);
+      }
+    } finally { if (sim.pump.mode !== 'off') await sim.pumpStop(); }
+    row.pumpedMs = Math.round(sim.clock.t - t0); row.stop = sim.pump.lastStop;
+    await sim.clock.sleep(300);
+    const after = await meanAngle(200, tok);
+    Object.assign(row, { beforeDeg: +before.toFixed(3), afterDeg: +after.toFixed(3), driftDeg: +(after - before).toFixed(3),
+      excursionDeg: +Math.max(hi - before, before - lo).toFixed(3), errorAfterDeg: +(after - r.targetCalDeg).toFixed(3), toleranceDeg: tol });
+    row.result = row.stop !== 'DONE' ? 'stopped early' : Math.abs(row.driftDeg) > tol ? 'drifted' : 'ok';
+    return row;
+  }
+  function doseGuard() {
+    if (!S.cal) { msg('dsMsg', 'Commission the controller first.', 'bad'); return false; }
+    if (S.cal.status === 'exception') { msg('dsMsg', 'This assembly is flagged as an exception.', 'bad'); return false; }
+    if (sim.connected && !sim.pump.supported) { msg('dsMsg', 'This firmware has no pump channel. Flash VC2.', 'bad'); return false; }
+    return true;
+  }
+  async function runDoses(outlets) {
+    if (!doseGuard()) return;
+    await runTask(outlets.length > 1 ? 'dry-run cycle' : 'dose test', 'dsMsg', async tok => {
+      let bad = 0;
+      for (const k of outlets) {
+        const row = await doseOutlet(k, tok);
+        S.doses.push(row); saveAll(); renderDoses();
+        if (row.result !== 'ok') { bad++; if (row.result !== 'drifted') break; }
+      }
+      ctl.setState(sim.pwmEnabled ? 'idle' : 'disabled');
+      const last = S.doses[S.doses.length - 1];
+      msg('dsMsg', !bad ? `${outlets.length === 1 ? 'Outlet ' + outlets[0] : 'All ' + outlets.length + ' outlets'} dosed, drift within ${$('dsTol').value}°.`
+        : `${bad} of ${outlets.length} dose${outlets.length > 1 ? 's' : ''} not OK. Last: outlet ${last.outlet}, ${last.result}.`, bad ? 'bad' : 'ok');
+      renderDiag();
+    });
+  }
+  $('dsRun').onclick = () => runDoses([+$('dsOutlet').value]);
+  $('dsCycle').onclick = () => runDoses([1, 2, 3, 4, 5]);
+  $('dsCancel').onclick = () => { ctl.cancel(); if (sim.connected && sim.pump.mode !== 'off') sim.pumpStop(); };
+  const DOSE_COLS = ['at', 'outlet', 'mode', 'hz', 'doseMs', 'position', 'attempts', 'seatErrorDeg', 'beforeDeg', 'afterDeg', 'driftDeg', 'excursionDeg', 'errorAfterDeg', 'pumpedMs', 'stop', 'result', 'simulated'];
+  function renderDoses() {
+    const R = S.doses.slice(-40).reverse();
+    $('dsTable').innerHTML = `<thead><tr><th>Time</th><th class="n">Outlet</th><th>Output</th><th class="n">Seat error</th><th class="n">Before</th><th class="n">After</th><th class="n">Drift</th><th class="n">Peak excursion</th><th class="n">Pumped</th><th>Stop</th><th>Result</th></tr></thead><tbody>` +
+      (R.length ? R.map(d => `<tr><td>${time(d.at)}</td><td class="n">${d.outlet}</td><td>${d.mode === 'tone' ? 'Tone ' + d.hz + ' Hz' : 'Steady'}</td><td class="n k-calc">${d.seatErrorDeg == null ? '—' : sgn(d.seatErrorDeg) + '°'}</td>
+        <td class="n k-meas">${deg(d.beforeDeg)}</td><td class="n k-meas">${deg(d.afterDeg)}</td><td class="n k-calc">${d.driftDeg == null ? '—' : sgn(d.driftDeg) + '°'}</td><td class="n k-calc">${deg(d.excursionDeg)}</td>
+        <td class="n">${ms(d.pumpedMs)}</td><td>${esc(d.stop || d.pumpAck || '—')}</td><td class="${d.result === 'ok' ? 'ok' : 'bad'}">${esc(d.result)}</td></tr>`).join('')
+        : '<tr><td colspan="11" class="muted">No doses yet.</td></tr>') + '</tbody>';
+  }
+  $('dsCopy').onclick = () => copyText([DOSE_COLS.join(','), ...S.doses.map(d => DOSE_COLS.map(c => d[c] ?? '').join(','))].join('\n'), 'dsMsg');
+  $('dsClear').onclick = () => { S.doses = []; saveAll(); renderDoses(); };
 
   /* ---------------- export helpers ---------------- */
   function copyText(t, msgId) {

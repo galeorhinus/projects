@@ -4,7 +4,8 @@ The fake port speaks the VC1 HOLD / OFF / PING / RATE protocol and moves a
 separate instance of the workbench's own servo/valve/encoder model, so the
 real core.js closed loop runs through usb.js exactly as it would on hardware:
 commission (two endpoints, automatic verification of five outlets, visual
-check, save), then check that the firmware lease stops a held pulse when the
+check, save), run the VC2 pump channel (refused while the servo is held, a
+five-outlet dose cycle, a move while pumping, pump lease), then check that the firmware lease stops a held pulse when the
 browser stops pinging, and that disconnect sends OFF and RATE 0.
 """
 import os
@@ -28,6 +29,9 @@ PROBE = r"""<script>
   const model = new HYSim.HardwareSim(); model.setVariant('nominal'); model.clock.speed = 1;
   let nvs = null;   // fake controller memory: survives reconnects
   let out, holding = false, pulse = 0, seen = 0, rate = 0, timer = null, leaseFired = false;
+  // VC2 pump channel: mode 0 off, 1 steady, 2 tone
+  const pump = { mode: 0, hz: 0, ms: 0, t0: 0, stop: 'NONE', runs: 0 };
+  const pumpOff = why => { if (!pump.mode) return; emit(`VC1 EVENT PUMP_OFF ${why} ${now() - pump.t0}`); pump.mode = 0; pump.hz = 0; pump.stop = why; model._pumpOff(why); };
   const sent = [], filtersSeen = [];
   const emit = l => out && out.enqueue(enc.encode(l + '\n'));
   const now = () => Math.round(performance.now());
@@ -47,11 +51,29 @@ PROBE = r"""<script>
       }
     }
     if (op === 'RATE') { rate = +arg; return 'RATE'; }
-    if (op === 'OFF') { if (holding) emit('VC1 EVENT HOLD_END'); holding = false; pulse = 0; model.disablePwm(); return 'OFF'; }
+    if (op === 'PUMP') {
+      const f = c.split(' ').slice(2);
+      if (f[0] === 'GET') return `PUMP ${pump.mode} ${pump.hz} ${pump.mode ? Math.max(0, pump.ms - (now() - pump.t0)) : 0} ${pump.stop} ${pump.runs}`;
+      if (f[0] === 'OFF') { pumpOff('CMD'); return 'PUMP_OFF'; }
+      const mode = f[0] === 'RUN' && f.length === 2 ? 1 : f[0] === 'TONE' && f.length === 3 ? 2 : 0;
+      if (!mode) return 'UNKNOWN';
+      const ms = +f[f.length - 1], hz = mode === 2 ? +f[1] : 0;
+      if (!(ms >= 50 && ms <= 30000)) return 'INVALID_DURATION';
+      if (mode === 2 && !(hz >= 100 && hz <= 5000)) return 'INVALID_TONE';
+      if (holding) return 'SERVO_ACTIVE';
+      if (pump.mode) return 'PUMP_ACTIVE';
+      Object.assign(pump, { mode, hz, ms, t0: now() }); pump.runs++;
+      model.pumpStart(mode === 2 ? 'tone' : 'steady', hz || 2000, ms);
+      emit(`VC1 EVENT PUMP_ON ${mode} ${hz} ${ms}`); return 'PUMP_ON';
+    }
+    if (op === 'HOLD' && pump.mode) { pumpOff('MOTION'); return 'PUMP_ACTIVE'; }
+    if (op === 'OFF') { pumpOff('CMD'); if (holding) emit('VC1 EVENT HOLD_END'); holding = false; pulse = 0; model.disablePwm(); return 'OFF'; }
     if (op === 'HOLD') { const us = +arg; if (us < 500 || us > 2500) return 'INVALID_WIDTH'; holding = true; pulse = us; model.setPwm(us); return 'HOLD'; }
     return 'UNKNOWN';
   }
   function loop() {
+    if (pump.mode && now() - pump.t0 >= pump.ms) pumpOff('DONE');
+    if (pump.mode && now() - seen > 1000) pumpOff('LEASE');
     if (holding && now() - seen > 1000) { holding = false; pulse = 0; model.disablePwm(); emit('VC1 EVENT HOLD_END'); emit('VC1 EVENT LEASE_EXPIRED'); leaseFired = true; }
     if (rate && now() - seen > 2000) rate = 0;
     if (rate) emit(`VC1 E ${now()} 1 ${model.lastRawInt} ${Math.round(model.unwrapped * 4096 / 360)} 103 60 ${holding ? 1 : 0} ${pulse}`);
@@ -80,7 +102,10 @@ PROBE = r"""<script>
       by('linkBtn').click();
       await wait(() => by('linkPill').textContent.includes('USB VC1'), 5000, () => 'USB connect [' + by('linkErr').textContent + '] sent=' + sent.slice(0, 4) + ' open=' + B.USBHW.open + ' last=' + JSON.stringify(B.USBHW.last));
       if (filtersSeen[0].filters[0].usbVendorId !== 0x303a) fail('port filter');
-      if (sent[0] !== 'VC1 OFF' || sent[1] !== 'VC1 RATE 20') fail('connect sequence ' + sent.slice(0, 2));
+      if (sent[0] !== 'VC1 OFF' || sent[1] !== 'VC1 RATE 20' || sent[2] !== 'VC1 PUMP GET') fail('connect sequence ' + sent.slice(0, 3));
+      if (!B.USBHW.pump.supported) fail('pump channel not detected');
+      await wait(() => by('hPump').textContent === 'Off', 2000, () => 'header pump ' + by('hPump').textContent);
+      if (sent.some(c => c.startsWith('VC1 PUMP RUN') || c.startsWith('VC1 PUMP TONE'))) fail('connecting ran the pump');
       if (!by('hwMode').disabled) fail('mode switch must lock while connected');
       if (sent.some(c => c.startsWith('VC1 HOLD'))) fail('connecting moved the servo');
       await wait(() => sent.includes('VC1 CAL GET'), 2000, 'calibration read on connect');
@@ -115,6 +140,46 @@ PROBE = r"""<script>
       const saved = JSON.parse(localStorage.getItem('hy.bench.hw1.assemblyCalibration'));
       if (!saved || saved.simulated !== false || saved.status !== 'commissioned') fail('hardware calibration not saved separately');
       if (JSON.parse(localStorage.getItem('hy.bench.v1.assemblyCalibration')).marker !== 'sim-cal') fail('simulator calibration overwritten');
+
+      // ---- VC2 pump channel ----
+      location.hash = 'diagnostics';
+      B.USBHW.setPwm(1500); await wait(() => B.USBHW.last && B.USBHW.last.holding, 2000, 'hold before pump');
+      by('pMode').value = 'steady'; by('pMs').value = '400'; by('pRun').click();
+      await wait(() => /servo pulse is on/.test(by('pMsg').textContent), 2000, () => 'pump must be refused while held: ' + by('pMsg').textContent);
+      if (pump.runs) fail('pump ran with the servo held');
+      // Dose cycle: seat each outlet, servo off, pump, re-check.
+      by('dsMs').value = '500'; by('dsRelease').value = '200';
+      const before = sent.length;
+      by('dsCycle').click();
+      await wait(() => B.S.doses.length >= 5 && !B.S.busy, 120000, () => 'dose cycle: ' + by('dsMsg').textContent);
+      const doses = B.S.doses.slice(-5);
+      log.push('doses ' + doses.map(d => `${d.outlet}:${d.result}/${d.driftDeg}/${d.pumpedMs}`).join(' '));
+      if (!doses.every(d => d.result === 'ok' && d.stop === 'DONE')) fail('dose cycle ' + JSON.stringify(doses.map(d => d.result + '/' + d.stop)));
+      if (doses.map(d => d.outlet).join('') !== '12345') fail('dose order');
+      const seq = sent.slice(before).filter(c => /^VC1 (HOLD|OFF|PUMP RUN)/.test(c));
+      const runs = seq.filter(c => c.startsWith('VC1 PUMP RUN'));
+      if (runs.length !== 5 || !runs.every(c => c === 'VC1 PUMP RUN 500')) fail('pump runs ' + runs);
+      seq.forEach((c, i) => { if (c.startsWith('VC1 PUMP RUN') && seq[i - 1] !== 'VC1 OFF') fail('pump started without servo OFF first'); });
+      // A move while pumping stops the pump and is refused.
+      by('pMs').value = '3000'; by('pRun').click();
+      await wait(() => B.USBHW.pump.mode === 'steady', 2000, 'pump on');
+      if (!/^On · /.test(by('hPump').textContent)) fail('header pump ' + by('hPump').textContent);
+      B.USBHW.setPwm(1500);
+      await wait(() => B.USBHW.pump.mode === 'off' && B.USBHW.pump.lastStop === 'MOTION', 2000, 'move while pumping');
+      await wait(() => B.USBHW.fault && B.USBHW.fault.code === 'HOLD_REJECTED', 2000, 'move refusal reported');
+      // Pump lease: stop pinging during a run.
+      by('pMs').value = '5000'; by('pRun').click();
+      await wait(() => B.USBHW.pump.mode === 'steady', 2000, 'pump on for lease');
+      clearInterval(B.USBHW._ping);
+      await wait(() => B.USBHW.pump.mode === 'off' && B.USBHW.pump.lastStop === 'LEASE', 3000, 'pump lease');
+      B.USBHW._ping = setInterval(() => B.USBHW.send('PING'), 250);
+      await B.USBHW.send('PING');
+      // Disable PWM is an all-stop.
+      by('pMs').value = '3000'; by('pRun').click();
+      await wait(() => B.USBHW.pump.mode === 'steady', 2000, 'pump on for all-stop');
+      by('disableBtn').click();
+      await wait(() => B.USBHW.pump.mode === 'off' && B.USBHW.pump.lastStop === 'CMD', 2000, 'Disable PWM stops the pump');
+      log.push('pump runs ' + pump.runs);
 
       // Lease: stop pinging while the servo is held; the firmware must end the pulse.
       // Saving turned the PWM off; hold a position again so the lease can be exercised.
@@ -165,6 +230,6 @@ with tempfile.TemporaryDirectory() as tmp:
     if not check or check.group(1) != "passed":
         print("FAIL", check.group(1) if check else "no result (page did not finish)", file=sys.stderr)
         sys.exit(1)
-    print("PASS USB mode: connect, commission (endpoints, 5 outlets closed-loop, visual, save), lease expiry, disconnect")
+    print("PASS USB mode: connect, commission (endpoints, 5 outlets closed-loop, visual, save), pump interlock, dose cycle, pump lease, lease expiry, disconnect")
     if logline:
         print("  ", logline.group(1).replace("&amp;", "&"))

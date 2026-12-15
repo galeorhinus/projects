@@ -1,6 +1,8 @@
-# Assembled valve commissioning (VC1)
+# Assembled valve commissioning (VC1, VC2 pump channel)
 
-Separate ESP-IDF 5.2.2 bench image; no production services, pump GPIO, automatic correction or jig profile required. The default local bench page now serves this workflow. The previous servo-center firmware and records are untouched; use /jig.html for that UART-based tool.
+VC2 is this same image with a pump channel on GPIO7 added; see [Pump channel (VC2)](#pump-channel-vc2). Every VC1 command, the NVS record and the `VC1` line prefix are unchanged, so the VC1 page and older workbench builds still work.
+
+Separate ESP-IDF 5.2.2 bench image; no production services, automatic correction or jig profile required. The default local bench page now serves this workflow. The previous servo-center firmware and records are untouched; use /jig.html for that UART-based tool.
 
 ## Operator workflow
 
@@ -62,4 +64,30 @@ VC1 keeps one assembly calibration in NVS (namespace `vc1`, key `cal`) as a vers
 - **Writes only with the PWM off.** A flash write stalls the cache and could delay pulse refills, so SAVE and CLEAR reply `BUSY` while driving or holding. The workbench sends OFF first.
 - **The firmware never erases NVS itself.** If NVS fails to initialise, it reports `STORE_UNAVAILABLE` and runs without a store.
 - **VC1 does not use the record for motion.** The positioning loop still runs in the workbench. Production firmware is expected to read this record.
+
+### Pump channel (VC2)
+
+Bench wiring (owner, 2026-12-15): IRLZ34N low-side switch, gate from **GPIO7** through 220 Ω with a 10 kΩ gate-to-ground pulldown, 1N5822/SS34 flyback diode across the load (stripe to +), separate 5.25 V load supply, common ground, ESP32 on USB only. An active 5 V buzzer (or the passive buzzer, in tone mode) stands in for the pump. GPIO7 is a bench assignment, not a production pin allocation; it does not clash with the servo (GPIO4), AS5600 (GPIO1/47) or HX711 bench pins (GPIO5/6).
+
+| Command | Reply | Effect |
+|---|---|---|
+| `VC1 PUMP RUN <ms>` | `PUMP_ON` | Gate on (steady) for 50–30000 ms. For the real pump or an active buzzer. |
+| `VC1 PUMP TONE <hz> <ms>` | `PUMP_ON` | 50% square wave at 100–5000 Hz for 50–30000 ms, so a passive buzzer is audible. |
+| `VC1 PUMP OFF` | `PUMP_OFF` | Pump off. |
+| `VC1 PUMP GET` | `PUMP mode hz left_ms last_stop runs` | mode 0 off, 1 steady, 2 tone. last_stop: `NONE DONE CMD LEASE MOTION RESET`. |
+| `VC1 VERSION` | `VC2` | VC1 builds reply `UNKNOWN`. |
+
+Events: `VC1 EVENT PUMP_ON mode hz ms` and `VC1 EVENT PUMP_OFF reason ran_ms`. Rejections: `SERVO_ACTIVE`, `PUMP_ACTIVE`, `INVALID_DURATION`, `INVALID_TONE`.
+
+**Rules (pump and servo never run together, owner requirement 2026-12-09):**
+- **Off at boot.** GPIO7 is driven low before any other setup; the 10 kΩ pulldown holds the gate off through reset and flashing.
+- **Refused while the servo pulse is on** (`SERVO_ACTIVE`, during a MOVE/TEST burst or a HOLD). Send `VC1 OFF` first.
+- **A move stops the pump.** HOLD, MOVE or TEST while pumping stops the pump (`MOTION`) and replies `PUMP_ACTIVE`; the servo does not move.
+- **Timed on the board.** The loop stops the pump at the run time, and a one-shot `esp_timer` also forces the output low then, in case the loop is stalled.
+- **Lease.** With no command for 1 s the pump stops (`LEASE`). A serial monitor without pings gets at most about 1 s.
+- **All-stop.** `VC1 OFF` and `VC1 RESET` stop the pump too. CAL SAVE/CLEAR reply `PUMP_ACTIVE` while it runs.
+- **No encoder needed.** Pump commands work without encoder tracking, so the MOSFET and buzzer can be checked off the valve. Dosing at an outlet is sequenced by the workbench (seat by encoder, OFF, pump, re-read).
+- No speed PWM for the real pump, current sensing, flow sensing or no-flow protection. Keep pump current off the breadboard and the pump supply cutoff within reach.
+
+2026-12-15, Claude, base d26a12f: ESP-IDF 5.2.2 build passed for ESP32-S3 (0x4b600 bytes / 0x100000 app slot; VC1 at the same base 0x42bd0). Host tests (`tests/targets.c`) add pump limits, servo interlock, one run at a time, run-time and lease stops. Headless Chrome workbench tests against a fake VC2 port and the simulator passed. Not flashed; no GPIO7 waveform, buzzer or pump tested. Next gate: flash with the pump supply off and confirm GPIO7 stays low through reset and boot, then buzzer runs, then the interlock and lease by hand.
 

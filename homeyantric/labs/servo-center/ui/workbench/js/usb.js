@@ -13,6 +13,14 @@
      VC1 HOLD us   → continuous 50 Hz pulse train at us (500–2500)
      VC1 OFF       → stop the pulse train
      VC1 PING      → keeps the host lease alive
+   VC2 adds the pump channel on GPIO7 (VC1 firmware answers UNKNOWN):
+     VC1 PUMP GET          → "PUMP mode hz left_ms last_stop runs" (mode 0 off, 1 steady, 2 tone)
+     VC1 PUMP RUN ms       → gate on for ms (50–30000)
+     VC1 PUMP TONE hz ms   → 50% square wave at hz (100–5000) for ms, for a passive buzzer
+     VC1 PUMP OFF          → pump off; VC1 OFF also stops it
+     events: "VC1 EVENT PUMP_ON mode hz ms", "VC1 EVENT PUMP_OFF reason ran_ms"
+   The firmware refuses a run while the servo pulse is on, stops the pump and
+   refuses any move while it runs, and stops it if the host lease lapses.
    The firmware ends a held pulse if no command arrives for 1 s, and stops
    streaming after 2 s, so a closed tab or unplugged cable stops the servo.
    ========================================================================== */
@@ -52,6 +60,7 @@
       this.open = false;
       this.fault = null;
       this.logEncoder = false;
+      this.pump = { supported: false, mode: 'off', hz: 0, ms: 0, startedAt: 0, lastStop: 'NONE', runs: 0 };
     }
     get connected() { return this.open && this.clock.t - this.lastAt < STALE_MS; }
 
@@ -78,6 +87,7 @@
       this._listen();
       await this.send('OFF');
       await this.send('RATE 20');
+      this._pumpGet(await this.send('PUMP GET'));
       this._ping = setInterval(() => { this.send('PING'); }, PING_MS);
       // Require the encoder stream before declaring the link usable.
       const t0 = this.clock.t;
@@ -96,6 +106,7 @@
       clearInterval(this._ping); clearInterval(this._watch);
       try { await this.send('OFF'); await this.send('RATE 0'); } catch (e) { /* best effort */ }
       this.open = false; this.pwmEnabled = false;
+      if (this.pump.mode !== 'off') { this.pump.mode = 'off'; this.pump.lastStop = 'LINK_CLOSED'; this.emit('pump', this.pump); }
       try { await this.reader.cancel(); } catch (e) { /* ignore */ }
       try { this.writer.releaseLock(); } catch (e) { /* ignore */ }
       try { await this.port.close(); } catch (e) { /* ignore */ }
@@ -161,10 +172,34 @@
         return;
       }
       this.log('rx', l);
+      if (l.startsWith('VC1 EVENT PUMP_')) { this._pumpEvent(l.slice(15).split(' ')); return; }
       if (l === 'VC1 EVENT LEASE_EXPIRED' || l === 'VC1 EVENT HOLD_END') {
         if (this.pwmEnabled) this._fault(l.slice(10), 'Firmware ended the held pulse');
       }
     }
+    /* ---------- pump channel (VC2) ---------- */
+    _pumpGet(ack) {
+      const f = typeof ack === 'string' ? ack.split(' ') : [];
+      if (f[0] !== 'PUMP' || f.length !== 6) { this.pump.supported = false; return; }
+      const MODES = ['off', 'steady', 'tone'];
+      const left = +f[3];
+      Object.assign(this.pump, { supported: true, mode: MODES[+f[1]] || 'off', hz: +f[2], ms: left, startedAt: this.clock.t, lastStop: f[4], runs: +f[5] });
+      this.emit('pump', this.pump);
+    }
+    _pumpEvent(f) {
+      if (f[0] === 'ON') {
+        Object.assign(this.pump, { mode: f[1] === '2' ? 'tone' : 'steady', hz: +f[2], ms: +f[3], startedAt: this.clock.t });
+        this.pump.runs++;
+      } else if (f[0] === 'OFF') { this.pump.mode = 'off'; this.pump.hz = 0; this.pump.lastStop = f[1]; }
+      this.emit('pump', this.pump);
+    }
+    /* Resolves with the ACK text: PUMP_ON or a rejection (SERVO_ACTIVE, PUMP_ACTIVE, INVALID_*, UNSUPPORTED). */
+    pumpStart(mode, hz, ms) {
+      if (!this.pump.supported) return Promise.resolve('UNSUPPORTED');
+      return this.send(mode === 'tone' ? `PUMP TONE ${Math.round(hz)} ${Math.round(ms)}` : `PUMP RUN ${Math.round(ms)}`);
+    }
+    pumpStop() { return this.send('PUMP OFF'); }
+
     _fault(code, text) {
       this.pwmEnabled = false; this.fault = { code, text, at: this.clock.t };
       this.log('sys', `${code}: ${text}`);

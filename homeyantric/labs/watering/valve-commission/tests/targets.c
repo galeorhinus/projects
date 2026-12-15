@@ -58,5 +58,25 @@ int main(void)
     assert(vc_cal_parse(txt,&w)); w.ep1_appr=3; assert(!vc_cal_valid(&w));
     // A record exactly as the workbench writes it (encoder runs opposite to PWM).
     assert(vc_cal_parse("1 1 650 2347 2 2400 3701 1 -2742 550 2500 650 1088 1520 1959 2400 1797283345",&w) && vc_cal_valid(&w));
+
+    // Pump channel: limits, interlock with the servo, one run at a time, stops.
+    vc_pump_t p={0};
+    assert(!strcmp(vc_pump_start(&p,0,0,1000,0,false),"INVALID_MODE"));
+    assert(!strcmp(vc_pump_start(&p,VC_PUMP_STEADY,0,49,0,false),"INVALID_DURATION"));
+    assert(!strcmp(vc_pump_start(&p,VC_PUMP_STEADY,0,30001,0,false),"INVALID_DURATION"));
+    assert(!strcmp(vc_pump_start(&p,VC_PUMP_TONE,99,1000,0,false),"INVALID_TONE"));
+    assert(!strcmp(vc_pump_start(&p,VC_PUMP_TONE,5001,1000,0,false),"INVALID_TONE"));
+    assert(!strcmp(vc_pump_start(&p,VC_PUMP_TONE,2000,1000,0,true),"SERVO_ACTIVE"));
+    assert(p.mode==VC_PUMP_OFF && p.runs==0);
+    assert(!vc_pump_stop(&p,VC_STOP_CMD) && p.stop==VC_STOP_NONE);
+    assert(vc_pump_start(&p,VC_PUMP_TONE,2000,1000,5000,false)==NULL && p.mode==VC_PUMP_TONE && p.hz==2000 && p.runs==1);
+    assert(!strcmp(vc_pump_start(&p,VC_PUMP_STEADY,0,1000,5100,false),"PUMP_ACTIVE"));
+    assert(vc_pump_left(&p,5400)==600 && vc_pump_due(&p,5999,5900)==VC_STOP_NONE);
+    assert(vc_pump_due(&p,6000,5900)==VC_STOP_DONE && vc_pump_left(&p,6100)==0);
+    assert(vc_pump_due(&p,5500,4400)==VC_STOP_LEASE && vc_pump_due(&p,5500,4500)==VC_STOP_NONE);
+    assert(vc_pump_stop(&p,VC_STOP_MOTION) && p.mode==VC_PUMP_OFF && p.stop==VC_STOP_MOTION);
+    assert(!vc_pump_stop(&p,VC_STOP_CMD) && p.stop==VC_STOP_MOTION && vc_pump_due(&p,99999,0)==VC_STOP_NONE);
+    assert(vc_pump_start(&p,VC_PUMP_STEADY,1234,30000,0,false)==NULL && p.hz==0 && p.runs==2);
+    assert(!strcmp(vc_stop_name(VC_STOP_LEASE),"LEASE") && !strcmp(vc_stop_name(99),"NONE"));
 }
 

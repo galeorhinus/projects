@@ -79,3 +79,38 @@ int vc_cal_format(const vc_cal_t *c, char *dst, size_t n)
 }
 void vc_cal_seal(vc_cal_record_t *r) { r->crc=vc_crc32(&r->cal,sizeof r->cal); }
 bool vc_cal_intact(const vc_cal_record_t *r) { return r->crc==vc_crc32(&r->cal,sizeof r->cal) && vc_cal_valid(&r->cal); }
+
+const char *vc_pump_start(vc_pump_t *p, int mode, int hz, int ms, int64_t now, bool servo_active)
+{
+    if (mode!=VC_PUMP_STEADY && mode!=VC_PUMP_TONE) return "INVALID_MODE";
+    if (ms<VC_PUMP_MIN_MS || ms>VC_PUMP_MAX_MS) return "INVALID_DURATION";
+    if (mode==VC_PUMP_TONE && (hz<VC_TONE_MIN_HZ || hz>VC_TONE_MAX_HZ)) return "INVALID_TONE";
+    if (servo_active) return "SERVO_ACTIVE";
+    if (p->mode) return "PUMP_ACTIVE";
+    p->mode=mode; p->hz=mode==VC_PUMP_TONE?hz:0; p->ms=ms; p->started=now; p->runs++;
+    return NULL;
+}
+bool vc_pump_stop(vc_pump_t *p, int reason)
+{
+    if (!p->mode) return false;
+    p->mode=VC_PUMP_OFF; p->hz=0; p->stop=reason;
+    return true;
+}
+int vc_pump_due(const vc_pump_t *p, int64_t now, int64_t host_seen)
+{
+    if (!p->mode) return VC_STOP_NONE;
+    if (now-p->started>=p->ms) return VC_STOP_DONE;
+    if (vc_lease_expired(now,host_seen,VC_LEASE_MS)) return VC_STOP_LEASE;
+    return VC_STOP_NONE;
+}
+int vc_pump_left(const vc_pump_t *p, int64_t now)
+{
+    if (!p->mode) return 0;
+    int64_t left=p->ms-(now-p->started);
+    return left>0?(int)left:0;
+}
+const char *vc_stop_name(int reason)
+{
+    static const char *const names[VC_STOP_COUNT]={"NONE","DONE","CMD","LEASE","MOTION","RESET"};
+    return reason>=0 && reason<VC_STOP_COUNT ? names[reason] : "NONE";
+}
