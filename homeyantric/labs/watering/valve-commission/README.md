@@ -82,7 +82,7 @@ Events: `VC1 EVENT PUMP_ON mode hz ms` and `VC1 EVENT PUMP_OFF reason ran_ms`. R
 **Rules (pump and servo never run together, owner requirement 2026-12-09):**
 - **Off at boot.** GPIO7 is driven low before any other setup; the 10 kΩ pulldown holds the gate off through reset and flashing.
 - **Refused while the servo pulse is on** (`SERVO_ACTIVE`, during a MOVE/TEST burst or a HOLD). Send `VC1 OFF` first.
-- **A move stops the pump.** HOLD, MOVE or TEST while pumping stops the pump (`MOTION`) and replies `PUMP_ACTIVE`; the servo does not move.
+- **A move stops the pump.** HOLD, MOVE or TEST while pumping stops the pump (`MOTION`) and replies `PUMP_ACTIVE`; the servo does not move. This is checked before encoder tracking, so it holds after a tracking loss too.
 - **Timed on the board.** The loop stops the pump at the run time, and a one-shot `esp_timer` also forces the output low then, in case the loop is stalled.
 - **Lease.** With no command for 1 s the pump stops (`LEASE`). A serial monitor without pings gets at most about 1 s.
 - **All-stop.** `VC1 OFF` and `VC1 RESET` stop the pump too. CAL SAVE/CLEAR reply `PUMP_ACTIVE` while it runs.

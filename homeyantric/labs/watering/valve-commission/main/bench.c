@@ -205,11 +205,12 @@ static const char *command(const char *s)
     }
     if (!strncmp(s,"VC1 CAL ",8)) return cal_command(s+8);
     if (!strcmp(s,"VC1 RESET")) {pump_stop(VC_STOP_RESET);clear_session();return "CLEARED";}
-    if (!track.continuous) return "NO_TRACK";
-    // A move request while pumping stops the pump and is refused.
+    // A move request while pumping stops the pump and is refused, checked
+    // before tracking so a move sent after tracking loss still stops it.
     if (pump.mode && (!strncmp(s,"VC1 HOLD ",9) || !strncmp(s,"VC1 MOVE ",9) || !strncmp(s,"VC1 TEST ",9))) {
         pump_stop(VC_STOP_MOTION);return "PUMP_ACTIVE";
     }
+    if (!track.continuous) return "NO_TRACK";
     if (!strncmp(s,"VC1 HOLD ",9)) {
         int us=number(s+9);
         if (!vc_width_ok(us)) return "INVALID_WIDTH";
