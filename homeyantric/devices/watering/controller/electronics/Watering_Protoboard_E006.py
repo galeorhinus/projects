@@ -36,14 +36,14 @@ def pad_of(c, r):
 # Top-side parts: name -> list of (col, row, pin label, intended net)
 PARTS = {
     # left edge: everything that goes out to the scale, servo, flow sensor and panel
-    "J1": [(6, 4, "VCC", "3V3"), (6, 5, "GND", "GND"), (6, 6, "DT", "IO5"), (6, 7, "SCK", "IO6")],
-    "J2": [(6, 9, "SIG", "IO4"), (6, 10, "+5V", "V5"), (6, 11, "GND", "GND")],
+    "J1": [(6, 4, "GND", "GND"), (6, 5, "VCC", "3V3"), (6, 6, "DT", "IO5"), (6, 7, "SCK", "IO6")],
+    "J2": [(6, 9, "GND", "GND"), (6, 10, "+5V", "V5"), (6, 11, "SIG", "IO4")],
     "J7": [(6, 13, "GND", "GND"), (6, 14, "+5V", "V5"), (6, 15, "SIG", "FLOW5")],
-    "J8": [(6, 16, "3V3", "3V3"), (6, 17, "GND", "GND"), (6, 18, "SDA", "IO1"), (6, 19, "SCL", "IO47"),
+    "J8": [(6, 16, "GND", "GND"), (6, 17, "3V3", "3V3"), (6, 18, "SDA", "IO1"), (6, 19, "SCL", "IO47"),
            (6, 20, "BTN1", "IO15"), (6, 21, "BTN2", "IO16"), (6, 22, "BTN3", "IO17")],
     "J9": [(24, 18, "BZ−", "BUZC"), (24, 19, "BZ+", "V5")],   # passive buzzer on the chassis
     # right edge: encoder, 5 V input and the pump loop
-    "J6": [(24, 3, "VCC", "3V3"), (24, 4, "GND", "GND"), (24, 5, "SDA", "IO1"), (24, 6, "SCL", "IO47")],
+    "J6": [(24, 3, "GND", "GND"), (24, 4, "VCC", "3V3"), (24, 5, "SDA", "IO1"), (24, 6, "SCL", "IO47")],
     "J3": [(24, 7, "+5V", "V5"), (24, 8, "GND", "GND")],
     "C1": [(22, 11, "+", "V5"), (23, 11, "−", "GND")],
     "Q1": [(24, 14, "G", "GATE"), (24, 15, "D", "DRAIN"), (24, 16, "S", "GND")],
@@ -61,13 +61,13 @@ PARTS = {
 WIRES = [
     ((9, 6), (7, 6), "IO5"),
     ((9, 7), (7, 7), "IO6"),
-    ((9, 5), (7, 9), "IO4"),
-    ((15, 5), (7, 5), "GND"),       # centre ground bus -> HX711 GND
-    ((15, 11), (7, 11), "GND"),     # centre ground bus -> servo GND (servo return, thick)
+    ((9, 5), (7, 11), "IO4"),
+    ((15, 4), (7, 4), "GND"),       # centre ground bus -> HX711 GND
+    ((15, 9), (7, 9), "GND"),       # centre ground bus -> servo GND (servo return, thick)
     ((15, 13), (7, 13), "GND"),     # centre ground bus -> flow sensor GND
-    ((15, 17), (7, 17), "GND"),     # centre ground bus -> panel GND
-    ((8, 6), (23, 3), "3V3"),       # 3.3 V bus -> encoder VCC
-    ((21, 2), (23, 4), "GND"),      # R1 GND -> encoder GND
+    ((15, 16), (7, 16), "GND"),     # centre ground bus -> panel GND
+    ((8, 6), (23, 4), "3V3"),       # 3.3 V bus -> encoder VCC
+    ((21, 2), (23, 3), "GND"),      # R1 GND -> encoder GND
     ((21, 5), (23, 5), "IO1"),
     ((21, 18), (23, 6), "IO47"),
     ((18, 5), (7, 18), "IO1"),      # SDA to the panel (OLED)
@@ -90,7 +90,7 @@ WIRES = [
 # Bottom-side solder bridges between neighbouring pads: (a, b)
 BRIDGES = [
     ((9, 2), (8, 2)),                       # L1 3V3 -> bus 8 (3.3 V rail)
-    ((7, 4), (8, 4)), ((7, 16), (8, 16)),   # HX711 VCC and panel 3V3 -> bus 8
+    ((7, 5), (8, 5)), ((7, 17), (8, 17)),   # HX711 VCC and panel 3V3 -> bus 8
     ((23, 7), (22, 7)),                     # 5 V in -> bus 22
     ((24, 8), (24, 9)), ((24, 9), (24, 10)), ((24, 10), (24, 11)),  # ground hub rows 8-11
     ((23, 19), (22, 19)), ((23, 20), (22, 20)),  # D1 cathode and pump + -> bus 22
@@ -324,14 +324,14 @@ def ulabel(c, r, t, anchor="start"):
     add(f'<text x="{X(c)}" y="{Y(r)+4}" class="ul" text-anchor="{anchor}">{t}</text>')
 
 def parts():
-    header("J1", PARTS["J1"], "J1 HX711 (scale)|4 wires", -1)
-    header("J2", PARTS["J2"], "J2 Servo", -1)
-    header("J7", PARTS["J7"], "J7 Flow sensor|YF-S401, 5 V", -1)
-    header("J8", PARTS["J8"], "J8 Display panel|OLED + 3 buttons", -1)
-    header("J9", PARTS["J9"], "J9 Buzzer|passive, on chassis", 1)
-    header("J6", PARTS["J6"], "J6 AS5600|encoder", 1)
-    header("J3", PARTS["J3"], "J3 5 V in|USB-C supply board", 1)
-    header("J4", PARTS["J4"], "J4 Pump", 1)
+    header("J1", PARTS["J1"], "J1 HX711 (scale)|JST-XH 4", -1)
+    header("J2", PARTS["J2"], "J2 Servo|3-pin header", -1)
+    header("J7", PARTS["J7"], "J7 Flow sensor|JST-XH 3", -1)
+    header("J8", PARTS["J8"], "J8 Display panel|JST-XH 7", -1)
+    header("J9", PARTS["J9"], "J9 Buzzer|JST-XH 2", 1)
+    header("J6", PARTS["J6"], "J6 AS5600|JST-XH 4", 1)
+    header("J3", PARTS["J3"], "J3 5 V in|2.54 mm screw terminal", 1)
+    header("J4", PARTS["J4"], "J4 Pump|2.54 mm screw terminal", 1)
     # under the ESP32
     resistor_flat((12, 8), (12, 12), "", ["#d22", "#d22", "#a52"], 1)
     resistor_flat((14, 12), (14, 16), "", ["#8b4513", "#000", "#f80"], 1)
@@ -414,7 +414,7 @@ def legend(y):
         add(f'<rect x="32" y="{y-11}" width="12" height="12" fill="{cc}"/><text x="52" y="{y}" class="tb"><tspan font-weight="700">{a}</tspan>  {b}</text>'); y += 20
     y += 6
     add(f'<text x="30" y="{y}" class="h2">Parts</text>'); y += 20
-    for t in ["2 × 22-pin female sockets (cols 10 and 20, rows 2–23); male headers J1 4, J2 3, J3 2, J4 2, J6 4, J7 3, J8 7, J9 2",
+    for t in ["2 × 22-pin female sockets. JST-XH 2.5 mm: J1 4, J6 4, J7 3, J8 7, J9 2. J2 3-pin male header. J3, J4 2-pin 2.54 mm screw terminals",
               "Under the ESP32, flat: R1 220, R2 10k, R3 10k, R4 20k, R5 1k, Q2 S8050 (or 2N2222)",
               "Edge: Q1 IRLZ34N on Kapton, D1 1N5822/SS34, C1 470 µF 10 V. 1N4148 across the buzzer if it is magnetic"]:
         add(f'<text x="30" y="{y}" class="tb">{t}</text>'); y += 19
@@ -425,6 +425,7 @@ def legend(y):
         "Buses: left 8 = 3.3 V (from pin 3V3), centre 15 = ground, right 22 = 5 V. J3 GND -> hub (right rows 8–11) -> bus 15.",
         "Use thicker wire (22–24 AWG) for servo + and GND and the hub-to-bus-15 tie: servo current runs there.",
         "Still free: cols 16–19 rows 2–13 under the ESP32, bus 22 holes for more 5 V taps, and many unused pins.",
+        "Connectors: GND is pin 1, at the top end, on every signal connector. JST-XH 2.5 mm pitch fits 2.54 mm holes up to 7 pins.",
         "Firmware: one image must combine VC2 (valve, pump) and WT1 (HX711) plus flow, buttons, buzzer and OLED.",
     ]
     for t in notes:
@@ -490,7 +491,7 @@ def main(path, view="all"):
 <rect width="{W}" height="{H}" fill="#f4f1ea"/>
 <text x="30" y="38" class="h1">{title}</text>
 <text x="30" y="60" class="sm">Paired-pad protoboard cut to columns 6–24 · ESP32-S3 on sockets, pin 1 in row 2, straddling bus 15</text>
-<text x="30" y="78" class="sm">Valve, pump, scale, flow sensor and display panel on one ESP32 · proposal v6, not built · 2026-12-15</text>
+<text x="30" y="78" class="sm">Valve, pump, scale, flow sensor and display panel on one ESP32 · proposal v7, not built · 2026-12-15</text>
 '''
     with open(path, "w") as fh:
         fh.write(head + "\n".join(out) + "\n</svg>\n")

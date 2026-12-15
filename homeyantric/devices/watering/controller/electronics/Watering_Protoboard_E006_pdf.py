@@ -57,9 +57,11 @@ for i in range(22):
         elif (c, r) in L.MECH: pins.append((f"{side}{i+1}", lab, f"({c},{r})", "strength only"))
 
 DESC = {
-    "J1": "HX711 on the scale (4-wire cable)", "J2": "Servo", "J3": "5 V in from USB-C supply board",
-    "J4": "Pump", "J6": "AS5600 encoder", "J7": "Flow sensor YF-S401", "J8": "Display panel: OLED + 3 buttons",
-    "J9": "Passive buzzer on chassis", "C1": "470 µF 10 V electrolytic, upright", "Q1": "IRLZ34N, folded flat inward on Kapton",
+    "J1": "HX711 on the scale: JST-XH 4-pin (2.5 mm)", "J2": "Servo: 3-pin 2.54 mm male header (servo plug: brown GND, red +, orange signal)",
+    "J3": "5 V in from USB-C supply board: 2-pin 2.54 mm screw terminal, about 6 A",
+    "J4": "Pump: 2-pin 2.54 mm screw terminal", "J6": "AS5600 encoder: JST-XH 4-pin", "J7": "Flow sensor YF-S401: JST-XH 3-pin",
+    "J8": "Display panel (OLED + 3 buttons): JST-XH 7-pin", "J9": "Passive buzzer on chassis: JST-XH 2-pin",
+    "C1": "470 µF 10 V electrolytic, upright", "Q1": "IRLZ34N, folded flat inward on Kapton",
     "D1": "1N5822 / SS34, flat, stripe at K", "R1": "220 Ω, flat under ESP32", "R2": "10 kΩ, flat under ESP32",
     "R3": "10 kΩ, flat under ESP32", "R4": "20 kΩ, flat under ESP32", "R5": "1 kΩ, flat under ESP32",
     "Q2": "S8050 / 2N2222 TO-92, bent flat under ESP32",
@@ -134,6 +136,8 @@ tr {{ page-break-inside: avoid; }}
 <p>Positions are (column, row) on the original 34 × 24 board. Parts go on top; wires and solder bridges go on the underside. Proposal v6, 2026-12-15, not yet built.</p>
 <h2>Parts</h2>
 {table(["Ref", "Part", "Leads (column,row) and net"], part_rows)}
+<h2>Connector conventions</h2>
+<p>GND is pin 1 on every signal connector, at the top end (lowest row number). JST-XH (2.5 mm) on the 2.54 mm grid drifts 0.24 mm over 7 pins, which the holes absorb. Vertical XH housings overhang the board edge about 1.5 mm; right-angle XH points the cables out sideways instead. Label each connector and its cable, and tie cables to the enclosure for strain relief.</p>
 <h2>ESP32-S3 socket pins to solder</h2>
 <p>Solder only these socket pins; leave the others unsoldered.</p>
 <div class="two">{table(["Pin", "Name", "Hole", "Why"], pins)}</div>
