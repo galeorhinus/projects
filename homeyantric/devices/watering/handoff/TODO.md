@@ -4,7 +4,7 @@ Owner-agreed open items. Started 2026-12-14 (Claude). Tick items off with a date
 
 ## Selector valve (HYW-24-0117 bench, VC1 + workbench)
 
-- [ ] **Decide the positioning tolerance from the port geometry, not from encoder resolution.** The workbench currently uses ±0.6°. From CAD (`lib/Design_D_v7_1z_Keyed_Selector_Assembly.scad` stator R13, `lib/Design_D_v7_1o_Rotor_Horn_Adapter.scad` rotor):
+- [x] **Decide the positioning tolerance from the port geometry, not from encoder resolution.** Done 2026-12-14 (owner approved): design profile `HY-RSV5-C@1.4.0` sets positioning and verification tolerance to **±2.0°** (was ±0.6°). Still worth measuring the real horn/rotor/gear play and checking as-printed parts, then revisit (for example, wider for outlets 2–4). From CAD (`lib/Design_D_v7_1z_Keyed_Selector_Assembly.scad` stator R13, `lib/Design_D_v7_1o_Rotor_Horn_Adapter.scad` rotor):
   - the rotor port at the sealing face is Ø4.5 (r 2.25) on PCD 28 (r 14);
   - each stator outlet is an elongated slot: an arc of r 14, Ø5.5 wide (r 2.75), swept ±7.5° for outlets 2–4 and ±3° for outlets 1 and 5.
   - The rotor port stays fully inside the slot while its centre is within 0.5 mm of the slot centreline. That gives **±9.5° (outlets 2–4) and ±5.0° (outlets 1, 5) with no restriction**, about 8× the current tolerance. Partial overlap beyond that still flows.

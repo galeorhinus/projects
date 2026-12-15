@@ -126,7 +126,8 @@ PROBE = r"""<script>
       const v = B.CS.verify.map(x => `${x.outlet}:${x.result}/${x.attempts}/${x.finalErrDeg.toFixed(2)}`);
       log.push('verify ' + v.join(' '));
       if (!B.CS.verify.every(x => x.result === 'ok')) fail('verification ' + v.join(' '));
-      if (!B.CS.verify.every(x => Math.abs(x.finalErrDeg) <= 0.6)) fail('tolerance');
+      if (B.S.activeId !== 'HY-RSV5-C@1.4.0') fail('active profile ' + B.S.activeId);
+      if (!B.CS.verify.every(x => Math.abs(x.finalErrDeg) <= 2.0)) fail('tolerance');
       const holds = sent.filter(c => c.startsWith('VC1 HOLD')).length;
       log.push('holds ' + holds);
       by('c3Yes').click();

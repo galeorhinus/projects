@@ -26,6 +26,14 @@ Choose **Hardware → USB · real valve (VC1)** in the header, then **Connect US
 - **Pump channel (VC2):** connecting reads `PUMP GET`; on VC1 firmware the pump controls say the channel is missing. The header **Pump** readout shows the live output and time left. **Disable PWM** is an all-stop: it stops the servo pulse and the pump. See [Pump and dose test](#pump-and-dose-test-vc2).
 - **Test:** `tests/workbench-usb-smoke.py` drives USB mode against a fake VC1 port backed by the simulator model. It covers connect, commissioning with all five outlets closed-loop, separate storage, lease expiry and disconnect. It is not a hardware test.
 
+## Design profile 1.4.0: ±2° tolerance (2026-12-14)
+
+`HY-RSV5-C@1.4.0` is the approved default. It is identical to 1.2.0 except positioning and verification tolerance are **±2.0°** instead of ±0.6°.
+
+- **Why ±2°:** the CAD port geometry keeps the Ø4.5 rotor port fully open within ±9.5° (outlets 2–4) and ±5.0° (outlets 1 and 5). ±2° leaves room at the end outlets for horn/rotor/gear play (about 1°), endpoint teaching by eye (about 1°) and print error (about 0.8°).
+- **Existing browsers:** on first load, the browser adds 1.4.0 and makes it active if 1.2.0 was active. 1.2.0 stays in the list. If you choose it again, it is not switched back.
+- **Saved calibration is unaffected:** tolerance is not part of the calibration record in VC1 NVS.
+
 ## Pump and dose test (VC2)
 
 Under **Controller diagnostics**. Works the same in the simulator and over USB.

@@ -41,7 +41,7 @@
   useKeys();
   const S = {
     profiles: C.loadProfiles(),
-    activeId: C.store.get(C.STORE.activeProfile, 'HY-RSV5-C@1.2.0'),
+    activeId: C.store.get(C.STORE.activeProfile, C.CURRENT_PROFILE.id),
     busy: null,
     lastMove: null,
     view: 'commission'

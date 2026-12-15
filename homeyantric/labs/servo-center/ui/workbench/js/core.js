@@ -67,11 +67,30 @@
       notes: 'Trial: shorter 75 µs approach and higher correction gain. Not approved.' });
     exp.approach.distanceUs = 75;
     exp.positioning.correctionGain = 0.9;
-    return [BASE_PROFILE, exp];
+    return [BASE_PROFILE, CURRENT_PROFILE, exp];
   }
+  /* 1.4.0: tolerance from the port geometry, not the encoder's precision.
+     CAD: rotor port Ø4.5 on PCD 28, stator slots 5.5 wide, swept ±7.5°
+     (outlets 2-4) and ±3° (outlets 1, 5), so the port stays fully open within
+     ±9.5° and ±5.0°. ±2° leaves room at the end outlets for horn/rotor/gear
+     play (~1°), endpoint teaching by eye (~1°) and print error (~0.8°). */
+  const CURRENT_PROFILE = JSON.parse(JSON.stringify(BASE_PROFILE));
+  Object.assign(CURRENT_PROFILE, { id: 'HY-RSV5-C@1.4.0', version: '1.4.0', status: 'approved', createdAt: '2026-12-14T21:30:00-06:00',
+    notes: 'Tolerance ±2.0° from port geometry (full-flow window ±9.5° outlets 2-4, ±5.0° outlets 1 and 5). Otherwise as 1.2.0.' });
+  CURRENT_PROFILE.positioning.toleranceDeg = 2.0;
+  CURRENT_PROFILE.commissioning.verifyToleranceDeg = 2.0;
+  const MIGRATED_1_4 = 'hy.bench.migrated.profile-1.4.0';
   function loadProfiles() {
     let p = store.get(STORE.profiles, null);
     if (!Array.isArray(p) || !p.length) { p = seedProfiles(); store.set(STORE.profiles, p); }
+    // One-time move of an existing browser onto 1.4.0. Older profiles stay in
+    // the list; if the operator later picks 1.2.0 again, it is not overridden.
+    if (!store.get(MIGRATED_1_4, false)) {
+      if (!p.some(x => x.id === CURRENT_PROFILE.id)) { p.push(JSON.parse(JSON.stringify(CURRENT_PROFILE))); store.set(STORE.profiles, p); }
+      const active = store.get(STORE.activeProfile, null);
+      if (active == null || active === BASE_PROFILE.id) store.set(STORE.activeProfile, CURRENT_PROFILE.id);
+      store.set(MIGRATED_1_4, true);
+    }
     return p;
   }
 
@@ -306,6 +325,6 @@
     return L;
   }
 
-  global.HYCore = { STORE, store, BASE_PROFILE, loadProfiles, seedProfiles, calAngle, logicalAngle, buildCalibration, stats,
+  global.HYCore = { STORE, store, BASE_PROFILE, CURRENT_PROFILE, loadProfiles, seedProfiles, calAngle, logicalAngle, buildCalibration, stats,
     Controller, Cancelled, Fault, paramsFromProfile, emptyLearned, learnFrom };
 })(window);
