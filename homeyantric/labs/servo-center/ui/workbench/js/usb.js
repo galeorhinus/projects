@@ -82,7 +82,7 @@
       await port.open({ baudRate: 115200 });
       this.port = port; this.reader = port.readable.getReader(); this.writer = port.writable.getWriter();
       this.open = true; this.fault = null; this.pwmEnabled = false; this.lastAt = -1e9;
-      this.last = null; this.unwrapCounts = 0; this.discontinuities = 0; this.trackLost = false; this.sawState = false;
+      this.last = null; this.unwrapCounts = 0; this.discontinuities = 0; this.trackLost = false; this.sawState = false; this.sawInvalid = false;
       this.log('sys', 'USB link opened (native USB Serial/JTAG)');
       this._listen();
       await this.send('OFF');
@@ -93,7 +93,9 @@
       const t0 = this.clock.t;
       while (this.clock.t - t0 < 1500 && !this.connected) await this.clock.sleep(20);
       if (!this.connected) {
-        const err = this.sawState
+        const err = this.sawInvalid
+          ? 'VC1 is running, but the encoder (AS5600) is not answering. Check its 3V3, GND, SDA IO1 and SCL IO47 wires.'
+          : this.sawState
           ? 'The board runs an older VC1 without the encoder stream. Flash the updated VC1 firmware.'
           : 'No VC1 readings. Check that this is the native USB port (left side) and VC1 is flashed.';
         await this.disconnect(); throw new Error(err);
@@ -139,6 +141,7 @@
         if (v.length !== 8 || !v.every(Number.isFinite)) return;
         const [tMs, valid, raw, , status, agc, holding, pulse] = v;
         if (!valid) {   // firmware lost tracking; it also ends any held pulse
+          this.sawInvalid = true;
           if (!this.trackLost) { this.trackLost = true; if (this.pwmEnabled) this._fault('TRACK_LOST', 'Encoder tracking lost'); }
           return;
         }
