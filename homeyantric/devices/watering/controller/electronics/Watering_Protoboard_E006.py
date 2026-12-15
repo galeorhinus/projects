@@ -165,7 +165,7 @@ OX, OY = 190, 250
 MIRROR = False   # True draws the underside as seen with the board flipped left-to-right
 def X(c): return OX + ((C1 - c) if MIRROR else (c - C0)) * P
 def Y(r): return OY + (r - 1) * P
-COPPER = "#f3f1ea"
+COPPER = "#fff1cf"   # tinned pad, light copper so it reads on the pale board
 out = []
 def add(s): out.append(s)
 
@@ -174,7 +174,7 @@ def board(used):
     used_pads = {pad_of(*h) for h in used} | bridged
     x0, x1 = min(X(C0), X(C1)) - 0.5 * P, max(X(C0), X(C1)) + 0.5 * P
     y0, y1 = Y(1) - 2.3 * P, Y(ROWS) + 1.8 * P
-    add(f'<rect x="{x0}" y="{y0}" width="{x1-x0}" height="{y1-y0}" fill="#1f5fc4"/>')
+    add(f'<rect x="{x0}" y="{y0}" width="{x1-x0}" height="{y1-y0}" fill="#eef4fc" stroke="#9db8de" stroke-width="1.5"/>')
     ty = Y(1) - 1.4 * P
     for k in range(6):
         for base in (2.5, 22.5):
@@ -185,13 +185,13 @@ def board(used):
     for c in range(C0, C1 + 1):
         k = KIND[c]
         if k == "B":
-            add(f'<rect x="{X(c)-0.34*P}" y="{Y(1)-0.4*P}" width="{0.68*P}" height="{(ROWS-1)*P+0.8*P}" rx="{0.34*P}" fill="{COPPER}"/>')
+            add(f'<rect x="{X(c)-0.34*P}" y="{Y(1)-0.4*P}" width="{0.68*P}" height="{(ROWS-1)*P+0.8*P}" rx="{0.34*P}" fill="{COPPER}" stroke="#c9a86a" stroke-width="0.8"/>')
         elif k == "a":
             for r in range(1, ROWS + 1):
                 if ("pair", c, r) in used_pads:
-                    add(f'<rect x="{X(c)-0.4*P}" y="{Y(r)-0.34*P}" width="{1.8*P}" height="{0.68*P}" rx="{0.34*P}" fill="{COPPER}"/>')
+                    add(f'<rect x="{X(c)-0.4*P}" y="{Y(r)-0.34*P}" width="{1.8*P}" height="{0.68*P}" rx="{0.34*P}" fill="{COPPER}" stroke="#c9a86a" stroke-width="0.8"/>')
                 else:   # unused pad: outline only
-                    add(f'<rect x="{X(c)-0.4*P}" y="{Y(r)-0.34*P}" width="{1.8*P}" height="{0.68*P}" rx="{0.34*P}" fill="none" stroke="{COPPER}" stroke-opacity="0.55" stroke-width="1.3"/>')
+                    add(f'<rect x="{X(c)-0.4*P}" y="{Y(r)-0.34*P}" width="{1.8*P}" height="{0.68*P}" rx="{0.34*P}" fill="none" stroke="#aebbcb" stroke-width="1.2"/>')
         for r in range(1, ROWS + 1):
             if (c, r) in used:
                 add(f'<circle cx="{X(c)}" cy="{Y(r)}" r="{0.14*P}" fill="#15171a"/>')
@@ -215,7 +215,7 @@ def board(used):
 
 def bridges():
     for a, b in BRIDGES:
-        add(f'<line x1="{X(a[0])}" y1="{Y(a[1])}" x2="{X(b[0])}" y2="{Y(b[1])}" stroke="#c0c6cc" stroke-width="9" stroke-linecap="round"/>')
+        add(f'<line x1="{X(a[0])}" y1="{Y(a[1])}" x2="{X(b[0])}" y2="{Y(b[1])}" stroke="#8f99a3" stroke-width="9" stroke-linecap="round"/>')
         add(f'<line x1="{X(a[0])}" y1="{Y(a[1])}" x2="{X(b[0])}" y2="{Y(b[1])}" stroke="#7d868f" stroke-width="2"/>')
 
 def wire_path(a, b, k):
@@ -260,7 +260,7 @@ def esp(live, outline=True):
         xl, xr = X(15) - 5.5 * P, X(15) + 5.5 * P
         add(f'<rect x="{X(15)-3.6*P}" y="{top}" width="{7.2*P}" height="{pcb_top-top}" fill="#3b4b43" fill-opacity="0.35" stroke="#e8ecef" stroke-dasharray="5 4" stroke-width="1.5"/>')
         add(f'<text x="{X(15)}" y="{top+0.9*P}" class="esp2" text-anchor="middle">antenna: keep clear below</text>')
-        add(f'<rect x="{xl}" y="{pcb_top}" width="{xr-xl}" height="{bot-pcb_top}" rx="4" fill="#0f1720" fill-opacity="0.38" stroke="#e8ecef" stroke-dasharray="5 4" stroke-width="1.8"/>')
+        add(f'<rect x="{xl}" y="{pcb_top}" width="{xr-xl}" height="{bot-pcb_top}" rx="4" fill="#0f1720" fill-opacity="0.10" stroke="#33475b" stroke-dasharray="5 4" stroke-width="1.8"/>')
         for x in (-2.6, 2.6):
             add(f'<rect x="{X(15)+x*P-0.9*P}" y="{bot-0.5*P}" width="{1.8*P}" height="{1.0*P}" rx="3" fill="#c0c8cc" fill-opacity="0.7"/>')
         add(f'<text x="{X(15)}" y="{Y(10)}" class="esp" text-anchor="middle">ESP32-S3</text>')
@@ -481,11 +481,11 @@ def main(path, view="all"):
 <style>
 .h1{{font-size:24px;font-weight:700;fill:#1d2733}} .h2{{font-size:16px;font-weight:700;fill:#2b3642}}
 .sm{{font-size:12.5px;fill:#4a5560}} .ax{{font-size:10px;fill:#6b737c}} .dim{{font-size:12px;fill:#56606b}}
-.tb{{font-size:13px;fill:#2b3642}} .bus{{font-size:10px;font-weight:700;fill:#fff}}
+.tb{{font-size:13px;fill:#2b3642}} .bus{{font-size:10px;font-weight:700;fill:#1d2733}}
 .pin{{font-size:9px;fill:#b9c6d2;stroke:#0f1720;stroke-width:2.5px;paint-order:stroke}} .pin.on{{fill:#fff;font-weight:700;font-size:10px}}
 .esp{{font-size:17px;font-weight:700;fill:#fff;stroke:#0f1720;stroke-width:3px;paint-order:stroke}}
-.esp2{{font-size:11px;fill:#eef2f5;stroke:#0f1720;stroke-width:2.5px;paint-order:stroke}} .esp2d{{font-size:11px;fill:#fff}}
-.pl{{font-size:11px;fill:#fff;font-weight:700;stroke:#1f5fc4;stroke-width:3px;paint-order:stroke}}
+.esp2{{font-size:11px;fill:#eef2f5;stroke:#0f1720;stroke-width:2.5px;paint-order:stroke}} .esp2d{{font-size:11px;fill:#1d2733;font-weight:700}}
+.pl{{font-size:11px;fill:#0f3d8a;font-weight:700;stroke:#ffffff;stroke-width:3px;paint-order:stroke}}
 .jt{{font-size:13px;font-weight:700;fill:#1d2733}} .js{{font-size:11.5px;fill:#4a5560}} .cl{{font-size:11px;fill:#fff}} .mir{{font-size:15px;font-weight:700;fill:#b3261e}} .bl{{font-size:10px;fill:#fff;font-weight:700;stroke:#0f1720;stroke-width:2.5px;paint-order:stroke}} .ul{{font-size:11px;font-weight:700;fill:#ffd54a;stroke:#0f1720;stroke-width:3px;paint-order:stroke}}
 </style>
 <rect width="{W}" height="{H}" fill="#f4f1ea"/>
