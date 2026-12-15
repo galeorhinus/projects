@@ -1,0 +1,9 @@
+at,outlet,mode,hz,doseMs,position,attempts,seatErrorDeg,beforeDeg,afterDeg,driftDeg,excursionDeg,errorAfterDeg,pumpedMs,stop,result,simulated
+2026-12-15T02:45:41.650Z,4,steady,,20000,ok,2,-0.329,181.846,181.846,0,0,-0.417,20002,DONE,ok,false
+2026-12-15T02:46:19.865Z,1,steady,,5000,ok,1,0.088,0.088,0.088,0,0,0.088,5013,DONE,ok,false
+2026-12-15T02:46:36.749Z,5,steady,,5000,ok,3,0.351,243.352,243.36,0.009,0.07,0.342,5004,DONE,ok,false
+2026-12-15T02:46:57.932Z,1,steady,,5000,ok,2,-0.527,-0.527,-0.527,0,0,-0.527,5006,DONE,ok,false
+2026-12-15T02:47:07.817Z,2,steady,,5000,ok,1,0.594,61.348,61.348,0,0,0.594,5000,DONE,ok,false
+2026-12-15T02:47:15.469Z,3,steady,,5000,ok,1,-0.396,121.166,121.201,0.035,0.053,-0.308,5016,DONE,ok,false
+2026-12-15T02:47:23.144Z,4,steady,,5000,ok,4,-0.066,182.197,182.197,0,0.088,-0.066,5007,DONE,ok,false
+2026-12-15T02:47:34.295Z,5,steady,,5000,ok,1,-0.264,242.754,242.789,0.035,0.088,-0.229,5002,DONE,ok,false
