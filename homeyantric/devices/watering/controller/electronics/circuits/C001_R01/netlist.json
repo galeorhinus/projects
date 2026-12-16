@@ -1,0 +1,425 @@
+{
+  "id": "C001",
+  "revision": "R01",
+  "status": "proposal_not_built",
+  "source_commit": "850812ab189af7ca03a2932df5ff1e12ca014a91",
+  "source_files": [
+    "Watering_Schematic_E007.py",
+    "Watering_Protoboard_E006.py"
+  ],
+  "net_aliases": {
+    "+5V": "V5",
+    "FLOW": "FLOW5"
+  },
+  "notes": [
+    "Logical pin/net extract from E006 PARTS and E007 U1, not a physical pinout validation or a new electrical design.",
+    "U1 pins identify carrier header positions, not ESP32 chip package pins. U1 other header positions are outside this logical extract; IO37 mechanical-only in legacy layout.",
+    "Q2 pin order is the E006 E/B/C placement, not a verified vendor package pinout. D1 physical pad order K/A retained from E006.",
+    "J9 pin 1 BZ- is switched BUZC, not ground; pin 2 BZ+ is V5. Conditional magnetic-buzzer diode is a note, not installed in base netlist.",
+    "No backfeed protection in inherited circuit; verify supply and USB isolation before simultaneous connection."
+  ],
+  "components": {
+    "U1": {
+      "value": "ESP32-S3 N16R8 44-pin carrier",
+      "pins": [
+        {
+          "pin": "L1",
+          "label": "3V3",
+          "net": "3V3"
+        },
+        {
+          "pin": "L4",
+          "label": "IO4",
+          "net": "IO4"
+        },
+        {
+          "pin": "L5",
+          "label": "IO5",
+          "net": "IO5"
+        },
+        {
+          "pin": "L6",
+          "label": "IO6",
+          "net": "IO6"
+        },
+        {
+          "pin": "L7",
+          "label": "IO7",
+          "net": "IO7"
+        },
+        {
+          "pin": "L8",
+          "label": "IO15",
+          "net": "IO15"
+        },
+        {
+          "pin": "L9",
+          "label": "IO16",
+          "net": "IO16"
+        },
+        {
+          "pin": "L10",
+          "label": "IO17",
+          "net": "IO17"
+        },
+        {
+          "pin": "L11",
+          "label": "IO18",
+          "net": "IO18"
+        },
+        {
+          "pin": "L15",
+          "label": "IO9",
+          "net": "IO9"
+        },
+        {
+          "pin": "L21",
+          "label": "5V",
+          "net": "V5"
+        },
+        {
+          "pin": "L22",
+          "label": "GND",
+          "net": "GND"
+        },
+        {
+          "pin": "R1",
+          "label": "GND",
+          "net": "GND"
+        },
+        {
+          "pin": "R4",
+          "label": "IO1",
+          "net": "IO1"
+        },
+        {
+          "pin": "R17",
+          "label": "IO47",
+          "net": "IO47"
+        },
+        {
+          "pin": "R21",
+          "label": "GND",
+          "net": "GND"
+        },
+        {
+          "pin": "R22",
+          "label": "GND",
+          "net": "GND"
+        }
+      ]
+    },
+    "J1": {
+      "pins": [
+        {
+          "pin": "1",
+          "label": "GND",
+          "net": "GND"
+        },
+        {
+          "pin": "2",
+          "label": "VCC",
+          "net": "3V3"
+        },
+        {
+          "pin": "3",
+          "label": "DT",
+          "net": "IO5"
+        },
+        {
+          "pin": "4",
+          "label": "SCK",
+          "net": "IO6"
+        }
+      ]
+    },
+    "J2": {
+      "pins": [
+        {
+          "pin": "1",
+          "label": "GND",
+          "net": "GND"
+        },
+        {
+          "pin": "2",
+          "label": "+5V",
+          "net": "V5"
+        },
+        {
+          "pin": "3",
+          "label": "SIG",
+          "net": "IO4"
+        }
+      ]
+    },
+    "J7": {
+      "pins": [
+        {
+          "pin": "1",
+          "label": "GND",
+          "net": "GND"
+        },
+        {
+          "pin": "2",
+          "label": "+5V",
+          "net": "V5"
+        },
+        {
+          "pin": "3",
+          "label": "SIG",
+          "net": "FLOW5"
+        }
+      ]
+    },
+    "J8": {
+      "pins": [
+        {
+          "pin": "1",
+          "label": "GND",
+          "net": "GND"
+        },
+        {
+          "pin": "2",
+          "label": "3V3",
+          "net": "3V3"
+        },
+        {
+          "pin": "3",
+          "label": "SDA",
+          "net": "IO1"
+        },
+        {
+          "pin": "4",
+          "label": "SCL",
+          "net": "IO47"
+        },
+        {
+          "pin": "5",
+          "label": "BTN1",
+          "net": "IO15"
+        },
+        {
+          "pin": "6",
+          "label": "BTN2",
+          "net": "IO16"
+        },
+        {
+          "pin": "7",
+          "label": "BTN3",
+          "net": "IO17"
+        }
+      ]
+    },
+    "J9": {
+      "pins": [
+        {
+          "pin": "1",
+          "label": "BZ−",
+          "net": "BUZC"
+        },
+        {
+          "pin": "2",
+          "label": "BZ+",
+          "net": "V5"
+        }
+      ]
+    },
+    "J6": {
+      "pins": [
+        {
+          "pin": "1",
+          "label": "GND",
+          "net": "GND"
+        },
+        {
+          "pin": "2",
+          "label": "VCC",
+          "net": "3V3"
+        },
+        {
+          "pin": "3",
+          "label": "SDA",
+          "net": "IO1"
+        },
+        {
+          "pin": "4",
+          "label": "SCL",
+          "net": "IO47"
+        }
+      ]
+    },
+    "J3": {
+      "pins": [
+        {
+          "pin": "1",
+          "label": "+5V",
+          "net": "V5"
+        },
+        {
+          "pin": "2",
+          "label": "GND",
+          "net": "GND"
+        }
+      ]
+    },
+    "C1": {
+      "value": "470 uF 10 V",
+      "pins": [
+        {
+          "pin": "1",
+          "label": "+",
+          "net": "V5"
+        },
+        {
+          "pin": "2",
+          "label": "−",
+          "net": "GND"
+        }
+      ]
+    },
+    "Q1": {
+      "value": "IRLZ34N",
+      "pins": [
+        {
+          "pin": "1",
+          "label": "G",
+          "net": "GATE"
+        },
+        {
+          "pin": "2",
+          "label": "D",
+          "net": "DRAIN"
+        },
+        {
+          "pin": "3",
+          "label": "S",
+          "net": "GND"
+        }
+      ]
+    },
+    "D1": {
+      "value": "1N5822",
+      "pins": [
+        {
+          "pin": "1",
+          "label": "K",
+          "net": "V5"
+        },
+        {
+          "pin": "2",
+          "label": "A",
+          "net": "DRAIN"
+        }
+      ]
+    },
+    "J4": {
+      "pins": [
+        {
+          "pin": "1",
+          "label": "+",
+          "net": "V5"
+        },
+        {
+          "pin": "2",
+          "label": "−",
+          "net": "DRAIN"
+        }
+      ]
+    },
+    "R1": {
+      "value": "220 ohm",
+      "pins": [
+        {
+          "pin": "1",
+          "label": "",
+          "net": "IO7"
+        },
+        {
+          "pin": "2",
+          "label": "",
+          "net": "GATE"
+        }
+      ]
+    },
+    "R2": {
+      "value": "10 kohm",
+      "pins": [
+        {
+          "pin": "1",
+          "label": "",
+          "net": "GATE"
+        },
+        {
+          "pin": "2",
+          "label": "",
+          "net": "GND"
+        }
+      ]
+    },
+    "R3": {
+      "value": "10 kohm",
+      "pins": [
+        {
+          "pin": "1",
+          "label": "",
+          "net": "FLOW5"
+        },
+        {
+          "pin": "2",
+          "label": "",
+          "net": "IO9"
+        }
+      ]
+    },
+    "R4": {
+      "value": "20 kohm",
+      "pins": [
+        {
+          "pin": "1",
+          "label": "",
+          "net": "IO9"
+        },
+        {
+          "pin": "2",
+          "label": "",
+          "net": "GND"
+        }
+      ]
+    },
+    "R5": {
+      "value": "1 kohm",
+      "pins": [
+        {
+          "pin": "1",
+          "label": "",
+          "net": "IO18"
+        },
+        {
+          "pin": "2",
+          "label": "",
+          "net": "BUZB"
+        }
+      ]
+    },
+    "Q2": {
+      "value": "S8050",
+      "pins": [
+        {
+          "pin": "1",
+          "label": "E",
+          "net": "GND"
+        },
+        {
+          "pin": "2",
+          "label": "B",
+          "net": "BUZB"
+        },
+        {
+          "pin": "3",
+          "label": "C",
+          "net": "BUZC"
+        }
+      ]
+    }
+  }
+}
