@@ -1,0 +1,55 @@
+{
+  "id": "B002",
+  "revision": "R01",
+  "status": "photo_derived_unverified",
+  "stock_mm": [
+    100,
+    150
+  ],
+  "pitch_mm": 2.54,
+  "core_columns": 35,
+  "core_rows": 55,
+  "core_origin_mm": [
+    8,
+    6.4
+  ],
+  "bank_columns": [
+    [
+      1,
+      5
+    ],
+    [
+      7,
+      11
+    ],
+    [
+      13,
+      17
+    ],
+    [
+      19,
+      23
+    ],
+    [
+      25,
+      29
+    ],
+    [
+      31,
+      35
+    ]
+  ],
+  "bus_columns": [
+    6,
+    12,
+    18,
+    24,
+    30
+  ],
+  "assumptions": [
+    "Pitch and core origin nominal; verify actual hardware.",
+    "Five holes per horizontal group, five continuous longitudinal buses assumed on both faces; plating/continuity unverified.",
+    "55 core rows counted from listing image; edge single/large/square pads omitted from electrical model, never used.",
+    "Thickness and hole/pad diameters not measured."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "logical_components": 18,
+  "logical_terminals": 64,
+  "logical_nets": 19,
+  "occupied_holes": 163,
+  "omitted_socket_contacts": 10,
+  "heavy_direct_links": 9,
+  "insulated_jumpers": 36,
+  "shorts": 0,
+  "split_nets": 0,
+  "scope": "Nominal connectivity and hole occupancy only; no actual board, physical component collision, clearance, current or thermal qualification."
+}

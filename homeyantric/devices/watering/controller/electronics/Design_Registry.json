@@ -24,7 +24,7 @@
       "id": "B002",
       "revision": "R01",
       "type": "protoboard",
-      "status": "listing_photo_provisional",
+      "status": "photo_model_unverified",
       "path": "boards/B002_R01/README.md"
     }
   ],
@@ -43,7 +43,7 @@
       "revision": "R01",
       "circuit": "C001 R01",
       "board": "B002 R01",
-      "status": "reserved_not_designed",
+      "status": "provisional_topology_checked_not_build_ready",
       "path": "layouts/L002_R01/README.md"
     }
   ],

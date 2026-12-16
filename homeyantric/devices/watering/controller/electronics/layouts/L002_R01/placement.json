@@ -1,0 +1,375 @@
+{
+  "id": "L002",
+  "revision": "R01",
+  "circuit": "C001 R01",
+  "board": "B002 R01",
+  "status": "provisional_topology_checked_not_build_ready",
+  "cut": {
+    "stock_columns": [
+      3,
+      21
+    ],
+    "stock_rows": [
+      2,
+      28
+    ],
+    "columns": 19,
+    "rows": 27,
+    "outline_mm": [
+      48.26,
+      68.58
+    ],
+    "target_envelope_mm": [
+      50,
+      70
+    ],
+    "edge_to_hole_mm": 1.27,
+    "stock_cut_edges_mm": [
+      11.81,
+      7.67,
+      60.07,
+      76.25
+    ],
+    "note": "Provisional grid-centered cut. Long buses and partial outer banks are severed by cut; remove exposed copper back from both faces and inspect. Do not cut by estimated stock origin; locate by actual hole centers."
+  },
+  "header": {
+    "left_col": 5,
+    "right_col": 15,
+    "first_row": 3,
+    "spacing_mm": 25.4,
+    "left": [
+      "3V3",
+      "3V3",
+      "RST",
+      "IO4",
+      "IO5",
+      "IO6",
+      "IO7",
+      "IO15",
+      "IO16",
+      "IO17",
+      "IO18",
+      "IO8",
+      "IO3",
+      "IO46",
+      "IO9",
+      "IO10",
+      "IO11",
+      "IO12",
+      "IO13",
+      "IO14",
+      "5V",
+      "GND"
+    ],
+    "right": [
+      "GND",
+      "TX",
+      "RX",
+      "IO1",
+      "IO2",
+      "IO42",
+      "IO41",
+      "IO40",
+      "IO39",
+      "IO38",
+      "IO37",
+      "IO36",
+      "IO35",
+      "IO0",
+      "IO45",
+      "IO48",
+      "IO47",
+      "IO21",
+      "IO20",
+      "IO19",
+      "GND",
+      "GND"
+    ],
+    "omitted_contacts": [
+      "L12",
+      "L16",
+      "L19",
+      "L20",
+      "R5",
+      "R9",
+      "R12",
+      "R13",
+      "R14",
+      "R19"
+    ],
+    "extra_soldered_support": "R11 (IO37), no connection"
+  },
+  "rails": {
+    "3V3": 4,
+    "GND": 10,
+    "V5": 16
+  },
+  "placement": {
+    "J1": [
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        5
+      ]
+    ],
+    "J2": [
+      [
+        2,
+        7
+      ],
+      [
+        2,
+        8
+      ],
+      [
+        2,
+        9
+      ]
+    ],
+    "J7": [
+      [
+        2,
+        11
+      ],
+      [
+        2,
+        12
+      ],
+      [
+        2,
+        13
+      ]
+    ],
+    "J8": [
+      [
+        2,
+        16
+      ],
+      [
+        2,
+        17
+      ],
+      [
+        2,
+        18
+      ],
+      [
+        2,
+        19
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        2,
+        21
+      ],
+      [
+        2,
+        22
+      ]
+    ],
+    "J6": [
+      [
+        18,
+        2
+      ],
+      [
+        18,
+        3
+      ],
+      [
+        18,
+        4
+      ],
+      [
+        18,
+        5
+      ]
+    ],
+    "J3": [
+      [
+        18,
+        7
+      ],
+      [
+        18,
+        8
+      ]
+    ],
+    "C1": [
+      [
+        17,
+        10
+      ],
+      [
+        17,
+        12
+      ]
+    ],
+    "Q1": [
+      [
+        18,
+        14
+      ],
+      [
+        18,
+        15
+      ],
+      [
+        18,
+        16
+      ]
+    ],
+    "J4": [
+      [
+        18,
+        19
+      ],
+      [
+        18,
+        20
+      ]
+    ],
+    "J9": [
+      [
+        18,
+        25
+      ],
+      [
+        18,
+        26
+      ]
+    ],
+    "R1": [
+      [
+        7,
+        9
+      ],
+      [
+        7,
+        14
+      ]
+    ],
+    "R2": [
+      [
+        8,
+        14
+      ],
+      [
+        8,
+        18
+      ]
+    ],
+    "R3": [
+      [
+        7,
+        21
+      ],
+      [
+        7,
+        17
+      ]
+    ],
+    "R4": [
+      [
+        9,
+        17
+      ],
+      [
+        9,
+        22
+      ]
+    ],
+    "R5": [
+      [
+        12,
+        7
+      ],
+      [
+        12,
+        11
+      ]
+    ],
+    "Q2": [
+      [
+        13,
+        14
+      ],
+      [
+        13,
+        15
+      ],
+      [
+        13,
+        16
+      ]
+    ],
+    "D1": [
+      [
+        13,
+        25
+      ],
+      [
+        13,
+        21
+      ]
+    ]
+  },
+  "heavy": [
+    [
+      "J3.1",
+      "J4.1"
+    ],
+    [
+      "J3.1",
+      "J2.2"
+    ],
+    [
+      "J3.2",
+      "Q1.3"
+    ],
+    [
+      "J3.2",
+      "J2.1"
+    ],
+    [
+      "Q1.2",
+      "J4.2"
+    ],
+    [
+      "D1.1",
+      "J4.1"
+    ],
+    [
+      "D1.2",
+      "J4.2"
+    ],
+    [
+      "C1.1",
+      "J3.1"
+    ],
+    [
+      "C1.2",
+      "J3.2"
+    ]
+  ],
+  "notes": [
+    "All connector orders unchanged. Q1 upright at edge for this study; check height, fold only after clearance study.",
+    "Omitted socket contacts must be physically absent, not merely unsoldered. Other unused contacts reserved electrically; IO37 support is isolated.",
+    "Heavy links are direct lead-to-lead insulated wires or rated solder junctions, not bare copper strips. Verify multiple wire terminations, strain relief and current.",
+    "JST-XH fit on 2.54 mm grid and all component envelopes, heights, USB/antenna clearance and enclosure retention remain unverified."
+  ]
+}
