@@ -89,3 +89,6 @@ Owner reports axle spins during tightening; requests screwdriver notch and +0.1m
 
 ## C02j wider axle slot — 2026-12-08
 Owner clarified width1.3mm and depth>=0.6mm rather than deep narrow slot. [C02j](mechanical/trials/C02j_Dry_Fit/README.md) implements3.6×1.3×0.6, pilot2.4 ending Z36.2, 0.5 nominal web, journal4.1/default or4.0/alternate. Both rendered and watertight; physical grip/torque/fit untested. Supersedes C02i chat candidate. Axle only, no shared interface change. Base `14ac20562e7916e7f78094802f02f1947123056d`.
+
+## C02k three-outlet mechanical trial — 2026-12-15
+Owner requests entire latest assembly with three outlets. [C02k](mechanical/trials/C02k_3_Outlet/README.md) retains C02j mechanical stack, removes two H021 barbs and passages, retains logical0/120/240 positions and corresponding cover marks. Eleven individual meshes rendered/watertight, sampled port sections checked. Original parking marks retained, not proven closed. Enclosure/electronics mounts excluded because not finalized. Actual hydraulic, physical and calibration tests pending; no release/shared interface/firmware changes. Base `7a83ea8b07bca2958e6f9182481c547675900a0a`.
