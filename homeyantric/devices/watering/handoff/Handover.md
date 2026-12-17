@@ -110,3 +110,6 @@ ChatGPT; base `5f0d70ccfab285673e66a0ad2a104d526e61aaa7`. [W2.6](../peripherals/
 
 ## W2.7 CAD review — 2026-12-17
 ChatGPT; base `f092c7a11a56ffe854de4c0b3311a7f6e2a07701`. Owner-measured 0.66mm individual sensor wires; [W2.7](../peripherals/weighing-platform/cad/Weighing_Platform_W2.7.scad) implements 1.5mm slots and rounded vertical mouth corners. See subsystem record. CAD only; no STL or shared interface change.
+
+## W2.7 approved print export — 2026-12-17
+ChatGPT; base `8bda8e0bdedf0f46dbebcbc637469a11318ebdf2`. Owner authorized [STL export](../peripherals/weighing-platform/W2.7_Print_Record.md). Individual and compact/split layouts digitally verified; binaries delivered locally, physical/slicer qualification and repository binary import pending. CAD and main unchanged.
