@@ -92,3 +92,6 @@ ChatGPT; base `613780e5fb6ddcb5c8efe4e3b0ead2292463875e`. [Source](../peripheral
 
 ## W2.2 lightweight modular upper CAD review — 2026-12-16
 ChatGPT; base `bb7ce48bb8e44c662677477edf5735bfe7f5644b`. [Source](../peripherals/weighing-platform/cad/Weighing_Platform_W2.2.scad). Owner approved lightweight modular mushroom-cap revision and outward HX711 cable exit. W2.2 CAD review only; see subsystem handoff. No STL, main or shared interface change.
+
+## W2.3 consolidated covers CAD review — 2026-12-16
+ChatGPT; base `9b6540ec1b465d4c5d58099ac132103530a973ea`. [Source](../peripherals/weighing-platform/cad/Weighing_Platform_W2.3.scad). Owner approved doubled wire caps and integrated HX711 wings; cancelled cable change. CAD review only; see subsystem handoff. No STL or shared interface change.
