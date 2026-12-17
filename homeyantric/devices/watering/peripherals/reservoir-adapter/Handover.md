@@ -62,3 +62,6 @@ Owner approved wall-integrated upper-edge guide and 30°-above-bed support-free 
 ## V4.1 checkpoint — 2026-12-10
 
 Owner-approved local shelf removal: side anchor now continues 35° incline to wall, preserving tube geometry and saddle. Targeted overhang patch eliminated in mesh analysis, total >60° area342.12 mm²; residual rear guide overhang remains. Future lid locating skirt may need local relief, rim itself unchanged. Source and repaired STL digitally validated; binary import and physical testing pending. See development log.
+
+## L01 integrated lid / controller enclosure study — 2026-12-16
+ChatGPT; base `45b7768c6921eb38845aada27bb78342cdec252f`. [Study](studies/Integrated_Lid_L01/README.md). Owner approved cross-tank, +Y-down C02k mounting, bottomless hood, top display and integrated double-lip reservoir lid; L01 CAD-only provisional. Existing hydraulic clocking preserved; future full valve reprint may consider −12° (30/150/270), subject to coordinated passage/marks/calibration review. No release, shared hydraulic or firmware change. See study record for dimensions, limitations and validation.
