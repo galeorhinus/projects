@@ -89,3 +89,6 @@ ChatGPT; base `2612b89403840c00e15b04b4758d1d447460bd0e`. [Source](../peripheral
 
 ## W2.1 complete perimeter wiring CAD review — 2026-12-16
 ChatGPT; base `613780e5fb6ddcb5c8efe4e3b0ead2292463875e`. [Source](../peripherals/weighing-platform/cad/Weighing_Platform_W2.1.scad). Owner approved fourth covered wiring channel for WT1 sensor bridge. W2.1 CAD review only; see subsystem handoff. No main or shared interface change, no STL.
+
+## W2.2 lightweight modular upper CAD review — 2026-12-16
+ChatGPT; base `bb7ce48bb8e44c662677477edf5735bfe7f5644b`. [Source](../peripherals/weighing-platform/cad/Weighing_Platform_W2.2.scad). Owner approved lightweight modular mushroom-cap revision and outward HX711 cable exit. W2.2 CAD review only; see subsystem handoff. No STL, main or shared interface change.
