@@ -83,3 +83,6 @@ Codex, 2026-12-06: [five-profile build results](../../../docs/validation/Product
 **W1.5 CAD review branch — 2026-12-11:** owner-directed asymmetric chassis, longitudinal register relaxation, floorward sensor offset and wire storage implemented for review; W1.4i remains approved print trial. See subsystem handoff. No STL approval for W1.5.
 
 **W1.5b approved print export — 2026-12-11:** owner approved sculpted chassis on review branch; four validated local STL exports delivered. See [subsystem handoff](../peripherals/weighing-platform/Handover.md). Main remains W1.4i; W1.5b physical fit, wire retention and load qualification pending.
+
+## W2.0 two-layer chassis CAD review — 2026-12-16
+ChatGPT; base `2612b89403840c00e15b04b4758d1d447460bd0e`. [Source](../peripherals/weighing-platform/cad/Weighing_Platform_W2.0.scad). Owner changed reservoir and approved two-layer weighing chassis architecture; new W2.0 CAD review only, STL withheld. See subsystem handoff; prior print trials remain preserved. No main, controller, firmware or shared interface change.
