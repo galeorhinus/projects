@@ -104,3 +104,6 @@ ChatGPT; base `b8df88231169b9a4100808350d3b8b840858c01f`. Owner-approved correct
 
 ## W2.5 CAD review — 2026-12-17
 ChatGPT; base `4ded9c80f7f6c459b7f6de61b701e498b57f4995`. Owner-requested through-slot sensor wiring and dual-diameter rounded cable saddle. [W2.5](../peripherals/weighing-platform/cad/Weighing_Platform_W2.5.scad); see subsystem record. CAD only; physical/load validation pending, no STL or shared-interface change.
+
+## W2.6 CAD review — 2026-12-17
+ChatGPT; base `5f0d70ccfab285673e66a0ad2a104d526e61aaa7`. [W2.6](../peripherals/weighing-platform/cad/Weighing_Platform_W2.6.scad) narrows and aligns sensor wire slots and rounds their ends with edge breaks; see subsystem record for checks and pending verification. No STL or shared interface change.
