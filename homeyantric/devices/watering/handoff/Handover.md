@@ -95,3 +95,6 @@ ChatGPT; base `bb7ce48bb8e44c662677477edf5735bfe7f5644b`. [Source](../peripheral
 
 ## W2.3 consolidated covers CAD review — 2026-12-16
 ChatGPT; base `9b6540ec1b465d4c5d58099ac132103530a973ea`. [Source](../peripherals/weighing-platform/cad/Weighing_Platform_W2.3.scad). Owner approved doubled wire caps and integrated HX711 wings; cancelled cable change. CAD review only; see subsystem handoff. No STL or shared interface change.
+
+## W2.3 approved print export — 2026-12-16
+ChatGPT; base `148c7eb0d123e92656acb9e43cacb00519f97185`. [Print record](../peripherals/weighing-platform/W2.3_Print_Record.md). Owner-authorized W2.3 STL export and combined/split layouts completed. CAD unchanged; see subsystem print record. Main unchanged; physical qualification pending.
