@@ -107,3 +107,6 @@ ChatGPT; base `4ded9c80f7f6c459b7f6de61b701e498b57f4995`. Owner-requested throug
 
 ## W2.6 CAD review — 2026-12-17
 ChatGPT; base `5f0d70ccfab285673e66a0ad2a104d526e61aaa7`. [W2.6](../peripherals/weighing-platform/cad/Weighing_Platform_W2.6.scad) narrows and aligns sensor wire slots and rounds their ends with edge breaks; see subsystem record for checks and pending verification. No STL or shared interface change.
+
+## W2.7 CAD review — 2026-12-17
+ChatGPT; base `f092c7a11a56ffe854de4c0b3311a7f6e2a07701`. Owner-measured 0.66mm individual sensor wires; [W2.7](../peripherals/weighing-platform/cad/Weighing_Platform_W2.7.scad) implements 1.5mm slots and rounded vertical mouth corners. See subsystem record. CAD only; no STL or shared interface change.
