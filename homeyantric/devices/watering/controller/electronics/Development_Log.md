@@ -77,3 +77,9 @@ Base `d4569861d81399d599b6e15f94c05b00c3a4e55c`. B002 R01 photo-derived model (3
 Base `45b7768c6921eb38845aada27bb78342cdec252f`. [Drawing](layouts/L001_R01/Stage1_HX711.svg).
 
 Owner requested HX711 wiring on nominal 50 × 70 mm Stage 1 paired-pad protoboard (L001 R01/B001 R01; E006 cut 48.3 × 70 mm). J1 pins at full-stock column 6 rows 4–7: GND, 3V3, DT GPIO5, SCK GPIO6. Add three insulated jumpers (15,4)→(7,4), (9,6)→(7,6), (9,7)→(7,7), and solder bridge (8,5)↔(7,5). Existing 3V3 feed bridge (9,2)↔(8,2) and GND bus ties (10,23)↔(11,23), (12,23)↔(13,23), (14,23)↔(15,23) must already be installed. Coordinates are component-side full-stock column,row even on mirrored view. Lock notch outward, verify actual pin order and copper continuity. Original E006 net check plus four-net connectivity and separation check passed. No physical test, power-on or firmware change. No C/B/L revision increment: existing E006 connectivity and placement unchanged; B002/L002 and PCB options unaffected.
+
+## 2026-12-18 — Stage 1 connector guides (Codex)
+
+Base `b65726b2ffe027c511d69f460fef60c644b42a6f`.
+
+Added a [verification guide generator](layouts/L001_R01/generate_stage1_guides.py) for J1, J2, J3, J4 and J6. The C001 pin nets and 27 L001 endpoint paths passed digital checks. Removing any single one of the 34 links caused at least one path check to fail. Reviewed portrait exports at 390 px width and with a second renderer. Individual pages matched their sections apart from navigation footers. Checked 64 printable fields, a checkbox save and reload, and 29 internal links in the combined PDF. No physical checks, power tests or firmware changes.

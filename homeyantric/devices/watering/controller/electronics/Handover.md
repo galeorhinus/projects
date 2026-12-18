@@ -34,3 +34,9 @@ Base `d4569861d81399d599b6e15f94c05b00c3a4e55c`. B002 R01 photo-derived model (3
 Base `45b7768c6921eb38845aada27bb78342cdec252f`. [Drawing](layouts/L001_R01/Stage1_HX711.svg).
 
 Owner requested HX711 wiring on nominal 50 × 70 mm Stage 1 paired-pad protoboard (L001 R01/B001 R01; E006 cut 48.3 × 70 mm). J1 pins at full-stock column 6 rows 4–7: GND, 3V3, DT GPIO5, SCK GPIO6. Add three insulated jumpers (15,4)→(7,4), (9,6)→(7,6), (9,7)→(7,7), and solder bridge (8,5)↔(7,5). Existing 3V3 feed bridge (9,2)↔(8,2) and GND bus ties (10,23)↔(11,23), (12,23)↔(13,23), (14,23)↔(15,23) must already be installed. Coordinates are component-side full-stock column,row even on mirrored view. Lock notch outward, verify actual pin order and copper continuity. Original E006 net check plus four-net connectivity and separation check passed. No physical test, power-on or firmware change. No C/B/L revision increment: existing E006 connectivity and placement unchanged; B002/L002 and PCB options unaffected.
+
+## 2026-12-18 — Stage 1 connector guides (Codex)
+
+Base `b65726b2ffe027c511d69f460fef60c644b42a6f`.
+
+Use the [Stage 1 guide generator](layouts/L001_R01/generate_stage1_guides.py) for the owner-selected J1, J2, J3, J4 and J6 verification set. The 15 insulated jumpers and 19 solder bridges passed the digital path checks. Next, disconnect power, remove the carrier and peripherals, discharge C1 and verify the copper and shared J3 paths before the other checks. Probe J6 pin 1 to (20, 2) with the carrier out. Check component fit and current paths before energizing.

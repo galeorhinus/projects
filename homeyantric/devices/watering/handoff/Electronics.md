@@ -69,3 +69,9 @@ E003 mobile review: owner reports successful TapSCAD viewing (2026-12-06). Mobil
 Base `45b7768c6921eb38845aada27bb78342cdec252f`. [Drawing](../controller/electronics/layouts/L001_R01/Stage1_HX711.svg).
 
 Owner requested HX711 wiring on nominal 50 × 70 mm Stage 1 paired-pad protoboard (L001 R01/B001 R01; E006 cut 48.3 × 70 mm). J1 pins at full-stock column 6 rows 4–7: GND, 3V3, DT GPIO5, SCK GPIO6. Add three insulated jumpers (15,4)→(7,4), (9,6)→(7,6), (9,7)→(7,7), and solder bridge (8,5)↔(7,5). Existing 3V3 feed bridge (9,2)↔(8,2) and GND bus ties (10,23)↔(11,23), (12,23)↔(13,23), (14,23)↔(15,23) must already be installed. Coordinates are component-side full-stock column,row even on mirrored view. Lock notch outward, verify actual pin order and copper continuity. Original E006 net check plus four-net connectivity and separation check passed. No physical test, power-on or firmware change. No C/B/L revision increment: existing E006 connectivity and placement unchanged; B002/L002 and PCB options unaffected.
+
+## 2026-12-18 — Stage 1 connector guides (Codex)
+
+Base `b65726b2ffe027c511d69f460fef60c644b42a6f`.
+
+The owner selected J1 scale, J2 servo, J3 power, J4 pump and J6 encoder for [Stage 1 protoboard verification](../controller/electronics/layouts/L001_R01/README.md). The 27 digital endpoint checks passed on L001 R01 with the ESP32 removed from the model. Confirm the actual paired-pad copper and J3 shared wiring first, then the other connectors. J6 ground should reach (20, 2) and can be open to bus 15 until the carrier is fitted. Physical checks remain pending. Interfaces and revision identifiers are unchanged.
