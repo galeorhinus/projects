@@ -1,0 +1,207 @@
+{
+  "id": "C001",
+  "revision": "R02",
+  "status": "provisional_smd_candidate_not_qualified",
+  "extends": "C001 R01",
+  "logical_netlist": "../C001_R01/netlist.json",
+  "notes": [
+    "No logical net, resistor value or external pin assignment changes. U1 represented by socket J10 (left) and J11 (right), antenna up.",
+    "Q1 proposed AO4404B, Q2 proposed S8050 J3Y, D1 proposed SS34B-HF, C1 proposed 470uF/10V polymer. Ratings, sourcing and thermal validation pending.",
+    "All other logical nets preserved. Blank socket pads are intentionally unconnected."
+  ],
+  "physical_pads": {
+    "J10": {
+      "value": "1x22 socket",
+      "footprint": "Connector_PinSocket_2.54mm:PinSocket_1x22_P2.54mm_Vertical",
+      "pins": {
+        "1": "3V3",
+        "4": "IO4",
+        "5": "IO5",
+        "6": "IO6",
+        "7": "IO7",
+        "8": "IO15",
+        "9": "IO16",
+        "10": "IO17",
+        "11": "IO18",
+        "15": "IO9",
+        "21": "V5",
+        "22": "GND"
+      }
+    },
+    "J11": {
+      "value": "1x22 socket",
+      "footprint": "Connector_PinSocket_2.54mm:PinSocket_1x22_P2.54mm_Vertical",
+      "pins": {
+        "1": "GND",
+        "4": "IO1",
+        "17": "IO47",
+        "21": "GND",
+        "22": "GND"
+      }
+    },
+    "J1": {
+      "value": "HX711",
+      "footprint": "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical",
+      "pins": {
+        "1": "GND",
+        "2": "3V3",
+        "3": "IO5",
+        "4": "IO6"
+      }
+    },
+    "J7": {
+      "value": "FLOW",
+      "footprint": "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
+      "pins": {
+        "1": "GND",
+        "2": "V5",
+        "3": "FLOW5"
+      }
+    },
+    "J8": {
+      "value": "PANEL",
+      "footprint": "Connector_JST:JST_XH_B7B-XH-A_1x07_P2.50mm_Vertical",
+      "pins": {
+        "1": "GND",
+        "2": "3V3",
+        "3": "IO1",
+        "4": "IO47",
+        "5": "IO15",
+        "6": "IO16",
+        "7": "IO17"
+      }
+    },
+    "J6": {
+      "value": "ENCODER",
+      "footprint": "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical",
+      "pins": {
+        "1": "GND",
+        "2": "3V3",
+        "3": "IO1",
+        "4": "IO47"
+      }
+    },
+    "J9": {
+      "value": "BUZZER",
+      "footprint": "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+      "pins": {
+        "1": "BUZC",
+        "2": "V5"
+      }
+    },
+    "J2": {
+      "value": "SERVO",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+      "pins": {
+        "1": "GND",
+        "2": "V5",
+        "3": "IO4"
+      }
+    },
+    "J3": {
+      "value": "5V IN",
+      "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal",
+      "pins": {
+        "1": "V5",
+        "2": "GND"
+      }
+    },
+    "J4": {
+      "value": "PUMP",
+      "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal",
+      "pins": {
+        "1": "V5",
+        "2": "DRAIN"
+      }
+    },
+    "H1": {
+      "value": "M2.5 NPTH",
+      "footprint": "MountingHole:MountingHole_2.7mm_M2.5",
+      "pins": {}
+    },
+    "H2": {
+      "value": "M2.5 NPTH",
+      "footprint": "MountingHole:MountingHole_2.7mm_M2.5",
+      "pins": {}
+    },
+    "Q1": {
+      "value": "AO4404B candidate",
+      "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "pins": {
+        "1": "GND",
+        "2": "GND",
+        "3": "GND",
+        "4": "GATE",
+        "5": "DRAIN",
+        "6": "DRAIN",
+        "7": "DRAIN",
+        "8": "DRAIN"
+      }
+    },
+    "Q2": {
+      "value": "S8050 J3Y (B/E/C)",
+      "footprint": "Package_TO_SOT_SMD:SOT-23",
+      "pins": {
+        "1": "BUZB",
+        "2": "GND",
+        "3": "BUZC"
+      }
+    },
+    "C1": {
+      "value": "470uF 10V polymer",
+      "footprint": "Capacitor_Tantalum_SMD:CP_EIA-7343-43_Kemet-X",
+      "pins": {
+        "1": "V5",
+        "2": "GND"
+      }
+    },
+    "D1": {
+      "value": "SS34 SMB",
+      "footprint": "Diode_SMD:D_SMB",
+      "pins": {
+        "1": "V5",
+        "2": "DRAIN"
+      }
+    },
+    "R1": {
+      "value": "220 ohm",
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "pins": {
+        "1": "IO7",
+        "2": "GATE"
+      }
+    },
+    "R2": {
+      "value": "10 kohm",
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "pins": {
+        "1": "GATE",
+        "2": "GND"
+      }
+    },
+    "R3": {
+      "value": "10 kohm",
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "pins": {
+        "1": "FLOW5",
+        "2": "IO9"
+      }
+    },
+    "R4": {
+      "value": "20 kohm",
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "pins": {
+        "1": "IO9",
+        "2": "GND"
+      }
+    },
+    "R5": {
+      "value": "1 kohm",
+      "footprint": "Resistor_SMD:R_0805_2012Metric",
+      "pins": {
+        "1": "IO18",
+        "2": "BUZB"
+      }
+    }
+  }
+}

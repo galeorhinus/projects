@@ -9,6 +9,12 @@
       "status": "proposal_not_built",
       "path": "circuits/C001_R01/README.md",
       "legacy": "E007"
+    },
+    {
+      "id": "C001",
+      "revision": "R02",
+      "status": "provisional_smd_candidate_not_qualified",
+      "path": "circuits/C001_R02/README.md"
     }
   ],
   "boards": [
@@ -26,6 +32,13 @@
       "type": "protoboard",
       "status": "photo_model_unverified",
       "path": "boards/B002_R01/README.md"
+    },
+    {
+      "id": "B003",
+      "revision": "R01",
+      "type": "custom_two_layer_pcb",
+      "status": "digitally_checked_review_not_released",
+      "path": "boards/B003_R01/README.md"
     }
   ],
   "layouts": [
@@ -45,6 +58,14 @@
       "board": "B002 R01",
       "status": "provisional_topology_checked_not_build_ready",
       "path": "layouts/L002_R01/README.md"
+    },
+    {
+      "id": "L003",
+      "revision": "R01",
+      "circuit": "C001 R02",
+      "board": "B003 R01",
+      "status": "pcb_drc_passed_review_not_released",
+      "path": "layouts/L003_R01/README.md"
     }
   ],
   "assemblies": []
