@@ -113,3 +113,6 @@ ChatGPT; base `f092c7a11a56ffe854de4c0b3311a7f6e2a07701`. Owner-measured 0.66mm 
 
 ## W2.7 approved print export — 2026-12-17
 ChatGPT; base `8bda8e0bdedf0f46dbebcbc637469a11318ebdf2`. Owner authorized [STL export](../peripherals/weighing-platform/W2.7_Print_Record.md). Individual and compact/split layouts digitally verified; binaries delivered locally, physical/slicer qualification and repository binary import pending. CAD and main unchanged.
+
+## W2.8 cable clearance — 2026-12-18
+ChatGPT; base `57bf3e7d4a12c17262e9acf871122f4453a41c9c`. Owner reports W2.7 printed well, removed cable-side mushroom post for routing, and approves deletion in [W2.8](../peripherals/weighing-platform/cad/Weighing_Platform_W2.8.scad). CAD-only removal of one post and socket; two affected meshes checked, three remaining latches unchanged. Physical cover retention/load qualification pending; no STL, main or shared interface change.
