@@ -101,3 +101,8 @@ ChatGPT; base `c8bb958cc82e13b07bdd2ebd3381e9b1179e8983`. [Temporary full-rim te
 
 ## L02-T02 chamfered rim fit coupon — 2026-12-18
 ChatGPT; base `134e688234e60b5fa1b0ff1e2f5249a4ff0b5bd0`. Owner approves full-perimeter lead-in and exterior chamfers on [temporary rim test](../peripherals/reservoir-adapter/studies/Integrated_Lid_L01/L02-T02_Chamfered_Rim_Fit_Coupon.scad); nominal seating interface unchanged. Digitally validated print export delivered locally; physical fit pending. No final lid, main, W2 or shared interface change.
+
+
+## L02-T03 R25 rim fit coupon — 2026-12-18
+
+Owner approved nominal top exterior R25 (photo-supported estimate, not precision measurement), inner R22.6 assuming uniform 2.4 wall; bottom R20 unchanged. T02 geometry retained except rim_r=25; top 220×155, envelope 226×161×12, 0.5 clearance per face, 10 mm skirts and all chamfers retained. Source: `studies/Integrated_Lid_L01/L02-T03_R25_Rim_Fit_Coupon.scad`. Local OpenSCAD export and binary mesh check: 3200 triangles, watertight, consistent winding, one component, positive volume 38305.158 mm³, Zmin0. STL SHA256 c72329f1642090f372ee0bba04f8897ae514ba4ca67fbf810d76225db9e3316c. Binary import pending. Physical fit, taper, slicer and load qualification pending; no final lid or shared interface changes.
