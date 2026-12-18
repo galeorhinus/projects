@@ -15,6 +15,12 @@
       "revision": "R02",
       "status": "provisional_smd_candidate_not_qualified",
       "path": "circuits/C001_R02/README.md"
+    },
+    {
+      "id": "C002",
+      "revision": "R01",
+      "status": "selected_architecture_schematic_pending",
+      "path": "circuits/C002_R01/README.md"
     }
   ],
   "boards": [
@@ -39,6 +45,13 @@
       "type": "custom_two_layer_pcb",
       "status": "digitally_checked_review_not_released",
       "path": "boards/B003_R01/README.md"
+    },
+    {
+      "id": "B004",
+      "revision": "R01",
+      "type": "custom_pcb",
+      "status": "reserved_geometry_pending",
+      "path": "boards/B004_R01/README.md"
     }
   ],
   "layouts": [
@@ -66,7 +79,33 @@
       "board": "B003 R01",
       "status": "pcb_drc_passed_review_not_released",
       "path": "layouts/L003_R01/README.md"
+    },
+    {
+      "id": "L004",
+      "revision": "R01",
+      "circuit": "C002 R01",
+      "board": "B004 R01",
+      "status": "reserved_not_routed",
+      "path": "layouts/L004_R01/README.md"
     }
   ],
-  "assemblies": []
+  "assemblies": [],
+  "design_options": [
+    {
+      "name": "5V Design",
+      "circuit": "C001 R02",
+      "board": "B003 R01",
+      "layout": "L003 R01",
+      "status": "existing_custom_pcb_review",
+      "path": "Design_Options.md#5v-design"
+    },
+    {
+      "name": "Variable Voltage Design",
+      "circuit": "C002 R01",
+      "board": "B004 R01",
+      "layout": "L004 R01",
+      "status": "architecture_selected_layout_reserved",
+      "path": "Design_Options.md#variable-voltage-design"
+    }
+  ]
 }
