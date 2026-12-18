@@ -98,3 +98,6 @@ Owner corrects base exterior to 185 long × 122 wide mm (previous 178×122); top
 
 ## L02-T01 rim fit coupon — 2026-12-18
 ChatGPT; base `c8bb958cc82e13b07bdd2ebd3381e9b1179e8983`. [Temporary full-rim test](../peripherals/reservoir-adapter/studies/Integrated_Lid_L01/L02-T01_Rim_Fit_Coupon.scad) uses owner-corrected top dimensions and provisional wall profile; no lid surface, funnel, equipment or retention. Validated STL delivered locally for unloaded fit; final rim, deeper skirt, hydraulic/physical/load qualification pending. See subsystem notes. No main, W2 or shared-interface change.
+
+## L02-T02 chamfered rim fit coupon — 2026-12-18
+ChatGPT; base `134e688234e60b5fa1b0ff1e2f5249a4ff0b5bd0`. Owner approves full-perimeter lead-in and exterior chamfers on [temporary rim test](../peripherals/reservoir-adapter/studies/Integrated_Lid_L01/L02-T02_Chamfered_Rim_Fit_Coupon.scad); nominal seating interface unchanged. Digitally validated print export delivered locally; physical fit pending. No final lid, main, W2 or shared interface change.
