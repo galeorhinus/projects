@@ -62,3 +62,10 @@ E003 mobile review: owner reports successful TapSCAD viewing (2026-12-06). Mobil
 **2026-12-16 — independent electronics design versioning (ChatGPT, base `850812ab189af7ca03a2932df5ff1e12ca014a91`):** [C/B/L/A policy](../controller/electronics/Design_Versioning.md) and [registry](../controller/electronics/Design_Registry.json) established. C001 R01 electrical proposal remains unchanged, B001/L001 map to E005/E006, new B002 photo-derived and L002 reserved for same C001 at target 70 × 50 mm. Legacy E-series paths retained. No physical validation, firmware or shared interface change. Next verify B002 and route L002 independently.
 
 **2026-12-16 — B002/L002 photo-derived design (ChatGPT, base `d4569861d81399d599b6e15f94c05b00c3a4e55c`):** [new board model](../controller/electronics/boards/B002_R01/README.md) and [provisional L002 layout](../controller/electronics/layouts/L002_R01/README.md) for unchanged C001. 48.26 × 68.58 mm proposed cut, 25.4 mm socket spacing, omitted contacts and heavy direct links documented. Nominal topology checked; physical board, fit, power and cut approval pending. No firmware or shared interface change.
+
+
+## 2026-12-18 — Stage 1 HX711 wiring overlay (ChatGPT)
+
+Base `45b7768c6921eb38845aada27bb78342cdec252f`. [Drawing](../controller/electronics/layouts/L001_R01/Stage1_HX711.svg).
+
+Owner requested HX711 wiring on nominal 50 × 70 mm Stage 1 paired-pad protoboard (L001 R01/B001 R01; E006 cut 48.3 × 70 mm). J1 pins at full-stock column 6 rows 4–7: GND, 3V3, DT GPIO5, SCK GPIO6. Add three insulated jumpers (15,4)→(7,4), (9,6)→(7,6), (9,7)→(7,7), and solder bridge (8,5)↔(7,5). Existing 3V3 feed bridge (9,2)↔(8,2) and GND bus ties (10,23)↔(11,23), (12,23)↔(13,23), (14,23)↔(15,23) must already be installed. Coordinates are component-side full-stock column,row even on mirrored view. Lock notch outward, verify actual pin order and copper continuity. Original E006 net check plus four-net connectivity and separation check passed. No physical test, power-on or firmware change. No C/B/L revision increment: existing E006 connectivity and placement unchanged; B002/L002 and PCB options unaffected.
