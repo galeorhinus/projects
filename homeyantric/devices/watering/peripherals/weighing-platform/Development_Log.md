@@ -160,3 +160,8 @@ ChatGPT; base `a7e8ad820b8cd6a585c92f091527c935a03b6802`. Owner requests detacha
 ## W2.9 UA01 R01 retrofit print trial — 2026-12-19
 
 ChatGPT; base `d94e76b06dd8e90b2e5faaa74da1c5d80e80f504`. Owner selected removable external USB-C adapter for existing W2.7 platform. [Print record](W2.9_UA01_R01_Print_Record.md), [CAD](cad/W2.9_UA01_R01_USB_C_Retrofit.scad). Tray/lid, existing +Y M3 joining screw and locating collar, no chassis reprint. Nominal board, lid and lower-chassis nonvolumetric contact checks and mesh validation passed; physical board, screw, floor and plug fit pending. No electrical mapping or qualification. W2.8 preserved; full integrated W2.9 deferred.
+
+
+## W2.9 UA01 R02 rounded retrofit — 2026-12-19
+
+ChatGPT; base `b64db171167dbeba1298af1756e7ed319353ceec`. Owner requested rounded exposed edges. [R02 print record](W2.9_UA01_R02_Print_Record.md), [CAD](cad/W2.9_UA01_R02_USB_C_Retrofit.scad). R3.5 front corners and R0.65 exterior edge rolls; mating brace, mounting and PCB interfaces preserved. Three validated STL exports; nominal contact checks no volumetric overlap. Physical fit and strength pending; no electrical or chassis changes. R01 preserved.
