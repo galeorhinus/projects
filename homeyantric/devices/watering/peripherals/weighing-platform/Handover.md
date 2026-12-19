@@ -187,3 +187,8 @@ ChatGPT; base `be2db00d34d0d995fb3e0ef183a385c9b3d91ad9`. Owner requests socket-
 ## UA01 R04 owner-approved print export — 2026-12-19
 
 ChatGPT; base `08b7ee84b856273f2196d1b3d66dea328111a690`. Owner authorized retrofit STL export. [Print record](W2.9_UA01_R04_Print_Record.md). Three validated binary STLs: tray, lid, 46×68 mm plate. CAD unchanged, no platform STL, physical fit and slicer pending.
+
+
+## UA01 R05 chamfer and reverse lid print trial — 2026-12-19
+
+ChatGPT; base `d554f003d43058d9be20b978910bcb6c8f1850f6`. Owner approves nominal 0.8 mm horizontal chamfers replacing rolls, retaining R3.5 vertical corners, lid exterior-down print. [CAD](cad/W2.9_UA01_R05_USB_C_Retrofit.scad), [print record](W2.9_UA01_R05_Print_Record.md). Three binary meshes validated; nominal contact/plug checks passed. Physical and slicer validation pending; port, fasteners, integrated platform unchanged. R04 retained.
