@@ -177,3 +177,8 @@ ChatGPT; base `92ba6281c64d49d1dd631120c457fa1337a74e0b`. Owner requested close-
 ## W2.9 UA01 R03 two-plane pocket CAD trial — 2026-12-19
 
 ChatGPT; base `a17daaf38d6a6b965a01dc2d721c5fb0ff042b77`. Owner clarified 3 mm front wall, 2 mm larger plastic-overmold recess, close-fit inner shell throat. [CAD trial](cad/W2.9_UA01_R03_USB_C_Retrofit.scad), [record](W2.9_UA01_R03_CAD_Review.md). Nominal 15×8 outer pocket, 9.4×3.7 inner throat (0.15 mm per-side), PCB and pilots moved 0.8 inward; lid pocket updated. Tray/lid digitally closed; nominal contact and plug/sweep checks no volumetric interference. Actual plug and shell measurements/fit pending. CAD only; no STL, no integrated chassis or electrical change.
+
+
+## UA01 R04 / W2.9b socket-head CAD — 2026-12-19
+
+ChatGPT; base `be2db00d34d0d995fb3e0ef183a385c9b3d91ad9`. Owner requests socket-head hardware. [Review](W2.9b_Socket_Head_CAD_Review.md). M3 joint Ø6.2×3.3 cylindrical head recess, M2.5 USB PCB and lid pilots Ø2.1; lids flat bearing, existing adjustable M5 stops unchanged. R04 uses measured 8.95×3.1 shell and 9.25×3.4 throat; full platform port remains W2.9a pending small trial. Five rendered solids closed and consistently wound, R04 nominal clearance checks passed. Actual screw lengths, fit, load and thread strength pending. No STL, previous designs retained.
