@@ -180,3 +180,8 @@ ChatGPT; base `a17daaf38d6a6b965a01dc2d721c5fb0ff042b77`. Owner clarified 3 mm f
 ## UA01 R04 / W2.9b socket-head CAD — 2026-12-19
 
 ChatGPT; base `be2db00d34d0d995fb3e0ef183a385c9b3d91ad9`. Owner requests socket-head hardware. [Review](W2.9b_Socket_Head_CAD_Review.md). M3 joint Ø6.2×3.3 cylindrical head recess, M2.5 USB PCB and lid pilots Ø2.1; lids flat bearing, existing adjustable M5 stops unchanged. R04 uses measured 8.95×3.1 shell and 9.25×3.4 throat; full platform port remains W2.9a pending small trial. Five rendered solids closed and consistently wound, R04 nominal clearance checks passed. Actual screw lengths, fit, load and thread strength pending. No STL, previous designs retained.
+
+
+## UA01 R04 owner-approved print export — 2026-12-19
+
+ChatGPT; base `08b7ee84b856273f2196d1b3d66dea328111a690`. Owner authorized retrofit STL export. [Print record](W2.9_UA01_R04_Print_Record.md). Three validated binary STLs: tray, lid, 46×68 mm plate. CAD unchanged, no platform STL, physical fit and slicer pending.
