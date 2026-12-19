@@ -165,3 +165,8 @@ ChatGPT; base `d94e76b06dd8e90b2e5faaa74da1c5d80e80f504`. Owner selected removab
 ## W2.9 UA01 R02 rounded retrofit — 2026-12-19
 
 ChatGPT; base `b64db171167dbeba1298af1756e7ed319353ceec`. Owner requested rounded exposed edges. [R02 print record](W2.9_UA01_R02_Print_Record.md), [CAD](cad/W2.9_UA01_R02_USB_C_Retrofit.scad). R3.5 front corners and R0.65 exterior edge rolls; mating brace, mounting and PCB interfaces preserved. Three validated STL exports; nominal contact checks no volumetric overlap. Physical fit and strength pending; no electrical or chassis changes. R01 preserved.
+
+
+## W2.9 integrated USB-C CAD review — 2026-12-19
+
+ChatGPT; base `531a1b04dc1ad5eb5d67154b05ea233a6ec9d7db`. Owner requests revised platform. [Review record](W2.9_CAD_Review.md), [CAD](cad/Weighing_Platform_W2.9.scad). Lower recessed, underside-access bay with outward port, upper Ø5 internal wire feed and restored reservoir bearing/lip, HX cover update and new USB cover. Outline and sensor/joint geometry retained. Four solid meshes digitally checked, nominal nonvolumetric board/cover contacts, pod and bearing checks empty; physical fit, strength, electrical and slicer validation pending. No STL, no shared interface change. W2.8 and UA01 R02 preserved.
