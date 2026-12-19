@@ -1,0 +1,22 @@
+Reference,Quantity,Population,Part or function,Footprint,Fit check
+J10,1,Stage 1,1x22 socket,Connector_PinSocket_2.54mm:PinSocket_1x22_P2.54mm_Vertical,"Left female row, 2.54 mm pitch"
+J11,1,Stage 1,1x22 socket,Connector_PinSocket_2.54mm:PinSocket_1x22_P2.54mm_Vertical,"Right female row, 25.40 mm row separation"
+J1,1,Stage 1,HX711,Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,"HX711 scale, 4-way XH"
+J8,1,Optional,PANEL,Connector_JST:JST_XH_B7B-XH-A_1x07_P2.50mm_Vertical,"Panel, 7-way XH"
+J7,1,Optional,FLOW,Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical,"Flow, 3-way XH"
+J6,1,Stage 1,ENCODER,Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,"Encoder, 4-way XH"
+J9,1,Optional,BUZZER,Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,"Buzzer, 2-way XH"
+J2,1,Stage 1,SERVO,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,"Servo 1x3 male, 2.54 mm"
+J3,1,Stage 1,5V IN,TerminalBlock:TerminalBlock_Xinya_XY308-2.54-2P_1x02_P2.54mm_Horizontal,"5 V in, check terminal body and current"
+J4,1,Stage 1,PUMP,TerminalBlock:TerminalBlock_Xinya_XY308-2.54-2P_1x02_P2.54mm_Horizontal,"Pump, check terminal body and current"
+Q1,1,Stage 1,IRLZ34N,Package_TO_SOT_THT:TO-220-3_Horizontal_TabDown,"G D S, fold toward antenna. Insulate tab. Validate 3.3 V drive"
+Q2,1,Optional,S8050,Package_TO_SOT_THT:TO-92_Inline_Wide,Check vendor E B C orientation. Spread leads to 2.54 mm
+C1,1,Stage 1,470 uF 10 V,Capacitor_THT:CP_Radial_D8.0mm_P2.50mm,"Radial, 8 mm diameter, 2.5 mm pitch. Verify height"
+D1,1,Stage 1,1N5822,Diode_THT:D_DO-201AD_P15.24mm_Horizontal,"Band to pad 1. 15.24 mm pitch, 1.6 mm drill"
+R1,1,Stage 1,220 ohm,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,"Axial 6.3 x 2.5 mm, 10.16 mm lead pitch"
+R2,1,Stage 1,10 kohm,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,"Axial 6.3 x 2.5 mm, 10.16 mm lead pitch"
+R3,1,Optional,10 kohm,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,"Axial 6.3 x 2.5 mm, 10.16 mm lead pitch"
+R4,1,Optional,20 kohm,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,"Axial 6.3 x 2.5 mm, 10.16 mm lead pitch"
+R5,1,Optional,1 kohm,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal,"Axial 6.3 x 2.5 mm, 10.16 mm lead pitch"
+U1,1,Stage 1,ESP32-S3 N16R8 44-pin carrier,Plugs into J10 and J11,"Owner supplied. Check antenna, USB and underside components"
+H1 H2,2,Mechanical,Insulated M2.5 fixings,2.7 mm NPTH,Check standoff alignment

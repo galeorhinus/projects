@@ -64,3 +64,7 @@ E003 mobile review: owner reports successful TapSCAD viewing (2026-12-06). Mobil
 **2026-12-16 — B002/L002 photo-derived design (ChatGPT, base `d4569861d81399d599b6e15f94c05b00c3a4e55c`):** [new board model](../controller/electronics/boards/B002_R01/README.md) and [provisional L002 layout](../controller/electronics/layouts/L002_R01/README.md) for unchanged C001. 48.26 × 68.58 mm proposed cut, 25.4 mm socket spacing, omitted contacts and heavy direct links documented. Nominal topology checked; physical board, fit, power and cut approval pending. No firmware or shared interface change.
 
 **2026-12-18 — flow sensor identified (Claude, base `45b7768c`):** owner's sensor is a GREDIA GR-R401 G1/4" (F = 98·Q, about 5880 pulses/L, 0.3–6 L/min, red VCC / black GND / yellow signal), from the label photo. See [Current_Specifications](../controller/electronics/Current_Specifications.md) and the [TODO](TODO.md#flow-sensor). Signal level and output type not yet measured; not wired.
+
+## HAND R01 · 2026-12-19 · Codex
+
+Base `b6cc58440096b4118f4d1082c692aed6cc524654`. [Hand-soldered controller review](../controller/electronics/layouts/L005_R01/README.md). B005 R01 and L005 R01 use the existing C001 R01 5 V circuit. KiCad 10.0.8 ERC (passive pins), DRC, parity and a 64-terminal comparison passed. No physical or firmware tests. Verify fit, cable orientation, protection, load peaks and 3.3 V gate drive before release. No enclosure, firmware, peripheral or shared interface change. Keep separate from B003 and B004.

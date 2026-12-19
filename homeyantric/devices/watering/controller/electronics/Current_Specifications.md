@@ -154,3 +154,7 @@ Base `d4569861d81399d599b6e15f94c05b00c3a4e55c`. B002 R01 photo-derived model (3
 ## 2026-12-18 — flow sensor identified (owner label photo; Claude, base `45b7768c`)
 
 Owner's flow sensor is the **GREDIA GR-R401 G1/4"**: F = 98·Q ±3 % (Hz, Q in L/min), about 5880 pulses/L; working range 0.3–6 L/min; ≤ 0.8 MPa; red VCC, black GND, yellow signal. Same pulse constant as the YF-S401 candidate, so the C001/E006 IO9 input and 10k/20k divider proposal is unchanged. From the label only: supply voltage range, output type (open-collector or push-pull) and high level are not stated and not measured. The pump's about 0.75 L/min at no lift is near the low end of the range. Not wired or tested.
+
+## HAND R01 · 2026-12-19 · Codex
+
+Base `b6cc58440096b4118f4d1082c692aed6cc524654`. [HAND R01](layouts/L005_R01/README.md) adds a 48.2 × 61.5 mm through-hole option with removable J10/J11 sockets at 25.40 mm separation and M2.5 mounts. B005 R01 and L005 R01 use the existing C001 R01 5 V circuit. KiCad 10.0.8 ERC (passive pins), DRC, parity and a 64-terminal comparison passed. No physical or firmware tests. Verify fit, cable orientation, protection, load peaks and 3.3 V gate drive before release. C001 numbered pins take priority over the generic ground-first note. J1/J2/J7/J8 have pin 1 at the top and J3/J4/J6/J9 at the bottom in component view. J9 pin 1 is BUZC. The scale stays on J1. No shared interface change.

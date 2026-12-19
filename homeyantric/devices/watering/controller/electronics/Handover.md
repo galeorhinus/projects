@@ -27,3 +27,7 @@ E003: [selectable 400/830 breadboard visual model](Watering_Breadboard_E003.scad
 ## 2026-12-16 — B002 / L002 provisional layout (ChatGPT)
 
 Base `d4569861d81399d599b6e15f94c05b00c3a4e55c`. B002 R01 photo-derived model (35 core columns × 55 rows; 2.54 mm pitch assumed) and L002 R01 provisional placement/routing on unchanged C001 R01 created. Proposed grid-centered cut 48.26 × 68.58 mm (inside 50 × 70 target; owner acceptance pending), core columns 3–21/rows 2–28. Header columns 5/15, 25.4 mm apart, three buses. Ten unused socket contacts must be physically absent; see layout. Generator logic run: 19 logical nets, 64 terminals, 36 ordinary and 9 heavy links, zero modeled shorts/split nets, unique holes. [Layout and caveats](layouts/L002_R01/README.md). Actual stock topology, board cut/edge copper cleanup, component envelopes, enclosure/connector/termination fit and loaded electrical qualification pending. Not a build drawing; no cutting, build, physical test or firmware/interface change.
+
+## HAND R01 · 2026-12-19 · Codex
+
+Base `b6cc58440096b4118f4d1082c692aed6cc524654`. See [HAND R01](layouts/L005_R01/README.md) for the hand-soldered option. B005 R01 and L005 R01 use the existing C001 R01 5 V circuit. KiCad 10.0.8 ERC (passive pins), DRC, parity and a 64-terminal comparison passed. No physical or firmware tests. Verify fit, cable orientation, protection, load peaks and 3.3 V gate drive before release.

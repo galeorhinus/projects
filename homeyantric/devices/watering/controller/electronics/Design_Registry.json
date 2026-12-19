@@ -26,6 +26,13 @@
       "type": "protoboard",
       "status": "photo_model_unverified",
       "path": "boards/B002_R01/README.md"
+    },
+    {
+      "id": "B005",
+      "revision": "R01",
+      "type": "custom_two_layer_pcb",
+      "status": "review_not_released",
+      "path": "boards/B005_R01/README.md"
     }
   ],
   "layouts": [
@@ -45,6 +52,15 @@
       "board": "B002 R01",
       "status": "provisional_topology_checked_not_build_ready",
       "path": "layouts/L002_R01/README.md"
+    },
+    {
+      "id": "L005",
+      "revision": "R01",
+      "name": "HAND R01",
+      "circuit": "C001 R01",
+      "board": "B005 R01",
+      "status": "digitally_checked_review_not_released",
+      "path": "layouts/L005_R01/README.md"
     }
   ],
   "assemblies": []
