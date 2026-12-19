@@ -46,3 +46,7 @@ Independent prototype uses candidate 26:26 gears, module1.25, centre32.5, extern
 ## Actuator mutual exclusion — 2026-12-09
 
 Owner requires pump and servo never run simultaneously. Selector-equipped controller must keep pump off during repositioning, require valid settled alignment before pumping, and stop pumping before any subsequent move. Servo holding current/power-off retention under wet load not established. This is a requirement for future implementation and verification, not a change to existing simulated RPC or commissioned behavior. See [electronics power implications](../controller/electronics/Current_Specifications.md#2026-12-09--mutually-exclusive-actuator-operation).
+
+
+## USB-C breakout candidate — 2026-12-19
+Owner intends three instances (weighing-platform end, controller scale end, controller power inlet). [Shared component geometry and qualification record](components/USB_C_Breakout_6pin/README.md). Mechanical reference only; existing scale J1 and power J3 electrical assignments unchanged. No pinout, electrical role or current rating approved. Coordinate scale-link and power-port electrical/physical differentiation before connecting or energizing.
