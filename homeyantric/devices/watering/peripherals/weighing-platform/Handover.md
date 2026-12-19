@@ -192,3 +192,8 @@ ChatGPT; base `08b7ee84b856273f2196d1b3d66dea328111a690`. Owner authorized retro
 ## UA01 R05 chamfer and reverse lid print trial — 2026-12-19
 
 ChatGPT; base `d554f003d43058d9be20b978910bcb6c8f1850f6`. Owner approves nominal 0.8 mm horizontal chamfers replacing rolls, retaining R3.5 vertical corners, lid exterior-down print. [CAD](cad/W2.9_UA01_R05_USB_C_Retrofit.scad), [print record](W2.9_UA01_R05_Print_Record.md). Three binary meshes validated; nominal contact/plug checks passed. Physical and slicer validation pending; port, fasteners, integrated platform unchanged. R04 retained.
+
+
+## UA01 R06 screw-free short-pin lid print trial — 2026-12-19
+
+ChatGPT; base `1c16095041148f7c2770d23abf6fe6bbb9606d69`. Owner selects friction-fit lid pins, shortened and strengthened with matching root/socket chamfers. [CAD](cad/W2.9_UA01_R06_USB_C_Retrofit.scad), [print record](W2.9_UA01_R06_Print_Record.md). Ø3.5×2.5 pins, Ø4.3 root, Ø4.4 socket mouth, nominal line-to-line shaft fit. Three meshes validated, nominal clearance checks passed. Reprint tray and lid; actual fit/retention pending. R05 retained, integrated platform unchanged.
