@@ -175,3 +175,8 @@ ChatGPT; base `531a1b04dc1ad5eb5d67154b05ea233a6ec9d7db`. Owner requests revised
 ## W2.9a finished USB-C opening and wire slit — 2026-12-19
 
 ChatGPT; base `92ba6281c64d49d1dd631120c457fa1337a74e0b`. Owner requested close-fit inset port and side-load wiring. [Review record](W2.9a_CAD_Review.md), [CAD](cad/Weighing_Platform_W2.9a.scad). Proposed 9.9 × 4.2 opening, R0.8, 0.35 chamfer, nominal 1.05 recess; removable cover sill completes port. Aligned open-ended 4 mm cable slits in both chassis. Three changed solids digitally validated; nominal contact/clearance checks passed. Actual shell/plug/harness fit and strength pending. CAD only, no STL or electrical changes; W2.9 preserved.
+
+
+## W2.9 UA01 R03 two-plane pocket CAD trial — 2026-12-19
+
+ChatGPT; base `a17daaf38d6a6b965a01dc2d721c5fb0ff042b77`. Owner clarified 3 mm front wall, 2 mm larger plastic-overmold recess, close-fit inner shell throat. [CAD trial](cad/W2.9_UA01_R03_USB_C_Retrofit.scad), [record](W2.9_UA01_R03_CAD_Review.md). Nominal 15×8 outer pocket, 9.4×3.7 inner throat (0.15 mm per-side), PCB and pilots moved 0.8 inward; lid pocket updated. Tray/lid digitally closed; nominal contact and plug/sweep checks no volumetric interference. Actual plug and shell measurements/fit pending. CAD only; no STL, no integrated chassis or electrical change.
