@@ -214,7 +214,7 @@
   SIMHW.on(onLink(SIMHW)); USBHW.on(onLink(USBHW));
 
   /* ============================ ROUTING ============================ */
-  const VIEWS = ['commission', 'lab', 'diagnostics'];
+  const VIEWS = ['commission', 'lab', 'diagnostics', 'weight'];   // weight: js/weight.js, its own WT1 link
   function route() {
     const h = location.hash.slice(1);
     S.view = VIEWS.includes(h) ? h : 'commission';

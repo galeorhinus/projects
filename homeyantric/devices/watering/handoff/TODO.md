@@ -25,7 +25,17 @@ Owner-agreed open items. Started 2026-12-14 (Claude). Tick items off with a date
 - [ ] Find and fix the jug/cap/funnel leak (about 1 g/min, 2026-12-13).
 - [ ] Set the overload stop screws so they clear a full jug by a small gap. They had been shunting load.
 - [ ] Low-water level: run the pump at 12 V with the final reservoir intake until it sucks air. Warn 500 mL above that level.
-- [ ] WT1 Stage B (per-sensor press) and Stage D (corner) tests.
+- [ ] WT1 Stage B (corner press) and Stage D (corner loading) tests on the rebuilt platform. 2026-12-18: the workbench **Weighing** tab labels them by position (front/back, left/right) because the four cells form one bridge and the old sensor numbers were lost in the rebuild. Re-zero and recalibrate under a new platform ID first.
+- [ ] Rebuilt platform (owner, 2026-12-17: platform changed, wires resoldered). Quick read 2026-12-17 (Claude): WT1 streaming at 10 Hz, 0 invalid, 0 saturated, σ about 35 counts, about 34 counts drift in 30 s; reading moved about 20 000 counts between two reads a minute apart (cause not known). Old calibration (factor −345.05, tare 200464) no longer applies. Not yet checked with a known weight.
+- [ ] Weighing UI next steps (discussed 2026-12-18): store the calibration on the weighing board (firmware change and flash approval), water as mL remaining with the low-water line, one-click re-zero with the empty jug in production.
+
+## Flow sensor
+
+Owner's sensor (label photo, 2026-12-18): **GREDIA GR-R401, Water Flow Sensor G1/4"**. F = 98 × Q ±3 % (F in Hz, Q in L/min), so about **5880 pulses per litre (5.88 per mL)**. Working range 0.3–6 L/min; water pressure ≤ 0.8 MPa. Red VCC (+), black GND (−), yellow signal; flow direction arrow on the body. Same pulse constant as the YF-S401 named earlier as the candidate.
+
+- [ ] Measure the signal level at the supply used (5 V): the E006/C001 proposal brings it to IO9 through a 10k/20k divider. Confirm the high level and whether the output is open-collector before connecting it to the ESP32.
+- [ ] Flow range: the pump gave about 0.75 L/min with no lift (about 73 Hz). At the real lift the flow may approach the sensor's 0.3 L/min lower limit, where the ±3 % does not hold. Check at the real head.
+- [ ] Flow tab in the workbench: count pulses (PCNT on IO9) in the valve firmware; calibrate pulses per mL against the weighing platform (weight lost while pumping); add delivered volume to the dose test.
 
 ## Answered 2026-12-14 (owner)
 

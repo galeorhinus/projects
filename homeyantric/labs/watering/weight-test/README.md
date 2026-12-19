@@ -69,6 +69,8 @@ Do not flash automatically. This app uses the default single-app partition table
 
 ## Dashboard
 
+The same dashboard is now also the **Weighing** tab of the calibration workbench (`labs/servo-center/ui/workbench/#weight`), with corner tests labelled by position and the calibration tied to a platform ID. See its README. It uses a byte-for-byte copy of `ui/model.js` (`workbench/js/wt-model.js`); keep the two identical. This page stays as the reference.
+
     python3 -m http.server 8766 --bind 127.0.0.1 --directory ui
 
 Open http://127.0.0.1:8766/ in desktop Chrome or Edge and click **Connect USB**. Use the same host and port every time: the calibration is stored per browser origin.

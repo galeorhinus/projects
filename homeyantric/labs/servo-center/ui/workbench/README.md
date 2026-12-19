@@ -44,6 +44,18 @@ Under **Controller diagnostics**. Works the same in the simulator and over USB.
 - The simulator lets the unheld horn creep slowly while the pump runs (more on the *Large gear backlash* assembly), so drift shows up there too. That creep is a model, not a measurement.
 - **Tests:** `tests/workbench-pump-smoke.py` (simulator) and the pump section of `tests/workbench-usb-smoke.py` (fake VC2 port). Neither opens a device.
 
+## Weighing tab (WT1, 2026-12-18)
+
+The weighing platform's own page (`labs/watering/weight-test/ui`, port 8766) now also lives here as the **Weighing** tab. It talks to the separate weighing ESP32 running WT1 firmware. No firmware change was needed.
+
+- **Own USB link:** **Connect weighing board** opens a second Web Serial port, so the weighing board and the valve board can be connected at the same time. Choosing the valve board here is refused ("This is the valve board"). The header's **Weight** readout shows the live weight (or counts) from every tab.
+- **Calibration belongs to a platform ID.** Enter the platform ID (for example `W2.7-01`). Grams are shown only while that ID matches the stored calibration's. Zeroing a platform with a different ID starts a new calibration and keeps the old one restorable. Change the ID whenever the platform is rebuilt or rewired, so a stale calibration never shows a weight.
+- **Corner press test by position, not sensor number.** The four load cells form one bridge on one HX711 channel; the board cannot tell them apart. The test is a top view of the platform: front left, front right, back left, back right (front = the side facing you). A corner that moves the reading the other way is marked red: its cell is wired in reverse.
+- **Stages** as in the weighing lab: A electrical, B corner press test, C calibrate (zero, known weight, return to zero, linearity), D corner loading (centre plus four corners), E stability. Graph windows of 1, 5 or 15 minutes.
+- **Storage:** `hy.weight.calibration` (+ `.previous`), `hy.weight.session`, `hy.weight.platform` in this browser for this address. The old :8766 page keeps its own `wt1.calibration`; bring one across with a calibration file.
+- **`js/wt-model.js` is a byte-for-byte copy of `labs/watering/weight-test/ui/model.js`** (protocol parsing, statistics, calibration maths, tested by `labs/watering/weight-test/tests/model.test.js`). Change the lab copy and copy it across; the smoke test fails if they differ.
+- **Test:** `tests/workbench-weight-smoke.py` drives the tab against a fake WT1 board (and a fake valve board) in headless Chrome. No device is opened.
+
 ## Files
 
 | File | Purpose | Port to firmware? |
@@ -55,6 +67,8 @@ Under **Controller diagnostics**. Works the same in the simulator and over USB.
 | `js/core.js` | **Controller logic**: calibrated encoder frame, derived targets, standard approach, settle detection, iterative positioning, learning, profile schema | **Yes**. This is the algorithm reference |
 | `js/charts.js` | Small dependency-free SVG chart helper | No |
 | `js/app.js` | UI wiring for commissioning, lab and diagnostics | No |
+| `js/wt-model.js` | WT1 protocol, statistics and calibration maths; copy of the weighing lab's `model.js` | No |
+| `js/weight.js` | Weighing tab: its own WT1 Web Serial link and UI | No |
 
 
 Open `index.html` in any modern browser. No build step and no server. Fonts load from Google Fonts when online and fall back to system fonts offline.

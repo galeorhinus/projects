@@ -19,6 +19,7 @@
     <a href="#commission" data-view="commission">Product commissioning</a>
     <a href="#lab" data-view="lab">Design laboratory</a>
     <a href="#diagnostics" data-view="diagnostics">Controller diagnostics</a>
+    <a href="#weight" data-view="weight">Weighing</a>
   </nav>
   <div class="status">
     <label class="ro"><small>Hardware</small><select id="hwMode" aria-label="Hardware"><option value="sim">Simulator</option><option value="usb">USB · real valve (VC1/VC2)</option></select></label>
@@ -29,6 +30,7 @@
     <span class="ro"><small>PWM</small><b class="k-cmd" id="hPwm">—</b></span>
     <span class="ro"><small>Encoder</small><b class="k-meas" id="hEnc">—</b></span>
     <span class="ro pump" id="hPumpWrap" data-s="off" title="Pump output (GPIO7). Refused while the servo pulse is on; any move or Disable PWM stops it."><small>Pump</small><b id="hPump">Off</b></span>
+    <span class="ro wthead" id="hWtWrap" data-s="off" title="Weighing board (WT1), its own USB link. Connect it in the Weighing tab."><small>Weight</small><b id="hWt">—</b></span>
     <label class="ro simsel"><small>Sim assembly</small><select id="simVariant" aria-label="Simulated assembly variant"></select></label>
     <label class="ro simsel"><small>Sim speed</small><select id="simSpeed" aria-label="Simulation speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="12">12×</option><option value="40">40×</option></select></label>
     <button class="btn danger" id="disableBtn" title="Stop PWM output and the pump, and cancel any running task">Disable PWM</button>
@@ -404,6 +406,147 @@
       <pre class="json" id="gJson"></pre></div>
   </div>
 </section>
+<!-- ======================= WEIGHING ======================= -->
+<section class="view" id="view-weight" hidden>
+  <div class="labhead">
+    <nav class="subtabs" id="wStages">
+      <button data-ws="a" class="on">A · Electrical</button>
+      <button data-ws="b">B · Corner press test</button>
+      <button data-ws="c">C · Calibrate</button>
+      <button data-ws="d">D · Corner loading</button>
+      <button data-ws="e">E · Stability</button>
+    </nav>
+    <div class="row gap wrap">
+      <span class="pill" id="wPill" data-s="disconnected">Weighing board not connected</span>
+      <button class="btn sm primary" id="wLink">Connect weighing board</button>
+      <span class="link-err" id="wErr" role="status"></span>
+    </div>
+  </div>
+  <p class="working">The weighing platform has its own ESP32 running WT1 firmware and its own USB link, so it can be connected at the same time as the valve board. Bench use only: small known weights, no filled reservoir until the platform is mechanically qualified.</p>
+
+  <div class="grid2 e">
+    <div class="panel">
+      <h3>Weight <span class="tag" id="wBadge">Not connected</span></h3>
+      <div class="wbig"><b id="wValue">—</b><small id="wSub">&nbsp;</small></div>
+      <div class="row gap wrap">
+        <label class="fld"><small>Platform ID · the calibration belongs to this platform</small><input class="k-edit" id="wPlatform" placeholder="e.g. W2.7-01" autocomplete="off"></label>
+        <button class="btn" data-wcmd="tare" disabled title="5 s capture with the platform empty and still">Zero (5 s)</button>
+      </div>
+      <p class="note">Change the platform ID whenever the platform is rebuilt or rewired. Weights are shown only while the ID matches the stored calibration, so a rebuilt platform never shows a stale weight.</p>
+      <dl class="kv" id="wReadouts"></dl>
+    </div>
+    <div class="panel">
+      <div class="row gap wrap between" style="margin-top:0">
+        <span class="seg" id="wMode"><button data-m="raw" class="on">Raw counts</button><button data-m="weight">Weight</button></span>
+        <span class="seg" id="wWin"><button data-w="60" class="on">1 min</button><button data-w="300">5 min</button><button data-w="900">15 min</button></span>
+      </div>
+      <div class="fig h220" id="wGraph"></div>
+      <p class="note">Grey: each conversion. Blue: the device's moving average. Red bands: saturated conversions.</p>
+      <div class="scroll"><table class="t"><thead><tr><th>Window</th><th class="n">Min</th><th class="n">Max</th><th class="n">Mean</th><th class="n">Std dev</th><th class="n">Peak-to-peak</th><th class="n">n</th><th>Timeouts / invalid / sat.</th></tr></thead>
+        <tbody id="wStatsBody"><tr id="wStatsRow"><td colspan="8">No samples yet.</td></tr></tbody></table></div>
+      <p class="note">Statistics use settled, unsaturated conversions in the graph window. Counters are device totals since boot or Clear counters.</p>
+    </div>
+  </div>
+  <p class="inline-msg" id="wMsg" role="status"></p>
+  <div class="panel wcap" id="wCap" hidden><div class="row gap between" style="margin:0"><b id="wCapText"></b><button class="btn sm" id="wCapCancel">Cancel</button></div><div class="progress"><i id="wCapBar"></i></div></div>
+
+  <div class="panel" data-wstage="a">
+    <h3>A · Electrical check <span class="muted">platform empty</span></h3>
+    <ol class="checks">
+      <li>Before power: ESP32 on USB only, pump and servo disconnected. At the HX711, the four red load-cell wires go one each to A−, E−, E+ and A+; B+ and B− stay open.</li>
+      <li>With USB power, measure VCC–GND at the HX711 and E+ to E− (meter readings, not assumptions).</li>
+      <li>Leave the platform empty and still, then record a 10 s snapshot.</li>
+    </ol>
+    <div class="form">
+      <label class="fld"><small>VCC measured</small><span class="inp"><input class="k-edit num" id="wVcc" type="number" step="0.001"><span class="unit">V</span></span></label>
+      <label class="fld"><small>E+ to E− measured</small><span class="inp"><input class="k-edit num" id="wExc" type="number" step="0.001"><span class="unit">V</span></span></label>
+    </div>
+    <div class="row gap"><button class="btn primary" data-wcmd="snapshot" disabled>Record 10 s snapshot</button></div>
+    <ul class="wchecks" id="wChecks"></ul>
+    <div class="scroll"><table class="t"><thead><tr><th>Time</th><th>Platform</th><th>VCC / Exc V</th><th class="n">Rate Hz</th><th class="n">Mean raw</th><th class="n">Std dev</th><th class="n">P-P</th><th class="n">n</th><th>Timeouts / invalid / sat.</th></tr></thead><tbody id="wSnapRows"></tbody></table></div>
+    <p class="note">Observations for the operator, not a pass/fail qualification. Expected rate is about 10 Hz with the HX711 RATE pin low (80 Hz if high).</p>
+  </div>
+
+  <div class="panel" data-wstage="b" hidden>
+    <h3>B · Corner press test <span class="muted">is every load cell wired the same way round?</span></h3>
+    <p>The four load cells are wired into one bridge, so the board only ever sees their combined total and cannot tell them apart. This test presses one corner at a time and checks that each corner moves the total the same way. Stand so the <b>front</b> of the platform faces you and keep that orientation for every test. Each test takes 13 s: 3 s hands off, 5 s gentle press on that corner, 5 s released.</p>
+    <div class="plat" aria-label="Platform, top view">
+      <button class="btn" data-press="bl" style="grid-area:bl" disabled><b>Back left</b><span>not tested</span></button>
+      <button class="btn" data-press="br" style="grid-area:br" disabled><b>Back right</b><span>not tested</span></button>
+      <i class="plat-c" style="grid-area:c">Top view</i>
+      <button class="btn" data-press="fl" style="grid-area:fl" disabled><b>Front left</b><span>not tested</span></button>
+      <button class="btn" data-press="fr" style="grid-area:fr" disabled><b>Front right</b><span>not tested</span></button>
+      <small class="plat-front">Front · the side facing you</small>
+    </div>
+    <p id="wAgreement" class="banner info"></p>
+    <div class="scroll"><table class="t"><thead><tr><th>Corner</th><th>Time</th><th class="n">Baseline</th><th class="n">Δ peak, counts</th><th>Direction</th><th>Return residual</th><th>Clear of noise</th></tr></thead><tbody id="wPressRows"></tbody></table></div>
+    <p class="note">Results are kept for the platform ID set above.</p>
+  </div>
+
+  <div class="panel" data-wstage="c" hidden>
+    <h3>C · Calibrate <span class="muted">zero, known weight, check</span></h3>
+    <ol class="checks">
+      <li>Set the platform ID above. Empty platform, hands off: <b>Zero (5 s)</b>.</li>
+      <li>Place a known weight at the centre, enter its mass, then <b>Capture calibration point</b>. The first point sets counts per gram (either sign).</li>
+      <li>Remove it and <b>Check return to zero</b>.</li>
+      <li>Optionally repeat with other known weights to check linearity; adopt the least-squares factor only if you choose to.</li>
+    </ol>
+    <div class="row gap wrap">
+      <button class="btn" data-wcmd="tare" disabled>Zero (5 s)</button>
+      <label class="fld"><small>Known weight</small><span class="inp"><input class="k-edit num" id="wKnown" type="number" min="1" step="0.1" style="width:120px"><span class="unit">g</span></span></label>
+      <button class="btn primary" data-wcmd="point" disabled>Capture calibration point (5 s)</button>
+      <button class="btn" data-wcmd="zero" disabled>Check return to zero (5 s)</button>
+      <button class="btn" id="wUseFit" disabled>Use least-squares factor</button>
+    </div>
+    <p id="wLinearity" class="banner info"></p>
+    <div class="scroll"><table class="t"><thead><tr><th>Time</th><th>Kind</th><th class="n">Known g</th><th class="n">Δ counts</th><th class="n">Reading g</th><th class="n">Error g (active)</th><th class="n">Error g (fit)</th><th class="n">Std dev counts</th></tr></thead><tbody id="wCalRows"></tbody></table></div>
+  </div>
+
+  <div class="panel" data-wstage="d" hidden>
+    <h3>D · Corner loading <span class="muted">one known weight moved around a calibrated platform</span></h3>
+    <p>Use the same weight for every position. Place it, let it settle, then click where it is. Repeat positions to see repeatability.</p>
+    <label class="fld" style="max-width:200px"><small>Weight</small><span class="inp"><input class="k-edit num" id="wCornerKnown" type="number" min="1" step="0.1"><span class="unit">g</span></span></label>
+    <div class="plat" aria-label="Platform, top view">
+      <button class="btn" data-corner="bl" style="grid-area:bl" disabled><b>Back left</b><span>not measured</span></button>
+      <button class="btn" data-corner="br" style="grid-area:br" disabled><b>Back right</b><span>not measured</span></button>
+      <button class="btn" data-corner="center" style="grid-area:c" disabled><b>Centre</b><span>not measured</span></button>
+      <button class="btn" data-corner="fl" style="grid-area:fl" disabled><b>Front left</b><span>not measured</span></button>
+      <button class="btn" data-corner="fr" style="grid-area:fr" disabled><b>Front right</b><span>not measured</span></button>
+      <small class="plat-front">Front · the side facing you</small>
+    </div>
+    <p id="wCornerSummary" class="finding"></p>
+    <div class="scroll"><table class="t"><thead><tr><th>Position</th><th class="n">Captures</th><th class="n">Mean g</th><th class="n">Repeat range g</th><th class="n">vs centre g</th><th class="n">vs centre %</th><th class="n">vs known g</th></tr></thead><tbody id="wCornerRows"></tbody></table></div>
+    <p class="note">Only captures under the current calibration of this platform are shown.</p>
+  </div>
+
+  <div class="panel" data-wstage="e" hidden>
+    <h3>E · Stability <span class="muted">zero drift or constant-load creep</span></h3>
+    <div class="form">
+      <label class="fld"><small>Condition</small><select class="k-edit" id="wStabMode"><option value="unloaded">Unloaded (zero drift)</option><option value="load">Constant load (creep)</option></select></label>
+      <label class="fld"><small>Load</small><span class="inp"><input class="k-edit num" id="wStabLoad" type="number" min="0" step="0.1"><span class="unit">g</span></span></label>
+      <label class="fld"><small>Duration</small><select class="k-edit" id="wStabDur"><option value="60">1 min</option><option value="300">5 min</option><option value="900" selected>15 min</option><option value="1800">30 min</option><option value="3600">60 min</option><option value="0">Until stopped</option></select></label>
+    </div>
+    <div class="row gap"><button class="btn primary" id="wStabStart" disabled>Start</button><button class="btn" id="wStabStop" disabled>Stop and record</button><span class="inline-msg" id="wStabLive"></span></div>
+    <div class="scroll"><table class="t"><thead><tr><th>Start</th><th>Condition</th><th>Duration</th><th>Start→end change</th><th>Slope / min</th><th>Std dev</th><th>P-P</th><th class="n">Timeouts</th></tr></thead><tbody id="wStabRows"></tbody></table></div>
+    <p class="note">For constant load, place the weight before starting; the first 10 s becomes the reference, so the change approximates creep after placement. Keep the bench undisturbed and note the temperature. For overnight runs use tools/wt1_log.py in the weight-test lab.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Recording, device and calibration files</h3>
+    <div class="row gap wrap">
+      <button class="btn" id="wRecord" disabled>Start recording</button><button class="btn sm" id="wCsv" disabled>Export CSV</button>
+      <button class="btn sm" id="wSession">Export session JSON</button><button class="btn sm" id="wNewSession">New session</button>
+      <label class="fld"><small>Averaging</small><select class="k-edit" id="wAvg" disabled><option>1</option><option>2</option><option>4</option><option>5</option><option selected>10</option><option>16</option><option>20</option><option>32</option><option>64</option></select></label>
+      <button class="btn sm" id="wRestart" disabled>Restart ADC</button><button class="btn sm" id="wClearCounters" disabled>Clear counters</button>
+    </div>
+    <div class="row gap wrap">
+      <button class="btn sm" id="wSaveCal">Save calibration file</button>
+      <label class="btn sm wfile">Load calibration file<input id="wLoadCal" type="file" accept="application/json,.json"></label>
+      <button class="btn sm" id="wRestorePrev">Restore previous</button><button class="btn sm" id="wClearCal">Clear calibration</button>
+    </div>
+    <p class="note">The calibration is kept in this browser for this address (127.0.0.1:8765), separate from the old weighing page at :8766; load a calibration file to bring one across. Reconnecting or restarting the weighing board never changes it. It is never declared qualified here: overload stops, sensor retention, stability and the printed structure's load rating are separate gates.</p>
+  </div>
+</section>
 </main>
 
 <script src="js/sim.js"></script>
@@ -411,5 +554,7 @@
 <script src="js/core.js"></script>
 <script src="js/charts.js"></script>
 <script src="js/app.js"></script>
+<script src="js/wt-model.js"></script>
+<script src="js/weight.js"></script>
 </body>
 </html>
