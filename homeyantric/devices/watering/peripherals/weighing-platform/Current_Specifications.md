@@ -165,3 +165,8 @@ ChatGPT; base `b64db171167dbeba1298af1756e7ed319353ceec`. Owner requested rounde
 ## W2.9 integrated USB-C CAD review — 2026-12-19
 
 ChatGPT; base `531a1b04dc1ad5eb5d67154b05ea233a6ec9d7db`. Owner requests revised platform. [Review record](W2.9_CAD_Review.md), [CAD](cad/Weighing_Platform_W2.9.scad). Lower recessed, underside-access bay with outward port, upper Ø5 internal wire feed and restored reservoir bearing/lip, HX cover update and new USB cover. Outline and sensor/joint geometry retained. Four solid meshes digitally checked, nominal nonvolumetric board/cover contacts, pod and bearing checks empty; physical fit, strength, electrical and slicer validation pending. No STL, no shared interface change. W2.8 and UA01 R02 preserved.
+
+
+## W2.9a finished USB-C opening and wire slit — 2026-12-19
+
+ChatGPT; base `92ba6281c64d49d1dd631120c457fa1337a74e0b`. Owner requested close-fit inset port and side-load wiring. [Review record](W2.9a_CAD_Review.md), [CAD](cad/Weighing_Platform_W2.9a.scad). Proposed 9.9 × 4.2 opening, R0.8, 0.35 chamfer, nominal 1.05 recess; removable cover sill completes port. Aligned open-ended 4 mm cable slits in both chassis. Three changed solids digitally validated; nominal contact/clearance checks passed. Actual shell/plug/harness fit and strength pending. CAD only, no STL or electrical changes; W2.9 preserved.
