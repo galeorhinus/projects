@@ -152,3 +152,8 @@ ChatGPT; base `57bf3e7d4a12c17262e9acf871122f4453a41c9c`. Owner reports W2.7 pri
 ## W2.9 proposed USB-C scale connector — 2026-12-19
 
 ChatGPT; base `a7e8ad820b8cd6a585c92f091527c935a03b6802`. Owner requests detachable breakout on scale and mating controller port (separate controller power port). [W2.9 design brief](W2.9_USB_C_Proposal.md): preferred recessed +Y lower-chassis bay, keep upper HX711 well and W2.8 latch removal; preserve outline and load path if practical. [Shared component](https://github.com/galeorhinus/projects/blob/b6cc58440096b4118f4d1082c692aed6cc524654/homeyantric/devices/watering/docs/components/USB_C_Breakout_6pin/README.md) recorded on main. No W2.9 CAD, STL, pinout, electrical, fit or load qualification; pending owner choice and component measurements. W2.8 remains active CAD and W2.7 reported print preserved.
+
+
+## W2.9 UA01 R01 retrofit print trial — 2026-12-19
+
+ChatGPT; base `d94e76b06dd8e90b2e5faaa74da1c5d80e80f504`. Owner selected removable external USB-C adapter for existing W2.7 platform. [Print record](W2.9_UA01_R01_Print_Record.md), [CAD](cad/W2.9_UA01_R01_USB_C_Retrofit.scad). Tray/lid, existing +Y M3 joining screw and locating collar, no chassis reprint. Nominal board, lid and lower-chassis nonvolumetric contact checks and mesh validation passed; physical board, screw, floor and plug fit pending. No electrical mapping or qualification. W2.8 preserved; full integrated W2.9 deferred.
