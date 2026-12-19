@@ -171,7 +171,8 @@
   function linkLabels(on) {
     $('linkPill').dataset.s = on ? 'connected' : 'disconnected';
     $('linkPill').textContent = on ? (sim.hw ? 'Connected · USB VC1' : 'Connected · SIM ttyACM0') : 'Disconnected';
-    $('linkBtn').textContent = on ? (sim.hw ? 'Disconnect USB' : 'Disconnect simulator') : (sim.hw ? 'Connect USB' : 'Connect simulator');
+    $('linkBtn').textContent = on ? (sim.hw ? 'Disconnect valve USB' : 'Disconnect simulator') : (sim.hw ? 'Connect valve USB' : 'Connect simulator');
+    document.body.dataset.valve = on ? 'on' : '';   // the Weighing tab hides the valve link controls while it is off
     $('linkBtn').classList.toggle('primary', !on);
     $('hwMode').disabled = on;
   }

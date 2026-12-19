@@ -22,17 +22,17 @@
     <a href="#weight" data-view="weight">Weighing</a>
   </nav>
   <div class="status">
-    <label class="ro"><small>Hardware</small><select id="hwMode" aria-label="Hardware"><option value="sim">Simulator</option><option value="usb">USB · real valve (VC1/VC2)</option></select></label>
-    <span class="pill" id="linkPill" data-s="disconnected">Disconnected</span>
-    <button class="btn sm" id="linkBtn">Connect simulator</button>
-    <span class="link-err" id="linkErr" role="status"></span>
-    <span class="pill" id="statePill" data-s="disconnected">No link</span>
-    <span class="ro"><small>PWM</small><b class="k-cmd" id="hPwm">—</b></span>
-    <span class="ro"><small>Encoder</small><b class="k-meas" id="hEnc">—</b></span>
-    <span class="ro pump" id="hPumpWrap" data-s="off" title="Pump output (GPIO7). Refused while the servo pulse is on; any move or Disable PWM stops it."><small>Pump</small><b id="hPump">Off</b></span>
+    <label class="ro valvelink"><small>Valve hardware</small><select id="hwMode" aria-label="Hardware"><option value="sim">Simulator</option><option value="usb">USB · real valve (VC1/VC2)</option></select></label>
+    <span class="pill valvelink" id="linkPill" data-s="disconnected">Disconnected</span>
+    <button class="btn sm valvelink" id="linkBtn">Connect simulator</button>
+    <span class="link-err valvelink" id="linkErr" role="status"></span>
+    <span class="pill valvelink" id="statePill" data-s="disconnected">No link</span>
+    <span class="ro valvelink"><small>PWM</small><b class="k-cmd" id="hPwm">—</b></span>
+    <span class="ro valvelink"><small>Encoder</small><b class="k-meas" id="hEnc">—</b></span>
+    <span class="ro pump valvelink" id="hPumpWrap" data-s="off" title="Pump output (GPIO7). Refused while the servo pulse is on; any move or Disable PWM stops it."><small>Pump</small><b id="hPump">Off</b></span>
     <span class="ro wthead" id="hWtWrap" data-s="off" title="Weighing board (WT1), its own USB link. Connect it in the Weighing tab."><small>Weight</small><b id="hWt">—</b></span>
-    <label class="ro simsel"><small>Sim assembly</small><select id="simVariant" aria-label="Simulated assembly variant"></select></label>
-    <label class="ro simsel"><small>Sim speed</small><select id="simSpeed" aria-label="Simulation speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="12">12×</option><option value="40">40×</option></select></label>
+    <label class="ro simsel valvelink"><small>Sim assembly</small><select id="simVariant" aria-label="Simulated assembly variant"></select></label>
+    <label class="ro simsel valvelink"><small>Sim speed</small><select id="simSpeed" aria-label="Simulation speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="12">12×</option><option value="40">40×</option></select></label>
     <button class="btn danger" id="disableBtn" title="Stop PWM output and the pump, and cancel any running task">Disable PWM</button>
   </div>
 </header>

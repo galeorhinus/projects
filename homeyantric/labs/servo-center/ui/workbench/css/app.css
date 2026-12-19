@@ -281,3 +281,4 @@ body:not([data-hw="usb"]) .hwonly{display:none}
 .wfile{display:inline-flex;align-items:center;position:relative;overflow:hidden}
 .wfile input{position:absolute;inset:0;opacity:0;cursor:pointer}
 body[data-view=weight] .simbar{display:none}
+body[data-view=weight]:not([data-valve=on]) .valvelink{display:none}

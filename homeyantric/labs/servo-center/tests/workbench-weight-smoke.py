@@ -87,8 +87,17 @@ PROBE = r"""<script>
       by('wLink').click();
       await wait(() => /valve board/.test(by('wErr').textContent), 6000, () => 'VC1 refusal: ' + by('wErr').textContent);
       if (W.link.open) fail('stayed connected to the valve board');
-      // 2. The weighing board connects; the old platform's calibration shows counts only.
+      // 1b. The valve link controls are hidden here while the valve is off, and the
+      //     valve link (header) recognises the weighing board and points to this tab.
+      if (by('linkBtn').offsetParent !== null || by('hwMode').offsetParent !== null) fail('valve link controls shown on the Weighing tab');
+      if (by('disableBtn').offsetParent === null) fail('Disable PWM hidden');
       firmware = 'WT1';
+      by('hwMode').value = 'usb'; by('hwMode').onchange({ target: by('hwMode') });
+      by('linkBtn').click();
+      await wait(() => /weighing board \(WT1\)/.test(by('linkErr').textContent), 12000, () => 'valve link WT1 message: ' + by('linkErr').textContent);
+      if (window.__bench.USBHW.open) fail('valve link stayed open on the weighing board');
+      log.push('valve link on WT1 → ' + by('linkErr').textContent.slice(0, 40));
+      // 2. The weighing board connects; the old platform's calibration shows counts only.
       by('wLink').click();
       await wait(() => W.link.open && /Connected/.test(by('wPill').textContent), 6000, () => 'connect: ' + by('wErr').textContent);
       await wait(() => /Calibration is for W1.4-01/.test(by('wBadge').textContent), 3000, () => 'stale-cal badge: ' + by('wBadge').textContent);
@@ -171,6 +180,6 @@ with tempfile.TemporaryDirectory() as tmp:
     if not check or check.group(1) != "passed":
         print("FAIL", check.group(1) if check else "no result (page did not finish)", file=sys.stderr)
         sys.exit(1)
-    print("PASS weighing tab: model in sync, valve board refused, stale calibration hidden, corner press test by position flags the reversed cell, calibrate, platform change hides grams, corner loading, graph")
+    print("PASS weighing tab: model in sync, valve board refused, valve link hidden here and refuses the weighing board, stale calibration hidden, corner press test by position flags the reversed cell, calibrate, platform change hides grams, corner loading, graph")
     if logline:
         print("  ", logline.group(1).replace("&amp;", "&").replace("&gt;", ">"))
