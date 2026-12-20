@@ -92,3 +92,9 @@ Base `8e015f62d1e03d05819ac5e802b29e41089baef7`. Owner reports J1 at column 12 r
 | J6 | (30,4–7) | (26,3), (16,3), (26,6), (26,19) |
 
 C1 +/− (28,12)/(29,12); Q1 G/D/S (30,15–17); D1 K/A (29,20)/(29,24). Next J2 continuity and isolation before soldering, all power disconnected and carrier removed. Existing power gates remain unchanged. Stage 2 connector installation deferred. Documentation only; no design revision.
+
+## 2026-12-20 — preferred electronics implementation naming (ChatGPT)
+
+Base `35439ec79784d00894a0155f88cafc89c3825b72`. Owner approved PB (stock protoboard), HA (factory-fabricated PCB for hand assembly), FA (factory-assembled PCB), with descriptive three-letter technology codes and numeric Rnn revisions. [Naming policy](Design_Versioning.md) and [registry](Design_Registry.json) preserve old C/B/L IDs and paths. Active physical build is **PB-PPD-R01** (C-WTR-R01 / B-PPD-R01; C001 R01 / B001 R01 / L001 R01). PB-FHG-R01 is the separate L002 provisional layout. HA-THT-R01 is the HAND R01 through-hole digital review (L005); FA-MIX-R01 is the complete factory PCBA option on the mixed-technology compact PCB review (L003). C002/B004/L004 variable-voltage reservation has no preferred implementation code yet. No review branch merged, no hardware or design revision changed, no new tests.
+
+Resume PB-PPD-R01 physical assembly using the [canonical electronics handoff](../../handoff/Electronics.md#2026-12-19--confirmed-physical-coordinate-offset-chatgpt) (confirmed column +6 / row +1 translation). J1 installed; J2 next, then remaining Stage 1 connectors and individual subsystem tests per existing safety gates; Stage 2 connectors deferred.

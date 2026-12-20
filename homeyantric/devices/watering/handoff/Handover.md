@@ -88,3 +88,5 @@ Codex, 2026-12-06: [five-profile build results](../../../docs/validation/Product
 
 
 **USB-C breakout candidate — ChatGPT, 2026-12-19, base `9b55d77eff9f113802bc6f2f293246bf3f8d65e6`:** owner requests three instances. [Component record and reference CAD](../docs/components/USB_C_Breakout_6pin/README.md) added; actual width caliper-confirmed, remaining dimensions listing/photo-derived or provisional. Scale and power roles not qualified. W2.9 mechanical concept tracked independently on weighing platform review branch; no released mechanical, electrical or firmware changes.
+
+**Electronics naming — ChatGPT, 2026-12-20, base `35439ec79784d00894a0155f88cafc89c3825b72`:** owner approved PB/HA/FA descriptive implementation identifiers. [Policy](../controller/electronics/Design_Versioning.md), [registry](../controller/electronics/Design_Registry.json), [electronics handoff](Electronics.md). The current physical build is PB-PPD-R01 (legacy L001 R01); manufactured PCB reviews remain separate. No design, geometry, firmware, shared interface or qualification change.

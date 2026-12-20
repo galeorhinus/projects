@@ -1,4 +1,6 @@
-# B001 R01 — paired-pad protoboard
+# B-PPD-R01 — paired-pad protoboard
+
+Legacy technical key: B001 R01. See [naming policy](../../Design_Versioning.md).
 
 Nominal stock outline 90 × 70 mm (landscape), from 7 × 9 cm silkscreen. E005 photograph-derived model: 34 columns × 24 rows at nominal 2.54 mm pitch, three two-hole pads between most bus strips, 14 pairs per row, bus columns 8/15/22/29, single square edge pads and 12 large top holes. Exact outline, underside connectivity, hole dimensions and edge contacts remain unverified. No stock-board change.
 

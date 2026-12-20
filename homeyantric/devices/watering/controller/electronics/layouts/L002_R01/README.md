@@ -1,4 +1,6 @@
-# L002 R01 — C001 R01 on B002 R01
+# PB-FHG-R01 — five-hole grouped-pad protoboard implementation
+
+Legacy technical key: L002 R01; C001 R01 on B002 R01. See [naming policy](../../Design_Versioning.md).
 
 Status: **provisional, topology-checked only, not a build drawing**. References [C001 R01](../../circuits/C001_R01/README.md) and [B002 R01](../../boards/B002_R01/README.md). Base `d4569861d81399d599b6e15f94c05b00c3a4e55c`. Same electrical components, netlist and connector pin assignments; no firmware changes.
 

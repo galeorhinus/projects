@@ -1,4 +1,6 @@
-# C001 R01 — integrated watering controller circuit
+# C-WTR-R01 — integrated watering controller circuit
+
+Legacy technical key: C001 R01. See [naming policy](../../Design_Versioning.md).
 
 Status: existing E007/E006 v7 proposal, not built/qualified as a combined controller. Registered 2026-12-16; no circuit change. Source snapshot: `850812ab189af7ca03a2932df5ff1e12ca014a91`.
 

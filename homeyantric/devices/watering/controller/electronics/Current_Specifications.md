@@ -154,3 +154,7 @@ Base `d4569861d81399d599b6e15f94c05b00c3a4e55c`. B002 R01 photo-derived model (3
 ## 2026-12-18 — flow sensor identified (owner label photo; Claude, base `45b7768c`)
 
 Owner's flow sensor is the **GREDIA GR-R401 G1/4"**: F = 98·Q ±3 % (Hz, Q in L/min), about 5880 pulses/L; working range 0.3–6 L/min; ≤ 0.8 MPa; red VCC, black GND, yellow signal. Same pulse constant as the YF-S401 candidate, so the C001/E006 IO9 input and 10k/20k divider proposal is unchanged. From the label only: supply voltage range, output type (open-collector or push-pull) and high level are not stated and not measured. The pump's about 0.75 L/min at no lift is near the low end of the range. Not wired or tested.
+
+## 2026-12-20 — electronics naming
+
+Use the [preferred PB/HA/FA implementation names and numeric revisions](Design_Versioning.md) and [registry](Design_Registry.json). PB-PPD-R01 denotes the active L001 physical build; PB-FHG-R01 denotes the separate L002 layout. HA-THT-R01 and FA-MIX-R01 are separate, unreleased PCB review designs. This identification-only change does not alter the electrical specification, connector assignments or qualification state. See the [canonical handoff](../../handoff/Electronics.md) for actual physical assembly status and translated coordinates.

@@ -1,4 +1,6 @@
-# B002 R01 — five-hole grouped-pad protoboard
+# B-FHG-R01 — five-hole grouped-pad protoboard
+
+Legacy technical key: B002 R01. See [naming policy](../../Design_Versioning.md).
 
 Registered 2026-12-16 from owner's two listing screenshots. Nominal stock size 100 × 150 mm; advertised double-sided. Photo shows six banks of horizontal five-hole connected pads separated by five interior longitudinal bus strips; edge pad/rail topology, bus continuity and exact count/pitch need confirmation on actual hardware. Nominal 2.54 mm pitch is an assumption until measured. If confirmed, repeating bank-plus-bus pitch is 15.24 mm. Do not assume electrical continuity through plating or that any edge holes join a bus without checking. Record actual thickness, hole/rail dimensions, complete grid, edge geometry and both-side continuity before generating the authoritative board model. Five-hole rows differ electrically from B001's paired pads; do not reuse B001 coordinates or net checker topology.
 
