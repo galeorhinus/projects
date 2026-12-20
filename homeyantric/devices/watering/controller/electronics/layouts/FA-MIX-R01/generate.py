@@ -7,7 +7,7 @@ HERE=Path(__file__).resolve().parent
 OUT=Path(sys.argv[1]) if len(sys.argv)>1 else HERE
 OUT.mkdir(parents=True,exist_ok=True)
 source=HERE/'c001.json'
-if not source.exists(): source=HERE/'../../circuits/C001_R01/netlist.json'
+if not source.exists(): source=HERE/'../../circuits/C-WTR-R01/netlist.json'
 src=json.loads(source.read_text())
 W,H=45,58.5
 OFF=(50,50)
@@ -255,7 +255,7 @@ for x,y in [(3.7,54.3),(41.3,5)]:
 b.BuildConnectivity()
 try:p.ZONE_FILLER(b).Fill(b.Zones())
 except Exception as e:print('zone:',e)
-p.SaveBoard(str(OUT/'Watering_B003_R01.kicad_pcb'),b)
+p.SaveBoard(str(OUT/'FA-MIX-R01.kicad_pcb'),b)
 geom={r:{k:v for k,v in d.items() if k!='fp'} for r,d in fplist.items()}
 for r,d in fplist.items():
  box=d['fp'].GetBoundingBox(False,False);geom[r]['bbox']=[p.ToMM(box.GetX())-OFF[0],p.ToMM(box.GetY())-OFF[1],p.ToMM(box.GetWidth()),p.ToMM(box.GetHeight())]

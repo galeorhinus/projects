@@ -7,7 +7,7 @@ headers in columns 10 and 20 (25.4 mm apart), pin 1 in row 2, antenna up, USB
 down, straddling bus strip 15. Parts on top, wire links and solder bridges on
 the bottom. The script checks every net before drawing.
 
-Usage: python3 Watering_Protoboard_E006.py out.svg [all|front|back]
+Usage: python3 PB-PPD-R01.py out.svg [all|front|back]
 """
 import sys
 
