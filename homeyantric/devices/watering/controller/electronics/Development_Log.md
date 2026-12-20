@@ -74,3 +74,7 @@ Base `d4569861d81399d599b6e15f94c05b00c3a4e55c`. B002 R01 photo-derived model (3
 ## 2026-12-19 — physical L001 assembly checkpoint
 
 Owner reports Stage 1 and Stage 2 wiring completed, only J1 HX711 connector installed. Remaining Stage 1 connector installation and subsystem checks are next; Stage 2 connectors deferred. Physical columns are drawing columns +6. No full continuity or powered validation confirmed. See [canonical electronics handoff](../../handoff/Electronics.md) for exact pin order, guide branch, safety gates, pump measurements and separate PCB work. Documentation only; base `b6cc58440096b4118f4d1082c692aed6cc524654`.
+
+## 2026-12-19 — L001 Stage 1 connector verification plan (ChatGPT)
+
+Base `62d6c60387d2030bfbcd161408694f7d8d0a6a4a`. Verified E006 and C001 sources against the existing Stage 1 guide revision `6144e57f`; recorded translated connector pads, continuity endpoints, shared rail/power gates, J6 isolated ground nuance and existing lab firmware limitations in [canonical handoff](../../handoff/Electronics.md#2026-12-19--l001-stage-1-connector-verification-plan-chatgpt). Owner-reported wiring milestone unchanged. Start J2 unpowered, verify J3 before actuator power; Stage 2 connectors deferred. Prior WT1 bench calibration is not a physical L001 test. No circuit, layout, firmware or shared-interface changes; no new physical results.
