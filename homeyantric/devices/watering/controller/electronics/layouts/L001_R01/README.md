@@ -5,3 +5,7 @@ Status: existing E006 v7 proposed layout, not independently built or powered. Ex
 [Layout generator](../../Watering_Protoboard_E006.py), [assembly PDF](../../Watering_Protoboard_E006.pdf), [front](../../Watering_Protoboard_E006_front.svg), [mirrored back](../../Watering_Protoboard_E006_back.svg), [overview](../../Watering_Protoboard_E006_all.svg), [PDF generator](../../Watering_Protoboard_E006_pdf.py). Existing files stay at original paths.
 
 Inherited cut: columns 6–24, 19 columns, nominal 48.3 × 70 mm; ESP32 headers columns 10/20, pin 1 row 2; 25.4 mm row separation. Bus 8=3V3, 15=GND, 22=V5. Preserve existing layout and its validation limits. The legacy checker tests connectivity using assumed topology; not rerun in this naming checkpoint. Check physical copper, cut edges, high-current conductors, clearances, mounting and power before build. No physical validation claimed.
+
+## 2026-12-19 — physical L001 assembly checkpoint
+
+Owner reports Stage 1 and Stage 2 wiring completed, only J1 HX711 connector installed. Remaining Stage 1 connector installation and subsystem checks are next; Stage 2 connectors deferred. Physical columns are drawing columns +6. No full continuity or powered validation confirmed. See [canonical electronics handoff](../../../../handoff/Electronics.md) for exact pin order, guide branch, safety gates, pump measurements and separate PCB work. Documentation only; base `b6cc58440096b4118f4d1082c692aed6cc524654`.
