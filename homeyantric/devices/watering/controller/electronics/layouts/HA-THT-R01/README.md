@@ -1,9 +1,11 @@
-# HomeYantric watering controller · HAND R01 · 5 V
+# HA-THT-R01 — HomeYantric watering controller · 5 V (legacy HAND R01)
+
+Legacy technical key: L005 R01.
 
 Codex · 2026-12-19 · base b6cc58440096b4118f4d1082c692aed6cc524654  
 C001 R01 · B005 R01 · L005 R01 · digital review only
 
-Open HAND_R01.kicad_pro in KiCad 10 with the standard footprint libraries installed. Keep the schematic, board, local Watering symbols and library tables together. The editable KiCad files are the design sources. These files have no assembly release. No Gerbers, pick-and-place package or order are included. The PDF review and bare-board renders accompany the downloadable review ZIP. Use the 1:1 hole pattern on page 3 for dry fitting. Check the printed 50 mm bar first.
+Open HA-THT-R01.kicad_pro in KiCad 10 with the standard footprint libraries installed. Keep the schematic, board, local Watering symbols and library tables together. The editable KiCad files are the design sources. These files have no assembly release. No Gerbers, pick-and-place package or order are included. The PDF review and bare-board renders accompany the downloadable review ZIP. Use the 1:1 hole pattern on page 3 for dry fitting. Check the printed 50 mm bar first.
 
 ## Board choices
 
@@ -39,3 +41,5 @@ Use numbered pads. Pin 1 is square. The board follows the C001 R01 netlist even 
 KiCad 10.0.8 schematic ERC returned zero warnings and errors. Passive pin types check connectivity only. DRC with zone refill, all track errors and schematic parity returned zero violations, unconnected items and mismatches. No design-specific exclusions. Standard ignored checks are reported in erc.txt and drc.json. The source-to-schematic-to-PCB comparison passed for 64 terminals on 19 nets plus 27 individually isolated socket contacts. It checked 91 plated component holes and three nonplated holes, excluding the signal via.
 
 To repeat, run `/usr/bin/python3 verify.py` with KiCad 10 pcbnew and kicad-cli available. This refreshes Hole_map.csv and reports. It reads the bundled c001.json or the repository circuit file. Compare any edits to the latest source before release. The through-hole design is independent of the existing B003 surface-mount review and B004 variable-voltage work.
+
+Naming migration: the project/board filename is now the preferred implementation identifier. Existing PCB copper, silkscreen and historical DRC/ERC report contents remain unchanged; original names printed in the board and reports denote the same R01 review.

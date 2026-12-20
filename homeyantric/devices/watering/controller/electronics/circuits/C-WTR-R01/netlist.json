@@ -4,8 +4,8 @@
   "status": "proposal_not_built",
   "source_commit": "850812ab189af7ca03a2932df5ff1e12ca014a91",
   "source_files": [
-    "Watering_Schematic_E007.py",
-    "Watering_Protoboard_E006.py"
+    "C-WTR-R01.py",
+    "PB-PPD-R01.py"
   ],
   "net_aliases": {
     "+5V": "V5",

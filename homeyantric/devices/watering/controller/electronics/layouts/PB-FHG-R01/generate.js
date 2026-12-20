@@ -68,6 +68,6 @@ function make(board,layout,circuit){
  const wireCsv="id,type,net,from_col,from_row,to_col,to_row,from_terminal,to_terminal\n"+wires.map((q,i)=>[i+1,q.type,q.net,...q.a,...q.b,q.from||"",q.to||""].join(",")).join("\n")+"\n";
  return {wires,result,boardSvg,frontSvg:view(false),backSvg:view(true),desc,wireCsv};
 }
-const out=make(read('../../boards/B002_R01/model.json'),read('placement.json'),read('../../circuits/C001_R01/netlist.json'));
-for(const [name,data] of Object.entries({'../../boards/B002_R01/stock.svg':out.boardSvg,'front.svg':out.frontSvg,'back.svg':out.backSvg,'wires.csv':out.wireCsv,'validation.json':JSON.stringify(out.result,null,2)+'\n'}))fs.writeFileSync(path.join(dir,name),data);
+const out=make(read('../../boards/B-FHG-R01/model.json'),read('placement.json'),read('../../circuits/C-WTR-R01/netlist.json'));
+for(const [name,data] of Object.entries({'../../boards/B-FHG-R01/stock.svg':out.boardSvg,'front.svg':out.frontSvg,'back.svg':out.backSvg,'wires.csv':out.wireCsv,'validation.json':JSON.stringify(out.result,null,2)+'\n'}))fs.writeFileSync(path.join(dir,name),data);
 console.log(out.result);
