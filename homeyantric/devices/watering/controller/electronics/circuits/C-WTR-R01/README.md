@@ -4,7 +4,7 @@ Legacy technical key: C001 R01. See [naming policy](../../Design_Versioning.md).
 
 Status: existing E007/E006 v7 proposal, not built/qualified as a combined controller. Registered 2026-12-16; no circuit change. Source snapshot: `850812ab189af7ca03a2932df5ff1e12ca014a91`.
 
-- [Original E007 schematic source](../../Watering_Schematic_E007.py) and [PDF](../../Watering_Schematic_E007.pdf); [PDF generator](../../Watering_Schematic_E007_pdf.py).
+- [Original E007 schematic source](../../C-WTR-R01.py) and [PDF](../../C-WTR-R01.pdf); [PDF generator](../../C-WTR-R01_pdf.py).
 - [Logical netlist](netlist.json): extracted from E006 PARTS and E007 U1 terminal definitions; normalizes +5V to V5 and FLOW to FLOW5. Contains no hole positions. Original electrical source retained; reconcile any discrepancy explicitly before revising. Values from E007. No new schematic render.
 - [Existing specifications](../../Current_Specifications.md) contain component and GPIO details, including E006 v7 connector decisions. Board-specific column notes in E007 are inherited from L001, not circuit requirements.
 

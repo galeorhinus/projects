@@ -7,7 +7,7 @@
       "id": "C001",
       "revision": "R01",
       "status": "proposal_not_built",
-      "path": "circuits/C001_R01/README.md",
+      "path": "circuits/C-WTR-R01/README.md",
       "legacy": "E007",
       "preferred_id": "C-WTR-R01"
     }
@@ -18,7 +18,7 @@
       "revision": "R01",
       "type": "protoboard",
       "status": "photo_derived",
-      "path": "boards/B001_R01/README.md",
+      "path": "boards/B-PPD-R01/README.md",
       "legacy": "E005",
       "preferred_id": "B-PPD-R01"
     },
@@ -27,7 +27,7 @@
       "revision": "R01",
       "type": "protoboard",
       "status": "photo_model_unverified",
-      "path": "boards/B002_R01/README.md",
+      "path": "boards/B-FHG-R01/README.md",
       "preferred_id": "B-FHG-R01"
     }
   ],
@@ -38,7 +38,7 @@
       "circuit": "C001 R01",
       "board": "B001 R01",
       "status": "physical_assembly_in_progress_owner_reported_not_qualified",
-      "path": "layouts/L001_R01/README.md",
+      "path": "layouts/PB-PPD-R01/README.md",
       "legacy": "E006",
       "preferred_id": "PB-PPD-R01"
     },
@@ -48,7 +48,7 @@
       "circuit": "C001 R01",
       "board": "B002 R01",
       "status": "provisional_topology_checked_not_build_ready",
-      "path": "layouts/L002_R01/README.md",
+      "path": "layouts/PB-FHG-R01/README.md",
       "preferred_id": "PB-FHG-R01"
     }
   ],
@@ -65,8 +65,10 @@
       "status": "digitally_checked_review_not_released",
       "assembly_scope": "hand_assembly_through_hole",
       "branch": "watering/hand-r01",
-      "commit": "22f798c1eff02b4b246a62aa607aeec402cdf87c",
-      "path": "layouts/L005_R01/README.md"
+      "commit": "08a995f8a325312bf168c14b0be7a98b390c26a4",
+      "path": "layouts/HA-THT-R01/README.md",
+      "pre_migration_commit": "22f798c1eff02b4b246a62aa607aeec402cdf87c",
+      "pre_migration_path": "layouts/L005_R01/README.md"
     },
     {
       "preferred_id": "FA-MIX-R01",
@@ -78,8 +80,10 @@
       "status": "pcb_drc_passed_review_not_released",
       "assembly_scope": "complete_factory_pcba_option; bare and partial options also documented on same board",
       "branch": "watering/b003-r01-pcb-review",
-      "commit": "17c83f5922482c28b119ffa5b38390e69b491d32",
-      "path": "layouts/L003_R01/README.md"
+      "commit": "1249100279c684d4d4643bb268ebeef60c910a32",
+      "path": "layouts/FA-MIX-R01/README.md",
+      "pre_migration_commit": "17c83f5922482c28b119ffa5b38390e69b491d32",
+      "pre_migration_path": "layouts/L003_R01/README.md"
     },
     {
       "preferred_id": null,
@@ -90,8 +94,21 @@
       "status": "reserved_not_routed",
       "assembly_scope": "not_yet_defined",
       "branch": "watering/power-design-options",
-      "commit": "91f82f9318fac50bada377e7b77b16b229b87d8d",
-      "path": "layouts/L004_R01/README.md"
+      "commit": "b5d76ef051bee4448a90c0e9d1c878034224b7e9",
+      "path": "layouts/L004_R01/README.md",
+      "pre_migration_commit": "91f82f9318fac50bada377e7b77b16b229b87d8d",
+      "pre_migration_path": "layouts/L004_R01/README.md"
+    }
+  ],
+  "reference_guides": [
+    {
+      "implementation": "PB-PPD-R01",
+      "branch": "watering/l001-stage1-hx711",
+      "commit": "284e5a927483d3edc5bf008ebcca999a1d4fd51f",
+      "path": "layouts/PB-PPD-R01/generate_stage1_guides.py",
+      "pre_migration_commit": "6144e57f7554e54bd5af2affc6879a1586708c64",
+      "pre_migration_path": "layouts/L001_R01/generate_stage1_guides.py",
+      "status": "digitally_checked_reference_not_physical_qualification"
     }
   ]
 }

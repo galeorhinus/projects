@@ -8,4 +8,4 @@ Owner intends a 70 × 50 mm cut for a second controller. The cut is part of L002
 
 ## Photo-derived model — 2026-12-16
 
-[Model](model.json) and [stock drawing with candidate cut](stock.svg). Counted 55 rows in the listing image; core has 35 columns (six banks × five holes + five bus columns). Nominal grid pitch 2.54 mm; origin is a drawing approximation only. Edge pads omitted from usable core; not assigned electrically. Verify on physical board before cutting. Generator resides in [L002](../../layouts/L002_R01/generate.js).
+[Model](model.json) and [stock drawing with candidate cut](stock.svg). Counted 55 rows in the listing image; core has 35 columns (six banks × five holes + five bus columns). Nominal grid pitch 2.54 mm; origin is a drawing approximation only. Edge pads omitted from usable core; not assigned electrically. Verify on physical board before cutting. Generator resides in [L002](../../layouts/PB-FHG-R01/generate.js).
