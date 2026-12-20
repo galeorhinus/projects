@@ -78,3 +78,17 @@ Owner reports Stage 1 and Stage 2 wiring completed, only J1 HX711 connector inst
 ## 2026-12-19 — L001 Stage 1 connector verification plan (ChatGPT)
 
 Base `62d6c60387d2030bfbcd161408694f7d8d0a6a4a`. Verified E006 and C001 sources against the existing Stage 1 guide revision `6144e57f`; recorded translated connector pads, continuity endpoints, shared rail/power gates, J6 isolated ground nuance and existing lab firmware limitations in [canonical handoff](../../handoff/Electronics.md#2026-12-19--l001-stage-1-connector-verification-plan-chatgpt). Owner-reported wiring milestone unchanged. Start J2 unpowered, verify J3 before actuator power; Stage 2 connectors deferred. Prior WT1 bench calibration is not a physical L001 test. No circuit, layout, firmware or shared-interface changes; no new physical results.
+
+## 2026-12-19 — confirmed physical coordinate offset (ChatGPT)
+
+Base `8e015f62d1e03d05819ac5e802b29e41089baef7`. Owner reports J1 at column 12 rows 5–8 and confirms spot checks of ESP32 sockets (columns 16/26, rows 3–24), R1 (18,9–13) and R2 (20,13–17). Physical labels = E006 drawing columns +6, rows +1. This supersedes ALL earlier physical row coordinates in this handoff and verification plan (add one to those rows, not to original drawing columns again). Original E006 source unchanged. Owner reports ESP32 and two resistors installed, J1 installed; other component population not confirmed, wiring previously reported complete. Prior tests reportedly worked, scope unspecified; no new electrical continuity or powered qualification inferred.
+
+| Connector | Physical pads in pin order | Unpowered endpoints in same order |
+| --- | --- | --- |
+| J1 | (12,5–8) | GND/3V3/IO5/IO6 |
+| J2 | (12,10–12) | (21,10), (28,13), (16,6) |
+| J3 | (30,8–9) | (16,23), (16,24) |
+| J4 | (30,21–22) | (28,21), (30,16) |
+| J6 | (30,4–7) | (26,3), (16,3), (26,6), (26,19) |
+
+C1 +/− (28,12)/(29,12); Q1 G/D/S (30,15–17); D1 K/A (29,20)/(29,24). Next J2 continuity and isolation before soldering, all power disconnected and carrier removed. Existing power gates remain unchanged. Stage 2 connector installation deferred. Documentation only; no design revision.

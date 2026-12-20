@@ -89,3 +89,17 @@ Base `62d6c60387d2030bfbcd161408694f7d8d0a6a4a`. Owner reconfirmed the preceding
 J2 installation/continuity first at owner's requested starting point; J3 shared rail checks are mandatory before actuator power. With all power and loads disconnected, ESP32 removed and C1 discharged, verify three rails isolated, C1 polarity (+ at 28,11; - at 29,11), and no adjacent connector shorts. J6 GND reaches the upper-right ESP32 GND socket, not necessarily the ground bus with carrier removed; verify continuity to common ground with carrier fitted and power off. J4 switched return must not be grounded; verify Q1 G/D/S (30,14/15/16), R1 220 ohm IO7-to-gate, R2 10 kohm gate-to-source, D1 cathode/band (29,19) to 5V and anode (29,23) to drain. Check component identity, heavy links and actual copper; no 12 V input. USB-only for sensor tests; external current-limited nominal 5 V for actuator supply, no simultaneous USB and J3 unless actual isolation is verified (E006 has no added backfeed diode). Check power rails before connecting loads.
 
 Firmware source review: standalone servo-center GPIO4/50 Hz can exercise an unloaded servo without encoder, pump option disabled; VC2 servo HOLD requires encoder tracking, so do not use that command for a J2-only test. VC2 pump GPIO7 commands work without encoder; verify boot/reset OFF and dummy load before actual pump, measure VDS, supply sag and heating at real load. H024 sensor-only IO1/47, 100 kHz, 0x36; WT1 DT5/SCK6. Confirm installed image and obtain approval before flashing. Keep actuators physically disconnected during sensor tests and never move servo and run pump together. Prior WT1 physical calibration/overnight tests on separate bench board are recorded in [validation](../../../labs/watering/weight-test/VALIDATION.md); not evidence of J1/L001 operation. H024 bench results likewise not L001 qualification. Stage 2 connectors remain deferred. No new physical test, build, flash, design revision or interface change. Next: owner reports J2 continuity and J3 rail results before power; record measurements as received.
+
+## 2026-12-19 — confirmed physical coordinate offset (ChatGPT)
+
+Base `8e015f62d1e03d05819ac5e802b29e41089baef7`. Owner reports J1 at column 12 rows 5–8 and confirms spot checks of ESP32 sockets (columns 16/26, rows 3–24), R1 (18,9–13) and R2 (20,13–17). Physical labels = E006 drawing columns +6, rows +1. This supersedes ALL earlier physical row coordinates in this handoff and verification plan (add one to those rows, not to original drawing columns again). Original E006 source unchanged. Owner reports ESP32 and two resistors installed, J1 installed; other component population not confirmed, wiring previously reported complete. Prior tests reportedly worked, scope unspecified; no new electrical continuity or powered qualification inferred.
+
+| Connector | Physical pads in pin order | Unpowered endpoints in same order |
+| --- | --- | --- |
+| J1 | (12,5–8) | GND/3V3/IO5/IO6 |
+| J2 | (12,10–12) | (21,10), (28,13), (16,6) |
+| J3 | (30,8–9) | (16,23), (16,24) |
+| J4 | (30,21–22) | (28,21), (30,16) |
+| J6 | (30,4–7) | (26,3), (16,3), (26,6), (26,19) |
+
+C1 +/− (28,12)/(29,12); Q1 G/D/S (30,15–17); D1 K/A (29,20)/(29,24). Next J2 continuity and isolation before soldering, all power disconnected and carrier removed. Existing power gates remain unchanged. Stage 2 connector installation deferred. Documentation only; no design revision.
