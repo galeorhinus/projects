@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build the E007 schematic PDF page HTML (US Letter, landscape) from the block SVGs.
 
-Usage: python3 Watering_Schematic_E007.py svgdir
-       python3 Watering_Schematic_E007_pdf.py svgdir out.html   (then print to PDF with Chromium)
+Usage: python3 C-WTR-R01.py svgdir
+       python3 C-WTR-R01_pdf.py svgdir out.html   (then print to PDF with Chromium)
 """
 import os, sys
 

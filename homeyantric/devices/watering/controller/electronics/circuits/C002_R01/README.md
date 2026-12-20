@@ -1,6 +1,6 @@
 # C002 R01 — Variable Voltage Design (architecture selected; not a schematic)
 
-2026-12-18 | Owner selected TI TPS552892 and independent design ID (not a revision of C001). Base C001 R02 / B003 R01 / L003 R01 at 17c83f5922482c28b119ffa5b38390e69b491d32. Source [5V circuit pin map](../C001_R02/netlist.json); do not overwrite or relabel its actual nets.
+2026-12-18 | Owner selected TI TPS552892 and independent design ID (not a revision of C001). Base C001 R02 / B003 R01 / L003 R01 at 17c83f5922482c28b119ffa5b38390e69b491d32. Source [5V circuit pin map](../C-WTR-R02/netlist.json); do not overwrite or relabel its actual nets.
 
 ## Proposed architecture
 

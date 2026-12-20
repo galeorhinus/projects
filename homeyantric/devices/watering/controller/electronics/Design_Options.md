@@ -4,7 +4,7 @@ Owner decision, 2026-12-18. Maintain both independent choices in parallel, not a
 
 | Option | Circuit | Bare board | Layout | Status |
 | --- | --- | --- | --- | --- |
-| 5V Design | [C001 R02](circuits/C001_R02/README.md) | [B003 R01](boards/B003_R01/README.md) | [L003 R01](layouts/L003_R01/README.md) | Existing editable routed review, PCB DRC passed (not qualified) |
+| 5V Design | [C001 R02](circuits/C-WTR-R02/README.md) | [B003 R01](boards/B-CMP-R01/README.md) | [L003 R01](layouts/FA-MIX-R01/README.md) | Existing editable routed review, PCB DRC passed (not qualified) |
 | Variable Voltage Design | [C002 R01](circuits/C002_R01/README.md) | [B004 R01](boards/B004_R01/README.md) | [L004 R01](layouts/L004_R01/README.md) | Architecture selected; schematic, board geometry and routing pending |
 
 ## 5V Design

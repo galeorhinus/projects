@@ -3,7 +3,7 @@
   "revision": "R02",
   "status": "provisional_smd_candidate_not_qualified",
   "extends": "C001 R01",
-  "logical_netlist": "../C001_R01/netlist.json",
+  "logical_netlist": "../C-WTR-R01/netlist.json",
   "notes": [
     "No logical net, resistor value or external pin assignment changes. U1 represented by socket J10 (left) and J11 (right), antenna up.",
     "Q1 proposed AO4404B, Q2 proposed S8050 J3Y, D1 proposed SS34B-HF, C1 proposed 470uF/10V polymer. Ratings, sourcing and thermal validation pending.",
