@@ -2,15 +2,15 @@
 """Focused HX711 wiring overlay for unchanged paired-pad Stage 1 (L001 R01).
 
 Run from any directory:
-  python generate_stage1_hx711.py [output.svg] [path/to/Watering_Protoboard_E006.py]
+  python generate_stage1_hx711.py [output.svg] [path/to/PB-PPD-R01.py]
 Reads canonical original E006 layout; checks original net and selected subset.
 """
 import importlib.util, sys, html
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
-source = Path(sys.argv[2]) if len(sys.argv) > 2 else here.parent.parent/'Watering_Protoboard_E006.py'
-if not source.exists(): source = here/'Watering_Protoboard_E006.py'
+source = Path(sys.argv[2]) if len(sys.argv) > 2 else here.parent.parent/'PB-PPD-R01.py'
+if not source.exists(): source = here/'PB-PPD-R01.py'
 spec = importlib.util.spec_from_file_location('base',source)
 L = importlib.util.module_from_spec(spec); spec.loader.exec_module(L)
 L.check()                       # validate original complete proposed net graph

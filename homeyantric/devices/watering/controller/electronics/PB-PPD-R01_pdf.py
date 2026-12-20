@@ -4,7 +4,7 @@
 Page 1: board at 1:1 (2.54 mm pitch) with scale checks.
 Page 2: whole drawing scaled to fit.
 Pages 3+: build tables generated from the same design data.
-Usage: python3 Watering_Protoboard_E006_pdf.py Watering_Protoboard_E006.py out.html, then print to PDF (Letter) with Chromium
+Usage: python3 PB-PPD-R01_pdf.py PB-PPD-R01.py out.html, then print to PDF (Letter) with Chromium
 """
 import importlib.util, sys, html
 

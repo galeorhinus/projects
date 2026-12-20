@@ -11,9 +11,9 @@ from reportlab.pdfbase.ttfonts import TTFont
 import fitz
 D=Path(__file__).resolve().parent
 def arg(i,p):return Path(sys.argv[i]) if len(sys.argv)>i else D/p
-spec=importlib.util.spec_from_file_location('layout',arg(1,'../../Watering_Protoboard_E006.py'))
+spec=importlib.util.spec_from_file_location('layout',arg(1,'../../PB-PPD-R01.py'))
 L=importlib.util.module_from_spec(spec);spec.loader.exec_module(L)
-netlist=json.loads(arg(2,'../../circuits/C001_R01/netlist.json').read_text())['components']
+netlist=json.loads(arg(2,'../../circuits/C-WTR-R01/netlist.json').read_text())['components']
 out=arg(3,'stage1_exports');out.mkdir(parents=True,exist_ok=True)
 L.check()
 # Numbers follow the one-based WIRE and BRIDGE indices in E006 v7.

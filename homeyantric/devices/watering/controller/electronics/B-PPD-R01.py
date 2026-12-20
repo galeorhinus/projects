@@ -2,7 +2,7 @@
 """Paired-pad protoboard (owner's 7 x 9 cm board), top view, rendered to SVG.
 
 Counted from the owner's photo (2026-12-15). Columns 1-34 left to right,
-rows 1-24 top to bottom, 2.54 mm pitch. Usage: python3 Protoboard_7x9_E005.py out.svg
+rows 1-24 top to bottom, 2.54 mm pitch. Usage: python3 B-PPD-R01.py out.svg
 """
 import sys
 

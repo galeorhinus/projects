@@ -7,8 +7,9 @@
       "id": "C001",
       "revision": "R01",
       "status": "proposal_not_built",
-      "path": "circuits/C001_R01/README.md",
-      "legacy": "E007"
+      "path": "circuits/C-WTR-R01/README.md",
+      "legacy": "E007",
+      "preferred_id": "C-WTR-R01"
     }
   ],
   "boards": [
@@ -17,15 +18,17 @@
       "revision": "R01",
       "type": "protoboard",
       "status": "photo_derived",
-      "path": "boards/B001_R01/README.md",
-      "legacy": "E005"
+      "path": "boards/B-PPD-R01/README.md",
+      "legacy": "E005",
+      "preferred_id": "B-PPD-R01"
     },
     {
       "id": "B002",
       "revision": "R01",
       "type": "protoboard",
       "status": "photo_model_unverified",
-      "path": "boards/B002_R01/README.md"
+      "path": "boards/B-FHG-R01/README.md",
+      "preferred_id": "B-FHG-R01"
     }
   ],
   "layouts": [
@@ -35,8 +38,9 @@
       "circuit": "C001 R01",
       "board": "B001 R01",
       "status": "proposal_not_built",
-      "path": "layouts/L001_R01/README.md",
-      "legacy": "E006"
+      "path": "layouts/PB-PPD-R01/README.md",
+      "legacy": "E006",
+      "preferred_id": "PB-PPD-R01"
     },
     {
       "id": "L002",
@@ -44,7 +48,8 @@
       "circuit": "C001 R01",
       "board": "B002 R01",
       "status": "provisional_topology_checked_not_build_ready",
-      "path": "layouts/L002_R01/README.md"
+      "path": "layouts/PB-FHG-R01/README.md",
+      "preferred_id": "PB-FHG-R01"
     }
   ],
   "assemblies": []

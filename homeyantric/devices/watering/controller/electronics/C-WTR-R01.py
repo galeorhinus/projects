@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """E007 - schematic of the E006 controller board, one SVG per block.
 
-Nets match Watering_Protoboard_E006.py (proposal v7). Needs schemdraw
-(pip install schemdraw). Usage: python3 Watering_Schematic_E007.py outdir
-Then Watering_Schematic_E007_pdf.py builds the Letter PDF from the SVGs.
+Nets match PB-PPD-R01.py (proposal v7). Needs schemdraw
+(pip install schemdraw). Usage: python3 C-WTR-R01.py outdir
+Then C-WTR-R01_pdf.py builds the Letter PDF from the SVGs.
 """
 import os, sys
 import schemdraw
