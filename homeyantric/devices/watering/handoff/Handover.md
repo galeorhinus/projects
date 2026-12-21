@@ -86,9 +86,45 @@ Codex, 2026-12-06: [five-profile build results](../../../docs/validation/Product
 
 **C02k three-outlet mechanical trial — ChatGPT, 2026-12-15, base `7a83ea8b07bca2958e6f9182481c547675900a0a`:** [C02k](../controller/mechanical/trials/C02k_3_Outlet/README.md) supplies eleven printable functional-core components using C02j and a three-outlet H021-derived stator/cover. All meshes validated digitally and sampled deleted/retained port sections checked. Enclosure not finalized; hydraulic, physical and calibration validation pending. No release or shared interface changes.
 
-
 **USB-C breakout candidate — ChatGPT, 2026-12-19, base `9b55d77eff9f113802bc6f2f293246bf3f8d65e6`:** owner requests three instances. [Component record and reference CAD](../docs/components/USB_C_Breakout_6pin/README.md) added; actual width caliper-confirmed, remaining dimensions listing/photo-derived or provisional. Scale and power roles not qualified. W2.9 mechanical concept tracked independently on weighing platform review branch; no released mechanical, electrical or firmware changes.
 
 **Electronics naming — ChatGPT, 2026-12-20, base `35439ec79784d00894a0155f88cafc89c3825b72`:** owner approved PB/HA/FA descriptive implementation identifiers. [Policy](../controller/electronics/Design_Versioning.md), [registry](../controller/electronics/Design_Registry.json), [electronics handoff](Electronics.md). The current physical build is PB-PPD-R01 (legacy L001 R01); manufactured PCB reviews remain separate. No design, geometry, firmware, shared interface or qualification change.
 
 **Electronics filename migration — ChatGPT, 2026-12-20, base `4977f3b641bbb52575b91683f98f49b5348df699`:** [active filenames and migration register](../controller/electronics/Naming_Migration.md). PB-PPD-R01 remains the active physical protoboard. Existing circuit, board and implementation revisions preserved; no physical qualification or production interface change. Independently migrated PCB review branches remain unmerged.
+
+**W1.5 CAD review branch — 2026-12-11:** owner-directed asymmetric chassis, longitudinal register relaxation, floorward sensor offset and wire storage implemented for review; W1.4i remains approved print trial. See subsystem handoff. No STL approval for W1.5.
+
+**W1.5b approved print export — 2026-12-11:** owner approved sculpted chassis on review branch; four validated local STL exports delivered. See [subsystem handoff](../peripherals/weighing-platform/Handover.md). Main remains W1.4i; W1.5b physical fit, wire retention and load qualification pending.
+
+## W2.0 two-layer chassis CAD review — 2026-12-16
+ChatGPT; base `2612b89403840c00e15b04b4758d1d447460bd0e`. [Source](../peripherals/weighing-platform/cad/Weighing_Platform_W2.0.scad). Owner changed reservoir and approved two-layer weighing chassis architecture; new W2.0 CAD review only, STL withheld. See subsystem handoff; prior print trials remain preserved. No main, controller, firmware or shared interface change.
+
+## W2.1 complete perimeter wiring CAD review — 2026-12-16
+ChatGPT; base `613780e5fb6ddcb5c8efe4e3b0ead2292463875e`. [Source](../peripherals/weighing-platform/cad/Weighing_Platform_W2.1.scad). Owner approved fourth covered wiring channel for WT1 sensor bridge. W2.1 CAD review only; see subsystem handoff. No main or shared interface change, no STL.
+
+## W2.2 lightweight modular upper CAD review — 2026-12-16
+ChatGPT; base `bb7ce48bb8e44c662677477edf5735bfe7f5644b`. [Source](../peripherals/weighing-platform/cad/Weighing_Platform_W2.2.scad). Owner approved lightweight modular mushroom-cap revision and outward HX711 cable exit. W2.2 CAD review only; see subsystem handoff. No STL, main or shared interface change.
+
+## W2.3 consolidated covers CAD review — 2026-12-16
+ChatGPT; base `9b6540ec1b465d4c5d58099ac132103530a973ea`. [Source](../peripherals/weighing-platform/cad/Weighing_Platform_W2.3.scad). Owner approved doubled wire caps and integrated HX711 wings; cancelled cable change. CAD review only; see subsystem handoff. No STL or shared interface change.
+
+## W2.3 approved print export — 2026-12-16
+ChatGPT; base `148c7eb0d123e92656acb9e43cacb00519f97185`. [Print record](../peripherals/weighing-platform/W2.3_Print_Record.md). Owner-authorized W2.3 STL export and combined/split layouts completed. CAD unchanged; see subsystem print record. Main unchanged; physical qualification pending.
+
+## W2.4 CAD review — 2026-12-17
+ChatGPT; base `b8df88231169b9a4100808350d3b8b840858c01f`. Owner-approved corrected 122×185 base, open-top HX cable slot and thicker relaxed covers. [W2.4](../peripherals/weighing-platform/cad/Weighing_Platform_W2.4.scad); see subsystem record for validation and pending physical gates. No STL, main or shared-interface change.
+
+## W2.5 CAD review — 2026-12-17
+ChatGPT; base `4ded9c80f7f6c459b7f6de61b701e498b57f4995`. Owner-requested through-slot sensor wiring and dual-diameter rounded cable saddle. [W2.5](../peripherals/weighing-platform/cad/Weighing_Platform_W2.5.scad); see subsystem record. CAD only; physical/load validation pending, no STL or shared-interface change.
+
+## W2.6 CAD review — 2026-12-17
+ChatGPT; base `5f0d70ccfab285673e66a0ad2a104d526e61aaa7`. [W2.6](../peripherals/weighing-platform/cad/Weighing_Platform_W2.6.scad) narrows and aligns sensor wire slots and rounds their ends with edge breaks; see subsystem record for checks and pending verification. No STL or shared interface change.
+
+## W2.7 CAD review — 2026-12-17
+ChatGPT; base `f092c7a11a56ffe854de4c0b3311a7f6e2a07701`. Owner-measured 0.66mm individual sensor wires; [W2.7](../peripherals/weighing-platform/cad/Weighing_Platform_W2.7.scad) implements 1.5mm slots and rounded vertical mouth corners. See subsystem record. CAD only; no STL or shared interface change.
+
+## W2.7 approved print export — 2026-12-17
+ChatGPT; base `8bda8e0bdedf0f46dbebcbc637469a11318ebdf2`. Owner authorized [STL export](../peripherals/weighing-platform/W2.7_Print_Record.md). Individual and compact/split layouts digitally verified; binaries delivered locally, physical/slicer qualification and repository binary import pending. CAD and main unchanged.
+
+## W2.8 cable clearance — 2026-12-18
+ChatGPT; base `57bf3e7d4a12c17262e9acf871122f4453a41c9c`. Owner reports W2.7 printed well, removed cable-side mushroom post for routing, and approves deletion in [W2.8](../peripherals/weighing-platform/cad/Weighing_Platform_W2.8.scad). CAD-only removal of one post and socket; two affected meshes checked, three remaining latches unchanged. Physical cover retention/load qualification pending; no STL, main or shared interface change.
