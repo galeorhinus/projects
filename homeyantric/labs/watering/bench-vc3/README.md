@@ -1,6 +1,6 @@
 # VC3 — combined bench firmware (valve, pump and scale on one port)
 
-Claude, 2026-12-21, base `d5b0e6e6`. **Review branch `watering/vc3-combined-bench`. Built and tested on the host only; not flashed, not run on hardware.**
+Claude, 2026-12-21, base `d5b0e6e6`. **Review branch `watering/vc3-combined-bench`.** Flashed 2026-12-21 (owner approved) to ESP32-S3 MAC 98:88:E0:04:4A:00; first boot checks below. Encoder, servo and pump not yet tested with VC3.
 
 For the integrated controller board (PB-PPD-R02), where one ESP32-S3 has the AS5600 encoder (J6), servo (J2), pump MOSFET (J4) and HX711 scale (J1). A USB port can be opened by one program only, so the workbench needs one firmware that speaks both protocols on one port. Design: ChatGPT's 2026-12-21 combined Stage 1 firmware proposal in [the watering handoff](../../../devices/watering/handoff/Handover.md).
 
@@ -38,4 +38,6 @@ Not flashed. Proposed first run, only after approval, on a known-good carrier (n
 | WT1 standalone build | PASS, 0x2e040 bytes |
 | Host tests | valve `tests/targets.c` PASS; `test_hx711.c` PASS |
 | Workbench | new `workbench-vc3-smoke.py` PASS; weighing, USB, pump, simulator, commission, browser smoke tests, profile and WT1 model tests, WT1 dashboard smoke PASS |
-| On hardware | **Not run.** Timing of the HX711 task under full telemetry, lease and pump deadline under load, and USB behaviour with both streams are unverified |
+| Flash, 2026-12-21 | Owner approved. MAC 98:88:E0:04:4A:00 (the WT1 bench ESP32, previously running WT1), /dev/cu.usbmodem14401. Bootloader, partition table and app written, all hashes verified |
+| First boot, 2026-12-21 (Claude, read-only commands; setup assumed USB only with actuator and encoder cables off, as requested, not seen) | `VC1 VERSION` → VC3; `PUMP GET` → off, 0 runs; `VC1 CAL NONE` (no valve calibration on this ESP32); WT1 INFO 1 5 6 10 500; in about 9 s: 100 WT1 S, HX711 OK at 10.86 Hz, 0 timeouts / invalid / saturated, raw about 183 220 counts; VC1 STATE about 10 Hz with no encoder tracking (no AS5600 connected); VC1 E about 25 Hz instead of 50 because each loop waits out the I2C timeout without an encoder (same as VC2); no panic or reset |
+| Still untested on hardware | Gate voltage at boot (meter), AS5600 on J6, servo on J2, pump on J4, HX711 timing with the encoder stream at 50 Hz, lease and pump deadline under full telemetry |
