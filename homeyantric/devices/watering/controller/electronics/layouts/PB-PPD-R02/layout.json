@@ -1,7 +1,7 @@
 {
   "id": "PB-PPD-R02",
   "legacy_key": "L001 R02",
-  "status": "provisional_stage1_assembled_unpowered_not_qualified",
+  "status": "provisional_stage1_assembled_P01_unloaded_pass",
   "base_commit": "7d39a8f85f260d41f149de1c211c00674a00dc6a",
   "reference_circuit": "C-WTR-R01 / C001 R01",
   "board": "B-PPD-R01 / B001 R01",
@@ -827,7 +827,7 @@
       "continuity": true
     }
   ],
-  "qualification": "Owner-reported unpowered checks only; original checks array is historical preassembly audit. No comprehensive isolation, current rating, clearance, powered test or release.",
+  "qualification": "Owner-reported unpowered and unloaded P01 checks passed; carrier, peripherals, loaded current, connector ratings and full Stage 2 qualification pending.",
   "assembly_checkpoint": {
     "date": "2026-12-21",
     "source": "owner-reported physical assembly and meter checks",
@@ -910,5 +910,30 @@
     },
     "J1": "installed; fresh verification pending",
     "J2": "installed; prior three continuity checks passed"
+  },
+  "power_checkpoint": {
+    "date": "2026-12-21",
+    "source": "owner-reported",
+    "prepower": {
+      "rail_isolation_passed": 3,
+      "gpio_to_rail_passed": 18,
+      "gpio_to_gpio_passed": 15,
+      "visual_polarity_passed": 7
+    },
+    "P01": {
+      "status": "pass_unloaded",
+      "supply": "25 W USB-C charger via VBUS/GND breakout",
+      "open_circuit_V": 5.15,
+      "additional_current_limit": "omitted at owner request",
+      "carrier": "removed",
+      "peripherals": "disconnected",
+      "measurements_V": {
+        "J3": 5.17,
+        "V5": 5.17,
+        "V3V3": 0,
+        "servo_supply": 5.17,
+        "mosfet_gate": 0
+      }
+    }
   }
 }
