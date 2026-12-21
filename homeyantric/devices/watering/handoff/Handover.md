@@ -128,3 +128,23 @@ ChatGPT; base `8bda8e0bdedf0f46dbebcbc637469a11318ebdf2`. Owner authorized [STL 
 
 ## W2.8 cable clearance — 2026-12-18
 ChatGPT; base `57bf3e7d4a12c17262e9acf871122f4453a41c9c`. Owner reports W2.7 printed well, removed cable-side mushroom post for routing, and approves deletion in [W2.8](../peripherals/weighing-platform/cad/Weighing_Platform_W2.8.scad). CAD-only removal of one post and socket; two affected meshes checked, three remaining latches unchanged. Physical cover retention/load qualification pending; no STL, main or shared interface change.
+
+## L01 integrated lid / controller enclosure study — 2026-12-16
+ChatGPT; base `45b7768c6921eb38845aada27bb78342cdec252f`. [Study](../peripherals/reservoir-adapter/studies/Integrated_Lid_L01/README.md). Owner approved cross-tank, +Y-down C02k mounting, bottomless hood, top display and integrated double-lip reservoir lid; L01 CAD-only provisional. Existing hydraulic clocking preserved; future full valve reprint may consider −12° (30/150/270), subject to coordinated passage/marks/calibration review. No release, shared hydraulic or firmware change. See study record for dimensions, limitations and validation.
+
+## L02 packaging inputs — 2026-12-17
+Owner confirmed reservoir -> pump -> YF-S401 candidate -> selector -> plant and approved provisional electronics bay 80x60 mounting area, 35 internal depth plus 3 cap, 70x50 board target. See [study record](../peripherals/reservoir-adapter/studies/Integrated_Lid_L01/README.md). L01 direct dip-tube-to-selector geometry invalid; collar relocation and complete routing pending. Preserve current valve clocking; reconsider future -12 degree candidate only on actual routing evidence. Connector, power supply and full assembly fit remain unverified. Documentation only; no released interface or CAD change.
+
+## 2026-12-17 — corrected reservoir dimensions (owner)
+
+Owner corrects base exterior to 185 long × 122 wide mm (previous 178×122); top reported 220 long ×155 wide, wall thickness 2.4 mm. Treat top as exterior provisionally pending confirmation of measurement datum/rim profile; if exterior and uniform thickness, nominal top interior 215.2×150.2. Supersedes L01 assumed 231×166 and wall1.5; top length and width both 11 mm smaller. With unchanged provisional 3 mm radial lid extension, overall lid would be 226×161; not a finalized geometry. Corner radii, actual lip shape, taper and loaded wall profile remain unverified. Existing 163 mm L01 hood already exceeds corrected 155 mm tank width before electronics/hydraulic redesign; evaluate dry-side overhang and stability, actual refill clearance, skirt-to-collar spacing and wall support in L02. Preserve original CAD, no STL, no print or load validation. W2 base correction separately recorded in b8df88231169b9a4100808350d3b8b840858c01f; no W2 or main changes in this checkpoint.
+
+## L02-T01 rim fit coupon — 2026-12-18
+ChatGPT; base `c8bb958cc82e13b07bdd2ebd3381e9b1179e8983`. [Temporary full-rim test](../peripherals/reservoir-adapter/studies/Integrated_Lid_L01/L02-T01_Rim_Fit_Coupon.scad) uses owner-corrected top dimensions and provisional wall profile; no lid surface, funnel, equipment or retention. Validated STL delivered locally for unloaded fit; final rim, deeper skirt, hydraulic/physical/load qualification pending. See subsystem notes. No main, W2 or shared-interface change.
+
+## L02-T02 chamfered rim fit coupon — 2026-12-18
+ChatGPT; base `134e688234e60b5fa1b0ff1e2f5249a4ff0b5bd0`. Owner approves full-perimeter lead-in and exterior chamfers on [temporary rim test](../peripherals/reservoir-adapter/studies/Integrated_Lid_L01/L02-T02_Chamfered_Rim_Fit_Coupon.scad); nominal seating interface unchanged. Digitally validated print export delivered locally; physical fit pending. No final lid, main, W2 or shared interface change.
+
+## L02-T03 R25 rim fit coupon — 2026-12-18
+
+Owner approved nominal top exterior R25 (photo-supported estimate, not precision measurement), inner R22.6 assuming uniform 2.4 wall; bottom R20 unchanged. T02 geometry retained except rim_r=25; top 220×155, envelope 226×161×12, 0.5 clearance per face, 10 mm skirts and all chamfers retained. Source: `studies/Integrated_Lid_L01/L02-T03_R25_Rim_Fit_Coupon.scad`. Local OpenSCAD export and binary mesh check: 3200 triangles, watertight, consistent winding, one component, positive volume 38305.158 mm³, Zmin0. STL SHA256 c72329f1642090f372ee0bba04f8897ae514ba4ca67fbf810d76225db9e3316c. Binary import pending. Physical fit, taper, slicer and load qualification pending; no final lid or shared interface changes.

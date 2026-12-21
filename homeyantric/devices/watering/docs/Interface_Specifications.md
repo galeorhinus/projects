@@ -47,6 +47,11 @@ Independent prototype uses candidate 26:26 gears, module1.25, centre32.5, extern
 
 Owner requires pump and servo never run simultaneously. Selector-equipped controller must keep pump off during repositioning, require valid settled alignment before pumping, and stop pumping before any subsequent move. Servo holding current/power-off retention under wet load not established. This is a requirement for future implementation and verification, not a change to existing simulated RPC or commissioned behavior. See [electronics power implications](../controller/electronics/Current_Specifications.md#2026-12-09--mutually-exclusive-actuator-operation).
 
-
 ## USB-C breakout candidate — 2026-12-19
 Owner intends three instances (weighing-platform end, controller scale end, controller power inlet). [Shared component geometry and qualification record](components/USB_C_Breakout_6pin/README.md). Mechanical reference only; existing scale J1 and power J3 electrical assignments unchanged. No pinout, electrical role or current rating approved. Coordinate scale-link and power-port electrical/physical differentiation before connecting or energizing.
+
+## L01 integrated lid / controller enclosure study — 2026-12-16
+ChatGPT; base `45b7768c6921eb38845aada27bb78342cdec252f`. [Study](../peripherals/reservoir-adapter/studies/Integrated_Lid_L01/README.md). Owner approved cross-tank, +Y-down C02k mounting, bottomless hood, top display and integrated double-lip reservoir lid; L01 CAD-only provisional. Existing hydraulic clocking preserved; future full valve reprint may consider −12° (30/150/270), subject to coordinated passage/marks/calibration review. No release, shared hydraulic or firmware change. See study record for dimensions, limitations and validation.
+
+## L02 packaging inputs — 2026-12-17
+Owner confirmed reservoir -> pump -> YF-S401 candidate -> selector -> plant and approved provisional electronics bay 80x60 mounting area, 35 internal depth plus 3 cap, 70x50 board target. See [study record](../peripherals/reservoir-adapter/studies/Integrated_Lid_L01/README.md). L01 direct dip-tube-to-selector geometry invalid; collar relocation and complete routing pending. Preserve current valve clocking; reconsider future -12 degree candidate only on actual routing evidence. Connector, power supply and full assembly fit remain unverified. Documentation only; no released interface or CAD change.
