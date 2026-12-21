@@ -1,7 +1,7 @@
 {
   "id": "PB-PPD-R02",
   "legacy_key": "L001 R02",
-  "status": "provisional_stage1_as_built_reconciliation_not_qualified",
+  "status": "provisional_stage1_assembled_unpowered_not_qualified",
   "base_commit": "7d39a8f85f260d41f149de1c211c00674a00dc6a",
   "reference_circuit": "C-WTR-R01 / C001 R01",
   "board": "B-PPD-R01 / B001 R01",
@@ -192,7 +192,7 @@
         "net": "GND",
         "pad": [
           29,
-          12
+          13
         ]
       }
     ],
@@ -231,7 +231,7 @@
         "label": "K",
         "net": "V5",
         "pad": [
-          29,
+          28,
           20
         ]
       },
@@ -827,5 +827,88 @@
       "continuity": true
     }
   ],
-  "qualification": "Owner-reported binary unpowered continuity only; no resistance readings, full netlist verification, current rating, clearance, powered test or release."
+  "qualification": "Owner-reported unpowered checks only; original checks array is historical preassembly audit. No comprehensive isolation, current rating, clearance, powered test or release.",
+  "assembly_checkpoint": {
+    "date": "2026-12-21",
+    "source": "owner-reported physical assembly and meter checks",
+    "J3": {
+      "connector": "2-pin JST, exact series/rating unverified",
+      "checks": [
+        "GND continuity",
+        "5V continuity",
+        "no sustained rail short"
+      ],
+      "passed": 3
+    },
+    "C1": {
+      "actual": "1000 uF 35 V electrolytic; prototype substitution for 470 uF 10 V",
+      "positive": [
+        28,
+        12
+      ],
+      "negative": [
+        29,
+        13
+      ],
+      "reason": "29,12 blocked by solder bridge",
+      "passed": 3,
+      "checks": [
+        "positive to J3 V5",
+        "negative to J3 GND",
+        "no sustained rail short"
+      ]
+    },
+    "Q1": {
+      "actual": "IRLZ34N",
+      "passed": 5,
+      "checks": [
+        "gate to R1",
+        "drain to J4",
+        "source to GND",
+        "approximately 10 kohm gate-source",
+        "approximately 220 ohm GPIO7-gate"
+      ]
+    },
+    "D1": {
+      "actual": "1N5822",
+      "cathode": [
+        28,
+        20
+      ],
+      "anode": [
+        29,
+        24
+      ],
+      "mount": "solder-side mounting discussed; actual mechanical clearance not verified",
+      "forward_V": 0.2,
+      "reverse_in_circuit_V": 1,
+      "prior_wrong_probe_readings_superseded": true,
+      "preinstallation_drain_to_V5_ohm": 49000
+    },
+    "J4": {
+      "connector": "2-pin JST, exact series/rating unverified",
+      "passed": 5,
+      "checks": [
+        "V5 continuity",
+        "drain continuity",
+        "anode continuity",
+        "no hard short V5-drain",
+        "no hard short drain-GND"
+      ]
+    },
+    "J6": {
+      "connector": "four-pin installation confirmed; actual series and cable orientation unverified",
+      "passed": 6,
+      "checks": [
+        "3V3 continuity",
+        "GND continuity",
+        "SDA continuity",
+        "SCL continuity",
+        "no hard short 3V3-GND",
+        "no hard short SDA-SCL"
+      ]
+    },
+    "J1": "installed; fresh verification pending",
+    "J2": "installed; prior three continuity checks passed"
+  }
 }

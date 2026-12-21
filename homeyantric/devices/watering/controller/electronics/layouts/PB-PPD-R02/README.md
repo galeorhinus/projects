@@ -1,10 +1,10 @@
 # PB-PPD-R02 — as-built Stage 1 reconciliation
 
-Legacy key L001 R02; B-PPD-R01 / B001 R01. Electrical baseline [C-WTR-R01](../../circuits/C-WTR-R01/README.md) (C001 R01); logical terminal IDs retained with explicit pad mapping. Base `7d39a8f85f260d41f149de1c211c00674a00dc6a`, 2026-12-20, ChatGPT and owner. Status: provisional, partially assembled, unpowered continuity audit only; not a complete as-built routing or release.
+Legacy key L001 R02; B-PPD-R01 / B001 R01. Electrical baseline [C-WTR-R01](../../circuits/C-WTR-R01/README.md) (C001 R01); logical terminal IDs retained with explicit pad mapping. Base `7d39a8f85f260d41f149de1c211c00674a00dc6a`, 2026-12-20, ChatGPT and owner. Status: provisional, Stage 1 assembled, unpowered checks only; not a complete as-built routing or release.
 
 ## Rationale
 
-Physical board contains legacy wiring from earlier layout iterations. Owner chose to accommodate correct wiring instead of unnecessary desoldering. J2 was corrected in the preceding R01 checkpoint; no further jumper changes reported during R02 audit. Preserve R01 source and exports as historical reference. Only J3 placement and J6 physical contact order change; C1 relocation considered and rejected after repeat tests.
+Physical board contains legacy wiring from earlier layout iterations. Owner chose to accommodate correct wiring instead of unnecessary desoldering. J2 was corrected in the preceding R01 checkpoint; no further jumper changes reported during R02 audit. Preserve R01 source and exports as historical reference. J3 placement and J6 physical contact order changed in the initial audit; subsequent C1 and D1 placement changes are recorded below.
 
 ## Revised Stage 1 placement
 
@@ -14,12 +14,12 @@ Physical coordinates (column,row), R01 drawing +6 columns/+1 row. Antenna up, US
 | --- | --- | --- | --- |
 | J1 | (12,5–8) | GND, 3V3, IO5, IO6 | Retain installed; no new J1 tests |
 | J2 | (12,10–12) | GND, V5, IO4 | Installed per photo; prior corrected wiring retained |
-| J3 | (12,2–3) | GND, V5 | New location; 12 checks passed; not installed |
-| J4 | (30,21–22) | V5, DRAIN | Retain; switched negative is not GND |
-| J6 | (30,4–7) | 3V3, GND, IO1, IO47 | Existing order; six checks passed; not installed |
-| C1 | (28,12), (29,12) | V5 (+), GND (−) | Original placement retained |
-| Q1 | (30,15–17) | GATE, DRAIN, GND | Original placement |
-| D1 | (29,20), (29,24) | V5 (K, stripe), DRAIN (A) | Original placement |
+| J3 | (12,2–3) | GND, V5 | Installed; post-installation checks passed |
+| J4 | (30,21–22) | V5, DRAIN | Installed; switched negative is not GND |
+| J6 | (30,4–7) | 3V3, GND, IO1, IO47 | Installed; six post-installation checks passed |
+| C1 | (28,12), (29,13) | V5 (+), GND (−) | Installed; 1000 µF 35 V prototype substitution |
+| Q1 | (30,15–17) | GATE, DRAIN, GND | Installed; five checks passed |
+| D1 | (28,20), (29,24) | V5 (K, stripe), DRAIN (A) | Installed; diode checks passed |
 | R1 | (18,9), (18,13) | IO7, GATE | Retain 220 ohm |
 | R2 | (20,13), (20,17) | GATE, GND | Retain 10 kohm |
 
@@ -27,8 +27,14 @@ Physical coordinates (column,row), R01 drawing +6 columns/+1 row. Antenna up, US
 
 ## Wiring evidence and limits
 
-J3 existing links at (13,2) and (13,3) reach GND and V5; exact bus landing rows not confirmed. Original right-side J3 pads stay unpopulated. J6 continuity establishes net order, not exact wire paths. Owner confirmed ground hub bridge at (29,9–12); initial contradictory C1 measurement superseded by repeated (29,12)–(12,2) continuity and (29,12)–(16,6) isolation. No C1 relocation needed. Three power rails pairwise no continuity. See layout.json for test pairs. Stage 2 connector placement and routes remain R01 reference only, not verified as built. No new complete net graph or physical short audit performed. Do not treat the R01 full-board drawings as R02 instructions.
+J3 existing links at (13,2) and (13,3) reach GND and V5; exact bus landing rows not confirmed. Original right-side J3 pads stay unpopulated. J6 continuity establishes net order, not exact wire paths. Owner confirmed ground hub bridge at (29,9–12); initial contradictory C1 measurement superseded by repeated (29,12)–(12,2) continuity and (29,12)–(16,6) isolation. Initial audit retained C1 location; installation subsequently moved negative lead to (29,13). Three power rails pairwise no continuity. See layout.json for test pairs. Stage 2 connector placement and routes remain R01 reference only, not verified as built. No new complete net graph or physical short audit performed. Do not treat the R01 full-board drawings as R02 instructions.
 
 ## Next gate
 
-Keep all power disconnected and carrier removed. Confirm connector clearance, current rating, wire gauge, actual cable polarity, R1/R2 resistance, component population and comprehensive active-net isolation including Stage 2 wiring. Install J3, C1, J4/Q1/D1 and J6 in controlled steps, verify after each. Initial regulated current-limited 5V with carrier removed and peripherals disconnected; no 12V input. No simultaneous USB/external supply until backfeed isolation verified. Then individually qualify HX711, servo, encoder and pump using existing diagnostic firmware and owner-approved flashing only. Stage 2 connectors deferred. No powered qualification or release.
+Keep all power disconnected and carrier removed. Confirm connector clearance, current rating, wire gauge, actual cable polarity, R1/R2 resistance, component population and comprehensive active-net isolation including Stage 2 wiring. Installation now complete; see checkpoint below. Initial regulated current-limited 5V with carrier removed and peripherals disconnected; no 12V input. No simultaneous USB/external supply until backfeed isolation verified. Then individually qualify HX711, servo, encoder and pump using existing diagnostic firmware and owner-approved flashing only. Stage 2 connectors deferred. No powered qualification or release.
+
+## 2026-12-21 — PB-PPD-R02 Stage 1 assembly checkpoint
+
+Owner confirms J3, C1, Q1, D1, J4 and J6 installed and post-installation checks passed. J1/J2 previously installed. J3 and J4 use two-pin JST connectors (exact series/current rating not verified). C1 is a provisional 1000 µF 35 V substitution for 470 µF 10 V, + (28,12), − (29,13) because (29,12) was blocked by solder; three checks passed. Q1 IRLZ34N: five checks passed including approximately 220 Ω and 10 kΩ. D1 1N5822: cathode (28,20), anode (29,24), larger leads prompted solder-side mounting guidance; mechanical clearance unverified. Corrected in-circuit diode readings 0.200 V forward, 1.000 V reverse; earlier readings used wrong rail and are superseded. J4 five checks and J6 six checks passed. No new J1 test or comprehensive isolation audit. All results owner-reported, unpowered. C-WTR-R01 remains reference circuit; capacitor substitution is not a released BOM change. No firmware or shared interface changes. Stage 2 connectors deferred, existing wiring unaudited.
+
+Next gate: verify cable polarity and ratings, inspect solder-side clearance, repeat rail isolation and active GPIO isolation (including possible legacy Stage 2 shorts), verify J1 and J2 isolation. Initial regulated current-limited 5 V only with carrier removed and peripherals disconnected. No simultaneous USB/external supply until backfeed isolation verified. Then individual subsystem tests; no powered qualification yet.
