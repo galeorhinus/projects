@@ -2,7 +2,6 @@
 
 2026-12-06. ESP32-S3 N16R8 44-pin, 25.40 mm measured header spacing. User intends 22-position female headers on protoboard, removable ESP32, low-profile passives below; keep antenna clearance, confirm vertical clearance and D015 fit. 28 AWG flexible silicone sensor leads, suggested 150 mm pending routing; solder completion unknown. Encoder VCC/GND/SDA/SCL, verify DIR-to-GND/VCC unpowered before adding jumper; 3.3 V supply, verify module compatibility and pullups. Proposed GPIO8/9 must be audited against S3 LED GPIO8 and other role init. Use USB for encoder-only test; dedicated pump/servo supply wiring, common reference as appropriate, no high-current loads on breadboard. Final power distribution, MOSFET/flow-sensor levels, HX711 location, connector choices and GPIO map pending. Next: inspect actual board, choose safe pins, connect and run encoder lab.
 
-
 Codex, 2026-12-06 | source f8167404, mechanical c9550d56: [GPIO audit and read-only diagnostic plan](../../../labs/watering/encoder-test/README.md). GPIO1/47 (SDA/SCL) supersede 8/9 as the *candidate* pair; no wiring or production assignment approved. Gate: verify carrier markings/routing, actual pull-up voltage and breakout DIR before applying power; record 0x36 ACK, raw/field/error and wrap observations with pump and servo disconnected.
 
 **H024, 2026-12-06:** compiled defaults SDA=IO1/SCL=IO47, 100 kHz, external 3.3 V pull-ups. This is not carrier-level pin approval. Follow the lab's wiring gate with both actuator supplies disconnected. No port opened, board probed, or flash/erase performed for this checkpoint.
@@ -62,6 +61,22 @@ E003 mobile review: owner reports successful TapSCAD viewing (2026-12-06). Mobil
 **2026-12-16 — independent electronics design versioning (ChatGPT, base `850812ab189af7ca03a2932df5ff1e12ca014a91`):** [C/B/L/A policy](../controller/electronics/Design_Versioning.md) and [registry](../controller/electronics/Design_Registry.json) established. C001 R01 electrical proposal remains unchanged, B001/L001 map to E005/E006, new B002 photo-derived and L002 reserved for same C001 at target 70 × 50 mm. Legacy E-series paths retained. No physical validation, firmware or shared interface change. Next verify B002 and route L002 independently.
 
 **2026-12-16 — B002/L002 photo-derived design (ChatGPT, base `d4569861d81399d599b6e15f94c05b00c3a4e55c`):** [new board model](../controller/electronics/boards/B-FHG-R01/README.md) and [provisional L002 layout](../controller/electronics/layouts/PB-FHG-R01/README.md) for unchanged C001. 48.26 × 68.58 mm proposed cut, 25.4 mm socket spacing, omitted contacts and heavy direct links documented. Nominal topology checked; physical board, fit, power and cut approval pending. No firmware or shared interface change.
+
+## 2026-12-18 — Stage 1 HX711 wiring overlay (ChatGPT)
+
+Base `45b7768c6921eb38845aada27bb78342cdec252f`. [Drawing](../controller/electronics/layouts/PB-PPD-R01/Stage1_HX711.svg).
+
+Owner requested HX711 wiring on nominal 50 × 70 mm Stage 1 paired-pad protoboard (L001 R01/B001 R01; E006 cut 48.3 × 70 mm). J1 pins at full-stock column 6 rows 4–7: GND, 3V3, DT GPIO5, SCK GPIO6. Add three insulated jumpers (15,4)→(7,4), (9,6)→(7,6), (9,7)→(7,7), and solder bridge (8,5)↔(7,5). Existing 3V3 feed bridge (9,2)↔(8,2) and GND bus ties (10,23)↔(11,23), (12,23)↔(13,23), (14,23)↔(15,23) must already be installed. Coordinates are component-side full-stock column,row even on mirrored view. Lock notch outward, verify actual pin order and copper continuity. Original E006 net check plus four-net connectivity and separation check passed. No physical test, power-on or firmware change. No C/B/L revision increment: existing E006 connectivity and placement unchanged; B002/L002 and PCB options unaffected.
+
+## 2026-12-18 — Stage 1 connector guides (Codex)
+
+Base `b65726b2ffe027c511d69f460fef60c644b42a6f`.
+
+The owner selected J1 scale, J2 servo, J3 power, J4 pump and J6 encoder for [Stage 1 protoboard verification](../controller/electronics/layouts/PB-PPD-R01/README.md). The 27 digital endpoint checks passed on L001 R01 with the ESP32 removed from the model. Confirm the actual paired-pad copper and J3 shared wiring first, then the other connectors. J6 ground should reach (20, 2) and can be open to bus 15 until the carrier is fitted. Physical checks remain pending. Interfaces and revision identifiers are unchanged.
+
+## 2026-12-20 — electronics filename migration (ChatGPT)
+
+Base `6144e57f7554e54bd5af2affc6879a1586708c64`. Owner approved preferred identifier filenames and directories. Legacy C/B/L keys and exact revisions retained; no circuit, board copper, layout coordinates, firmware, manufacturing release or physical test changes. Re-ran old and renamed HX711 SVG and Stage 1 guide generators: 27 endpoint checks, all 34-link omission tests pass, 15 insulated jumpers and 19 solder bridges. Old/new HX711 SVG bytes and text, rendered pixels, page counts and link counts of all six PDFs match. Outputs were scratch only; drawing coordinates still require +6 columns and +1 row on the owner's board. See the [main migration register](https://github.com/galeorhinus/projects/blob/main/homeyantric/devices/watering/controller/electronics/Naming_Migration.md) and current main electronics handoff for the active physical build. This review branch has not been merged into main.
 
 **2026-12-18 — flow sensor identified (Claude, base `45b7768c`):** owner's sensor is a GREDIA GR-R401 G1/4" (F = 98·Q, about 5880 pulses/L, 0.3–6 L/min, red VCC / black GND / yellow signal), from the label photo. See [Current_Specifications](../controller/electronics/Current_Specifications.md) and the [TODO](TODO.md#flow-sensor). Signal level and output type not yet measured; not wired.
 

@@ -151,6 +151,18 @@ Owner approved independent C (circuit), B (bare board), L (layout) and optional 
 
 Base `d4569861d81399d599b6e15f94c05b00c3a4e55c`. B002 R01 photo-derived model (35 core columns × 55 rows; 2.54 mm pitch assumed) and L002 R01 provisional placement/routing on unchanged C001 R01 created. Proposed grid-centered cut 48.26 × 68.58 mm (inside 50 × 70 target; owner acceptance pending), core columns 3–21/rows 2–28. Header columns 5/15, 25.4 mm apart, three buses. Ten unused socket contacts must be physically absent; see layout. Generator logic run: 19 logical nets, 64 terminals, 36 ordinary and 9 heavy links, zero modeled shorts/split nets, unique holes. [Layout and caveats](layouts/PB-FHG-R01/README.md). Actual stock topology, board cut/edge copper cleanup, component envelopes, enclosure/connector/termination fit and loaded electrical qualification pending. Not a build drawing; no cutting, build, physical test or firmware/interface change.
 
+## 2026-12-18 — Stage 1 HX711 wiring overlay (ChatGPT)
+
+Base `45b7768c6921eb38845aada27bb78342cdec252f`. [Drawing](layouts/PB-PPD-R01/Stage1_HX711.svg).
+
+Owner requested HX711 wiring on nominal 50 × 70 mm Stage 1 paired-pad protoboard (L001 R01/B001 R01; E006 cut 48.3 × 70 mm). J1 pins at full-stock column 6 rows 4–7: GND, 3V3, DT GPIO5, SCK GPIO6. Add three insulated jumpers (15,4)→(7,4), (9,6)→(7,6), (9,7)→(7,7), and solder bridge (8,5)↔(7,5). Existing 3V3 feed bridge (9,2)↔(8,2) and GND bus ties (10,23)↔(11,23), (12,23)↔(13,23), (14,23)↔(15,23) must already be installed. Coordinates are component-side full-stock column,row even on mirrored view. Lock notch outward, verify actual pin order and copper continuity. Original E006 net check plus four-net connectivity and separation check passed. No physical test, power-on or firmware change. No C/B/L revision increment: existing E006 connectivity and placement unchanged; B002/L002 and PCB options unaffected.
+
+## 2026-12-18 — Stage 1 connector guides (Codex)
+
+Base `b65726b2ffe027c511d69f460fef60c644b42a6f`.
+
+The owner confirmed the L001 R01 Stage 1 verification scope as J1 HX711 scale, J2 selector servo, J3 5 V input, J4 pump switch and J6 AS5600 encoder only. J3 includes C1 and the shared power links. J4 includes Q1, D1, R1 and R2. This subset preserves C001, B001 and L001 R01. The detached carrier leaves J6 pin 1 tied to the socket at (20, 2) without a direct connection to bus 15. Verify the physical stock and jumpers before power.
+
 ## 2026-12-18 — flow sensor identified (owner label photo; Claude, base `45b7768c`)
 
 Owner's flow sensor is the **GREDIA GR-R401 G1/4"**: F = 98·Q ±3 % (Hz, Q in L/min), about 5880 pulses/L; working range 0.3–6 L/min; ≤ 0.8 MPa; red VCC, black GND, yellow signal. Same pulse constant as the YF-S401 candidate, so the C001/E006 IO9 input and 10k/20k divider proposal is unchanged. From the label only: supply voltage range, output type (open-collector or push-pull) and high level are not stated and not measured. The pump's about 0.75 L/min at no lift is near the low end of the range. Not wired or tested.
