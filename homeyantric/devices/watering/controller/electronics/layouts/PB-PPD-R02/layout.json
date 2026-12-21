@@ -1,7 +1,7 @@
 {
   "id": "PB-PPD-R02",
   "legacy_key": "L001 R02",
-  "status": "provisional_stage1_assembled_P01_unloaded_pass",
+  "status": "provisional_stage1_P01_P02_pass_P03_functional",
   "base_commit": "7d39a8f85f260d41f149de1c211c00674a00dc6a",
   "reference_circuit": "C-WTR-R01 / C001 R01",
   "board": "B-PPD-R01 / B001 R01",
@@ -827,7 +827,7 @@
       "continuity": true
     }
   ],
-  "qualification": "Owner-reported unpowered and unloaded P01 checks passed; carrier, peripherals, loaded current, connector ratings and full Stage 2 qualification pending.",
+  "qualification": "Owner-reported pre-power audit, P01/P02 voltage checks and P03 HX711 functional pass. P04 encoder, P05 servo, P06 pump, loaded power, connector ratings and full Stage 2 qualification pending.",
   "assembly_checkpoint": {
     "date": "2026-12-21",
     "source": "owner-reported physical assembly and meter checks",
@@ -934,6 +934,23 @@
         "servo_supply": 5.17,
         "mosfet_gate": 0
       }
+    },
+    "P02": {
+      "status": "pass_carrier_no_actuator_load",
+      "source": "owner-reported",
+      "measurements_V": {
+        "J3": 5.15,
+        "V3V3": 3.309,
+        "HX711_supply": 3.327,
+        "servo_supply": 5.13,
+        "mosfet_gate": 0
+      },
+      "note": "Initial gate resistance entry not a valid powered voltage measurement; corrected DC reading 0 V."
+    },
+    "P03": {
+      "status": "owner_reported_functional_pass",
+      "subsystem": "HX711 J1",
+      "note": "Owner reports weight sensor works; no raw capture, firmware version/board identity or calibration accuracy recorded."
     }
   }
 }
