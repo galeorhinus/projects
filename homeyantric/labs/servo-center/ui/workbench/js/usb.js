@@ -23,6 +23,9 @@
    refuses any move while it runs, and stops it if the host lease lapses.
    The firmware ends a held pulse if no command arrives for 1 s, and stops
    streaming after 2 s, so a closed tab or unplugged cable stops the servo.
+   VC3 (labs/watering/bench-vc3, VC1 VERSION → VC3) adds WT1 weighing on the
+   same port: "WT1 ..." lines go to this.wt1 (the Weighing tab) and
+   sendRaw('WT1 ...') sends its commands. WT1 traffic never renews the lease.
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -79,21 +82,28 @@
       const api = this.serialApi || (global.navigator && global.navigator.serial);
       if (!api) throw new Error('Web Serial is not available. Use desktop Chrome or Edge.');
       const port = await api.requestPort({ filters: FILTERS });
-      await port.open({ baudRate: 115200 });
+      try { await port.open({ baudRate: 115200 }); }
+      catch (e) {
+        if (e.name === 'InvalidStateError') throw new Error('That port is already open in the Weighing tab. Disconnect it there first; with VC3 firmware the Weighing tab then shares this connection.');
+        throw e;
+      }
       this.port = port; this.reader = port.readable.getReader(); this.writer = port.writable.getWriter();
       this.open = true; this.fault = null; this.pwmEnabled = false; this.lastAt = -1e9;
-      this.last = null; this.unwrapCounts = 0; this.discontinuities = 0; this.trackLost = false; this.sawState = false; this.sawInvalid = false; this.sawWt1 = false;
+      this.last = null; this.unwrapCounts = 0; this.discontinuities = 0; this.trackLost = false; this.sawState = false; this.sawInvalid = false; this.sawWt1 = false; this.version = null;
       this.log('sys', 'USB link opened (native USB Serial/JTAG)');
       this._listen();
       await this.send('OFF');
       await this.send('RATE 20');
       this._pumpGet(await this.send('PUMP GET'));
+      this.version = await this.send('VERSION');   // VC2, VC3; older VC1 answers UNKNOWN
       this._ping = setInterval(() => { this.send('PING'); }, PING_MS);
       // Require the encoder stream before declaring the link usable.
       const t0 = this.clock.t;
       while (this.clock.t - t0 < 1500 && !this.connected) await this.clock.sleep(20);
       if (!this.connected) {
-        const err = this.sawWt1
+        const err = this.version === 'VC3'
+          ? 'VC3 is running, but the encoder (AS5600) is not answering. Check its 3V3, GND, SDA IO1 and SCL IO47 wires. Weighing still works: use "Connect weighing board" in the Weighing tab.'
+          : this.sawWt1
           ? 'This is the weighing board (WT1). Connect it in the Weighing tab with "Connect weighing board".'
           : this.sawInvalid
           ? 'VC1 is running, but the encoder (AS5600) is not answering. Check its 3V3, GND, SDA IO1 and SCL IO47 wires.'
@@ -138,7 +148,7 @@
     }
     _line(l) {
       if (!l) return;
-      if (l.startsWith('WT1 ')) { this.sawWt1 = true; return; }
+      if (l.startsWith('WT1 ')) { this.sawWt1 = true; if (this.wt1) this.wt1(l); return; }
       if (l.startsWith('VC1 E ')) {
         const v = l.slice(6).split(' ').map(Number);
         if (v.length !== 8 || !v.every(Number.isFinite)) return;
@@ -205,6 +215,13 @@
       return this.send(mode === 'tone' ? `PUMP TONE ${Math.round(hz)} ${Math.round(ms)}` : `PUMP RUN ${Math.round(ms)}`);
     }
     pumpStop() { return this.send('PUMP OFF'); }
+    /* VC3 weighing channel: a raw "WT1 ..." line, answered by "WT1 ACK", not "VC1 ACK". */
+    sendRaw(text) {
+      if (!this.writer) return false;
+      this.log('tx', text);
+      this.writer.write(new TextEncoder().encode(text + '\n')).catch(e => this.log('sys', 'USB write failed: ' + e.message));
+      return true;
+    }
 
     _fault(code, text) {
       this.pwmEnabled = false; this.fault = { code, text, at: this.clock.t };

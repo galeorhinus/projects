@@ -56,6 +56,10 @@ The weighing platform's own page (`labs/watering/weight-test/ui`, port 8766) now
 - **`js/wt-model.js` is a byte-for-byte copy of `labs/watering/weight-test/ui/model.js`** (protocol parsing, statistics, calibration maths, tested by `labs/watering/weight-test/tests/model.test.js`). Change the lab copy and copy it across; the smoke test fails if they differ.
 - **Test:** `tests/workbench-weight-smoke.py` drives the tab against a fake WT1 board (and a fake valve board) in headless Chrome. No device is opened.
 
+## VC3: valve and scale on one board (2026-12-21, review branch)
+
+With the integrated controller board, one ESP32 runs [VC3](../../../watering/bench-vc3/README.md): VC2 plus WT1 on one USB port. Connect the valve link as usual; when the board answers `VC1 VERSION` with VC3, the Weighing tab uses the same connection (`USBHW.wt1` receives the `WT1 ...` lines, `USBHW.sendRaw` sends its commands) and its own Connect button is disabled. If the encoder is missing, the valve link refuses and points to the Weighing tab, which can then open the board alone for weighing. If the Weighing tab already holds the port, the valve link says so. Test: `tests/workbench-vc3-smoke.py` (fake VC3 port).
+
 ## Files
 
 | File | Purpose | Port to firmware? |

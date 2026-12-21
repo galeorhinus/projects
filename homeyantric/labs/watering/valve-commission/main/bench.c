@@ -14,6 +14,9 @@
 #include "nvs_flash.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#ifdef VC3
+#include "weigh.h"   // VC3 build (labs/watering/bench-vc3): WT1 weighing on the same port
+#endif
 
 #if !CONFIG_IDF_TARGET_ESP32S3 || !CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
 #error "Select ESP32-S3 and native USB Serial/JTAG"
@@ -193,7 +196,11 @@ static const char *command(const char *s)
 {
     // OFF is an all-stop: servo pulse and pump.
     if (!strcmp(s,"VC1 OFF")) {pump_stop(VC_STOP_CMD);off(); pulse=0;goal=(mark_t){0};return "OFF";}
+#ifdef VC3
+    if (!strcmp(s,"VC1 VERSION")) return "VC3";
+#else
     if (!strcmp(s,"VC1 VERSION")) return "VC2";
+#endif
     // The pump does not need encoder tracking, so the buzzer and MOSFET can be
     // checked without the valve. Dosing at an outlet is sequenced by the host.
     if (!strncmp(s,"VC1 PUMP ",9)) return pump_command(s+9);
@@ -275,6 +282,9 @@ void app_main(void)
     if (store_err==ESP_OK) store_err=nvs_open("vc1",NVS_READWRITE,&store);
     if (store_err!=ESP_OK) printf("VC1 EVENT STORE_UNAVAILABLE %s\n",esp_err_to_name(store_err));
     cal_print();
+#ifdef VC3
+    weigh_start();
+#endif
     char line[160]; size_t len=0; bool discard=false;
     int64_t report=0,previous=0;
     for (;;) {
@@ -299,6 +309,16 @@ void app_main(void)
         for (int i=0;i<sizeof(line) && read(STDIN_FILENO,&c,1)==1;++i) {
             if (c=='\n') {
                 line[len]=0;
+#ifdef VC3
+                // Weighing commands are answered by the weighing channel and do
+                // not renew the actuator lease: only valve-link traffic keeps a
+                // held pulse, the stream or a pump run alive.
+                if (!discard && weigh_owns(line)) {
+                    printf("WT1 ACK %s\n",weigh_command(line));
+                    len=0;
+                    continue;
+                }
+#endif
                 host_seen=now;
                 printf("VC1 ACK %s\n",discard?"INVALID":command(line));
                 discard=false;len=0;report=0;

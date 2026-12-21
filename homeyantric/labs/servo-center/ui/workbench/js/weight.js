@@ -82,6 +82,10 @@
 
   /* ---------------- state ---------------- */
   const link = new WeightLink();
+  // VC3: the valve link (usb.js) owns the port and forwards WT1 lines here.
+  let usb = null, shared = false;
+  const linked = () => link.open || shared;
+  const tx = text => shared && !link.open ? usb.sendRaw(text) : link.send(text);
   let info = null, health = null, last = null, lastSeen = 0;
   let samples = [], recording = null, lastRecording = null, lin = null, capture = null, stab = null;
   let graphMode = 'raw';
@@ -130,7 +134,7 @@
   };
   link.onLost = () => { abortCapture('disconnected'); info = health = null; msg('Weighing board disconnected. Calibration unchanged.', 'warn'); render(); };
 
-  const online = () => link.open && !!info && performance.now() - lastSeen < STALE_MS;
+  const online = () => linked() && !!info && performance.now() - lastSeen < STALE_MS;
   const healthy = () => online() && health && health.state === 'OK';
   const fresh = () => !!last && performance.now() - last.host < STALE_MS;
   // The calibration counts only for the platform it was made on.
@@ -303,13 +307,13 @@
   }
   function header() {
     const h = $('hWt'), w = $('hWtWrap');
-    if (!link.open) { h.textContent = '—'; w.dataset.s = 'off'; return; }
+    if (!linked()) { h.textContent = '—'; w.dataset.s = 'off'; return; }
     w.dataset.s = 'on';
     h.textContent = weightValid() ? fmt(WT.grams(last.filtered, cal), 1) + ' g' : online() && fresh() ? fmt(last.raw) + ' cts' : 'no data';
   }
   function badge() {
     const sat = online() && fresh() && (last.flags & WT.FLAG.SATURATED);
-    if (!link.open) return ['Not connected', ''];
+    if (!linked()) return ['Not connected', ''];
     if (!online()) return ['No WT1 telemetry', 'bad'];
     if (!healthy()) return ['Sensor ' + (health ? health.state : 'unknown'), 'bad'];
     if (!fresh()) return ['Stale', 'bad'];
@@ -326,10 +330,12 @@
     if (!visible()) return;
     const on = online(), ok = healthy(), isCal = calOk(), busy = !!capture;
     const pill = $('wPill');
-    pill.dataset.s = !link.open ? 'disconnected' : ok ? 'connected' : 'fault';
-    pill.textContent = !link.open ? 'Weighing board not connected' : ok ? 'Connected · WT1' : 'WT1 · ' + (health ? health.state : 'waiting');
-    $('wLink').textContent = link.open ? 'Disconnect weighing board' : 'Connect weighing board';
-    $('wLink').classList.toggle('primary', !link.open);
+    const via = link.open ? (link.sawVc1 ? 'VC3 board, weighing only' : 'WT1') : 'VC3 via valve link';
+    pill.dataset.s = !linked() ? 'disconnected' : ok ? 'connected' : 'fault';
+    pill.textContent = !linked() ? 'Weighing board not connected' : (ok ? 'Connected · ' : 'Waiting · ') + via + (ok ? '' : ' · ' + (health ? health.state : 'no data'));
+    $('wLink').textContent = link.open ? 'Disconnect weighing board' : shared ? 'Shared with the valve link' : 'Connect weighing board';
+    $('wLink').disabled = shared && !link.open;
+    $('wLink').classList.toggle('primary', !linked());
     const [bt, bk] = badge(); $('wBadge').textContent = bt; $('wBadge').className = 'tag ' + bk;
     if (weightValid()) {
       const g = WT.grams(last.filtered, cal);
@@ -471,7 +477,7 @@
         { name: 'device moving average', color: 'var(--meas)', type: 'line', pts: filt, width: 2 }],
       x: { label: 'seconds', min: -win, max: 0, fmt: v => v.toFixed(0) },
       y: { label: weight ? 'grams' : 'counts', fmt: v => weight ? v.toFixed(1) : v.toFixed(0) },
-      vbands, empty: link.open ? 'Waiting for samples' : 'Connect the weighing board',
+      vbands, empty: linked() ? 'Waiting for samples' : 'Connect the weighing board',
     });
   }
 
@@ -517,9 +523,9 @@
     $('wSession').onclick = () => download('wt1-session-' + pid() + '-' + stamp() + '.json', 'application/json',
       JSON.stringify(Object.assign({}, session, { exported: iso(), platform: pid(), firmware: info, health, calibration_record: cal }), null, 2));
     $('wNewSession').onclick = () => { session = newSession(); storeSession(); msg('New session started. Calibration unchanged.'); render(); };
-    $('wAvg').onchange = () => { if (link.send('WT1 AVG ' + $('wAvg').value)) note('Averaging set to ' + $('wAvg').value); };
-    $('wRestart').onclick = () => { if (link.send('WT1 RESTART')) note('ADC power-cycled; settling'); };
-    $('wClearCounters').onclick = () => { if (link.send('WT1 CLEAR')) note('Device counters cleared'); };
+    $('wAvg').onchange = () => { if (tx('WT1 AVG ' + $('wAvg').value)) note('Averaging set to ' + $('wAvg').value); };
+    $('wRestart').onclick = () => { if (tx('WT1 RESTART')) note('ADC power-cycled; settling'); };
+    $('wClearCounters').onclick = () => { if (tx('WT1 CLEAR')) note('Device counters cleared'); };
     $('wUseFit').onclick = () => {
       if (!lin) return; keepPrevious(); cal.factor = lin.fit; storeCal();
       session.calibration.push({ at: iso(), platform, kind: 'fit', factor: lin.fit }); storeSession();
@@ -546,8 +552,29 @@
     addEventListener('hashchange', () => { render(); drawGraph(); });
   }
 
+  // Share the valve link's port when it runs VC3 (one ESP32 for valve, pump and scale).
+  function attachUsb() {
+    usb = global.__bench && global.__bench.USBHW;
+    if (!usb) return;
+    usb.wt1 = line => { if (shared && !link.open) { const m = WT.parseLine(line); if (m) link.fn(m); } };
+    usb.on((type, on) => {
+      if (type !== 'link') return;
+      if (on && usb.version === 'VC3') {
+        if (link.open) { msg('The valve board runs VC3, but the Weighing tab already has its own weighing board connected; it keeps using that one.', 'warn'); return; }
+        shared = true; info = health = last = null;
+        usb.sendRaw('WT1 INFO');
+        msg('Valve board runs VC3: weighing shares its USB connection.', 'ok');
+      } else if (!on && shared) {
+        shared = false; abortCapture('valve link closed'); info = health = null;
+        msg('Valve link closed, so the shared weighing stopped. Calibration unchanged.', 'warn');
+      }
+      render();
+    });
+  }
+
   function start() {
     bind();
+    attachUsb();
     setInterval(() => {
       tickCapture();
       if (stab && stab.until && performance.now() >= stab.until) stabStop();

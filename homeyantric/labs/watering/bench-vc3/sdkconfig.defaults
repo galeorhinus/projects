@@ -1,0 +1,5 @@
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+# 1 ms ticks for the HX711 poll (as WT1). The valve loop uses pdMS_TO_TICKS(20),
+# so its 20 ms period is unchanged.
+CONFIG_FREERTOS_HZ=1000
