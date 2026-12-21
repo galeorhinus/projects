@@ -1,0 +1,34 @@
+# PB-PPD-R02 — as-built Stage 1 reconciliation
+
+Legacy key L001 R02; B-PPD-R01 / B001 R01. Electrical baseline [C-WTR-R01](../../circuits/C-WTR-R01/README.md) (C001 R01); logical terminal IDs retained with explicit pad mapping. Base `7d39a8f85f260d41f149de1c211c00674a00dc6a`, 2026-12-20, ChatGPT and owner. Status: provisional, partially assembled, unpowered continuity audit only; not a complete as-built routing or release.
+
+## Rationale
+
+Physical board contains legacy wiring from earlier layout iterations. Owner chose to accommodate correct wiring instead of unnecessary desoldering. J2 was corrected in the preceding R01 checkpoint; no further jumper changes reported during R02 audit. Preserve R01 source and exports as historical reference. Only J3 placement and J6 physical contact order change; C1 relocation considered and rejected after repeat tests.
+
+## Revised Stage 1 placement
+
+Physical coordinates (column,row), R01 drawing +6 columns/+1 row. Antenna up, USB down; solder-side view mirrored horizontally. The [machine-readable layout](layout.json) maps each terminal to a physical pad and records owner-reported continuity. Logical terminal numbers are not necessarily manufacturer connector contact numbers.
+
+| Part | Physical pad order (top to bottom for connectors) | Net order | Status |
+| --- | --- | --- | --- |
+| J1 | (12,5–8) | GND, 3V3, IO5, IO6 | Retain installed; no new J1 tests |
+| J2 | (12,10–12) | GND, V5, IO4 | Installed per photo; prior corrected wiring retained |
+| J3 | (12,2–3) | GND, V5 | New location; 12 checks passed; not installed |
+| J4 | (30,21–22) | V5, DRAIN | Retain; switched negative is not GND |
+| J6 | (30,4–7) | 3V3, GND, IO1, IO47 | Existing order; six checks passed; not installed |
+| C1 | (28,12), (29,12) | V5 (+), GND (−) | Original placement retained |
+| Q1 | (30,15–17) | GATE, DRAIN, GND | Original placement |
+| D1 | (29,20), (29,24) | V5 (K, stripe), DRAIN (A) | Original placement |
+| R1 | (18,9), (18,13) | IO7, GATE | Retain 220 ohm |
+| R2 | (20,13), (20,17) | GATE, GND | Retain 10 kohm |
+
+**Connector compatibility:** J3 top pad corresponds to C001 J3 logical terminal 2; bottom to terminal 1. J6 top-to-bottom logical terminals 2,1,3,4. The R01 top-first J6 cable is not directly interchangeable. Verify actual connector orientation and label/re-pin the mating cable to the measured net order before connection. If external numbered pin assignments are changed rather than preserved through a documented cable/adapter mapping, the naming policy requires a separate circuit revision before release. No change to component values, GPIOs, circuit topology or firmware in this checkpoint.
+
+## Wiring evidence and limits
+
+J3 existing links at (13,2) and (13,3) reach GND and V5; exact bus landing rows not confirmed. Original right-side J3 pads stay unpopulated. J6 continuity establishes net order, not exact wire paths. Owner confirmed ground hub bridge at (29,9–12); initial contradictory C1 measurement superseded by repeated (29,12)–(12,2) continuity and (29,12)–(16,6) isolation. No C1 relocation needed. Three power rails pairwise no continuity. See layout.json for test pairs. Stage 2 connector placement and routes remain R01 reference only, not verified as built. No new complete net graph or physical short audit performed. Do not treat the R01 full-board drawings as R02 instructions.
+
+## Next gate
+
+Keep all power disconnected and carrier removed. Confirm connector clearance, current rating, wire gauge, actual cable polarity, R1/R2 resistance, component population and comprehensive active-net isolation including Stage 2 wiring. Install J3, C1, J4/Q1/D1 and J6 in controlled steps, verify after each. Initial regulated current-limited 5V with carrier removed and peripherals disconnected; no 12V input. No simultaneous USB/external supply until backfeed isolation verified. Then individually qualify HX711, servo, encoder and pump using existing diagnostic firmware and owner-approved flashing only. Stage 2 connectors deferred. No powered qualification or release.

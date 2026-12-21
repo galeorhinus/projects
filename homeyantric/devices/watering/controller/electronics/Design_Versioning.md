@@ -37,7 +37,8 @@ The preferred implementation name is the primary name in new handoffs, discussio
 
 | Preferred implementation | Exact legacy references | State |
 | --- | --- | --- |
-| PB-PPD-R01 | C001 R01 / B001 R01 / L001 R01 (E006) | Active physical protoboard, assembly in progress, not qualified |
+| PB-PPD-R01 | C001 R01 / B001 R01 / L001 R01 (E006) | Historical reference for current physical build |
+| PB-PPD-R02 | C001 R01 logical baseline / B001 R01 / L001 R02 | Provisional Stage 1 as-built reconciliation; connector mapping and Stage 2 audit pending; not qualified |
 | PB-FHG-R01 | C001 R01 / B002 R01 / L002 R01 | Provisional five-hole layout, not build-ready |
 | HA-THT-R01 | C001 R01 / B005 R01 / L005 R01 (HAND R01) | Separate through-hole digital review; no fabrication/assembly release |
 | FA-MIX-R01 | C001 R02 / B003 R01 / L003 R01 | Separate compact PCB review, full factory PCBA option; no fabrication/assembly release |

@@ -1,0 +1,831 @@
+{
+  "id": "PB-PPD-R02",
+  "legacy_key": "L001 R02",
+  "status": "provisional_stage1_as_built_reconciliation_not_qualified",
+  "base_commit": "7d39a8f85f260d41f149de1c211c00674a00dc6a",
+  "reference_circuit": "C-WTR-R01 / C001 R01",
+  "board": "B-PPD-R01 / B001 R01",
+  "coordinate_system": {
+    "units": "physical column,row",
+    "offset_from_R01": [
+      6,
+      1
+    ],
+    "columns": [
+      12,
+      30
+    ],
+    "socket_columns": [
+      16,
+      26
+    ],
+    "socket_rows": [
+      3,
+      24
+    ],
+    "buses": {
+      "3V3": 14,
+      "GND": 21,
+      "V5": 28
+    },
+    "orientation": "component side, antenna up; solder side mirrored left/right"
+  },
+  "parts": {
+    "J1": [
+      {
+        "pin": "1",
+        "label": "GND",
+        "net": "GND",
+        "pad": [
+          12,
+          5
+        ]
+      },
+      {
+        "pin": "2",
+        "label": "VCC",
+        "net": "3V3",
+        "pad": [
+          12,
+          6
+        ]
+      },
+      {
+        "pin": "3",
+        "label": "DT",
+        "net": "IO5",
+        "pad": [
+          12,
+          7
+        ]
+      },
+      {
+        "pin": "4",
+        "label": "SCK",
+        "net": "IO6",
+        "pad": [
+          12,
+          8
+        ]
+      }
+    ],
+    "J2": [
+      {
+        "pin": "1",
+        "label": "GND",
+        "net": "GND",
+        "pad": [
+          12,
+          10
+        ]
+      },
+      {
+        "pin": "2",
+        "label": "+5V",
+        "net": "V5",
+        "pad": [
+          12,
+          11
+        ]
+      },
+      {
+        "pin": "3",
+        "label": "SIG",
+        "net": "IO4",
+        "pad": [
+          12,
+          12
+        ]
+      }
+    ],
+    "J3": [
+      {
+        "pin": "1",
+        "label": "+5V",
+        "net": "V5",
+        "pad": [
+          12,
+          3
+        ]
+      },
+      {
+        "pin": "2",
+        "label": "GND",
+        "net": "GND",
+        "pad": [
+          12,
+          2
+        ]
+      }
+    ],
+    "J4": [
+      {
+        "pin": "1",
+        "label": "+",
+        "net": "V5",
+        "pad": [
+          30,
+          21
+        ]
+      },
+      {
+        "pin": "2",
+        "label": "−",
+        "net": "DRAIN",
+        "pad": [
+          30,
+          22
+        ]
+      }
+    ],
+    "J6": [
+      {
+        "pin": "1",
+        "label": "GND",
+        "net": "GND",
+        "pad": [
+          30,
+          5
+        ]
+      },
+      {
+        "pin": "2",
+        "label": "VCC",
+        "net": "3V3",
+        "pad": [
+          30,
+          4
+        ]
+      },
+      {
+        "pin": "3",
+        "label": "SDA",
+        "net": "IO1",
+        "pad": [
+          30,
+          6
+        ]
+      },
+      {
+        "pin": "4",
+        "label": "SCL",
+        "net": "IO47",
+        "pad": [
+          30,
+          7
+        ]
+      }
+    ],
+    "C1": [
+      {
+        "pin": "1",
+        "label": "+",
+        "net": "V5",
+        "pad": [
+          28,
+          12
+        ]
+      },
+      {
+        "pin": "2",
+        "label": "−",
+        "net": "GND",
+        "pad": [
+          29,
+          12
+        ]
+      }
+    ],
+    "Q1": [
+      {
+        "pin": "1",
+        "label": "G",
+        "net": "GATE",
+        "pad": [
+          30,
+          15
+        ]
+      },
+      {
+        "pin": "2",
+        "label": "D",
+        "net": "DRAIN",
+        "pad": [
+          30,
+          16
+        ]
+      },
+      {
+        "pin": "3",
+        "label": "S",
+        "net": "GND",
+        "pad": [
+          30,
+          17
+        ]
+      }
+    ],
+    "D1": [
+      {
+        "pin": "1",
+        "label": "K",
+        "net": "V5",
+        "pad": [
+          29,
+          20
+        ]
+      },
+      {
+        "pin": "2",
+        "label": "A",
+        "net": "DRAIN",
+        "pad": [
+          29,
+          24
+        ]
+      }
+    ],
+    "R1": [
+      {
+        "pin": "1",
+        "label": "",
+        "net": "IO7",
+        "pad": [
+          18,
+          9
+        ]
+      },
+      {
+        "pin": "2",
+        "label": "",
+        "net": "GATE",
+        "pad": [
+          18,
+          13
+        ]
+      }
+    ],
+    "R2": [
+      {
+        "pin": "1",
+        "label": "",
+        "net": "GATE",
+        "pad": [
+          20,
+          13
+        ]
+      },
+      {
+        "pin": "2",
+        "label": "",
+        "net": "GND",
+        "pad": [
+          20,
+          17
+        ]
+      }
+    ]
+  },
+  "logical_pin_mapping_note": "pin is C-WTR-R01 logical terminal ID, not physical connector manufacturer pin number. J3 and J6 physical order differs; verify mating cable mapping. J6 needs power contacts swapped relative to R01 top-first cable. If physical numbered pin contract is changed rather than adapted, allocate circuit revision per policy before release.",
+  "stage2": {
+    "status": "not audited; connectors deferred",
+    "reference": "../PB-PPD-R01/README.md"
+  },
+  "wiring_evidence": {
+    "J3": "Owner reports jumpers from (13,2) to GND and (13,3) to V5; exact bus landing rows not confirmed. Existing right-side power pads remain unpopulated.",
+    "J6": "Measured endpoint connectivity confirms earlier VCC/GND/SDA/SCL order; exact wire routing not independently established.",
+    "J2": "Retain prior corrected IO4 jumper (13,12) to (15,6) paired with (16,6).",
+    "C1": "Owner confirmed contiguous bridge (29,9) through (29,12). Final GND and GPIO4 isolation rechecks supersede contradictory earlier report."
+  },
+  "checks": [
+    {
+      "group": "J3 input",
+      "a": [
+        12,
+        2
+      ],
+      "b": [
+        21,
+        3
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J3 input",
+      "a": [
+        12,
+        2
+      ],
+      "b": [
+        28,
+        3
+      ],
+      "continuity": false
+    },
+    {
+      "group": "J3 input",
+      "a": [
+        12,
+        2
+      ],
+      "b": [
+        14,
+        3
+      ],
+      "continuity": false
+    },
+    {
+      "group": "J3 input",
+      "a": [
+        12,
+        3
+      ],
+      "b": [
+        21,
+        3
+      ],
+      "continuity": false
+    },
+    {
+      "group": "J3 input",
+      "a": [
+        12,
+        3
+      ],
+      "b": [
+        28,
+        3
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J3 input",
+      "a": [
+        12,
+        3
+      ],
+      "b": [
+        14,
+        3
+      ],
+      "continuity": false
+    },
+    {
+      "group": "J3 distribution",
+      "a": [
+        12,
+        2
+      ],
+      "b": [
+        16,
+        24
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J3 distribution",
+      "a": [
+        12,
+        3
+      ],
+      "b": [
+        16,
+        23
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J3 distribution",
+      "a": [
+        12,
+        2
+      ],
+      "b": [
+        12,
+        10
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J3 distribution",
+      "a": [
+        12,
+        3
+      ],
+      "b": [
+        12,
+        11
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J3 distribution",
+      "a": [
+        12,
+        3
+      ],
+      "b": [
+        30,
+        21
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J3 distribution",
+      "a": [
+        12,
+        2
+      ],
+      "b": [
+        30,
+        17
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J6",
+      "a": [
+        30,
+        4
+      ],
+      "b": [
+        26,
+        3
+      ],
+      "continuity": false
+    },
+    {
+      "group": "J6",
+      "a": [
+        30,
+        4
+      ],
+      "b": [
+        14,
+        6
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J6",
+      "a": [
+        30,
+        5
+      ],
+      "b": [
+        26,
+        3
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J6",
+      "a": [
+        30,
+        5
+      ],
+      "b": [
+        14,
+        6
+      ],
+      "continuity": false
+    },
+    {
+      "group": "J6",
+      "a": [
+        30,
+        6
+      ],
+      "b": [
+        26,
+        6
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J6",
+      "a": [
+        30,
+        7
+      ],
+      "b": [
+        26,
+        19
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J4",
+      "a": [
+        30,
+        21
+      ],
+      "b": [
+        28,
+        21
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J4",
+      "a": [
+        30,
+        22
+      ],
+      "b": [
+        30,
+        16
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J4",
+      "a": [
+        30,
+        17
+      ],
+      "b": [
+        21,
+        10
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J4",
+      "a": [
+        30,
+        15
+      ],
+      "b": [
+        18,
+        13
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J4",
+      "a": [
+        30,
+        15
+      ],
+      "b": [
+        20,
+        13
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J4",
+      "a": [
+        18,
+        9
+      ],
+      "b": [
+        16,
+        9
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J4",
+      "a": [
+        20,
+        17
+      ],
+      "b": [
+        21,
+        17
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J4",
+      "a": [
+        29,
+        20
+      ],
+      "b": [
+        30,
+        21
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J4",
+      "a": [
+        29,
+        24
+      ],
+      "b": [
+        30,
+        22
+      ],
+      "continuity": true
+    },
+    {
+      "group": "J4",
+      "a": [
+        30,
+        22
+      ],
+      "b": [
+        21,
+        10
+      ],
+      "continuity": false
+    },
+    {
+      "group": "rails and C1",
+      "a": [
+        14,
+        6
+      ],
+      "b": [
+        16,
+        3
+      ],
+      "continuity": true
+    },
+    {
+      "group": "rails and C1",
+      "a": [
+        21,
+        10
+      ],
+      "b": [
+        26,
+        24
+      ],
+      "continuity": true
+    },
+    {
+      "group": "rails and C1",
+      "a": [
+        14,
+        6
+      ],
+      "b": [
+        21,
+        10
+      ],
+      "continuity": false
+    },
+    {
+      "group": "rails and C1",
+      "a": [
+        28,
+        13
+      ],
+      "b": [
+        21,
+        10
+      ],
+      "continuity": false
+    },
+    {
+      "group": "rails and C1",
+      "a": [
+        28,
+        13
+      ],
+      "b": [
+        14,
+        6
+      ],
+      "continuity": false
+    },
+    {
+      "group": "rails and C1",
+      "a": [
+        28,
+        12
+      ],
+      "b": [
+        12,
+        3
+      ],
+      "continuity": true
+    },
+    {
+      "group": "rails and C1",
+      "a": [
+        29,
+        9
+      ],
+      "b": [
+        29,
+        10
+      ],
+      "continuity": true
+    },
+    {
+      "group": "rails and C1",
+      "a": [
+        29,
+        10
+      ],
+      "b": [
+        29,
+        11
+      ],
+      "continuity": true
+    },
+    {
+      "group": "rails and C1",
+      "a": [
+        29,
+        11
+      ],
+      "b": [
+        29,
+        12
+      ],
+      "continuity": true
+    },
+    {
+      "group": "rails and C1",
+      "a": [
+        29,
+        12
+      ],
+      "b": [
+        12,
+        2
+      ],
+      "continuity": true
+    },
+    {
+      "group": "rails and C1",
+      "a": [
+        29,
+        12
+      ],
+      "b": [
+        16,
+        6
+      ],
+      "continuity": false
+    },
+    {
+      "group": "rails and C1",
+      "a": [
+        15,
+        6
+      ],
+      "b": [
+        16,
+        6
+      ],
+      "continuity": true
+    },
+    {
+      "group": "rails and C1",
+      "a": [
+        13,
+        12
+      ],
+      "b": [
+        16,
+        6
+      ],
+      "continuity": true
+    },
+    {
+      "group": "prior J2",
+      "a": [
+        12,
+        10
+      ],
+      "b": [
+        21,
+        10
+      ],
+      "continuity": true
+    },
+    {
+      "group": "prior J2",
+      "a": [
+        12,
+        11
+      ],
+      "b": [
+        28,
+        13
+      ],
+      "continuity": true
+    },
+    {
+      "group": "prior J2",
+      "a": [
+        12,
+        12
+      ],
+      "b": [
+        16,
+        6
+      ],
+      "continuity": true
+    }
+  ],
+  "qualification": "Owner-reported binary unpowered continuity only; no resistance readings, full netlist verification, current rating, clearance, powered test or release."
+}
