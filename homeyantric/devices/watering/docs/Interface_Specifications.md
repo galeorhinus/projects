@@ -81,3 +81,6 @@ Owner accepts core-first reference envelope Y147×X85.6×Z109; future valve tube
 
 ## EC P09 — 2026-12-22
 Owner approves detailed integration steps 1–4. P08 target retained Y147×X85.6×Z109. Actual core source derivative with two front/one rear lid feet, two independent strapped pump saddles, two short-edge PCB carriers, nine blind lid bosses. Standalone CSG and individual mount solids checked; nominal mount/pump and mount/PCB intersections empty. Detailed repository full render, core/rim collisions, fastener/retention/load and actual fit pending. Sensor and pressure routing deferred; no release. [Study](../controller/mechanical/studies/EC_P09_Mechanical_Integration/README.md).
+
+## EC P10 — 2026-12-22
+Owner requests two one-piece independent pump supports reusing proven original internal geometry. C02k front Ø34.9 with three original tabs and rear stepped Ø29.2/27.8 copied at +8 axial translation, new lid feet and four relocated M3 positions. Both mount meshes watertight, nominal mount/PCB intersection empty. Valve legs unchanged pending width review. Full core/rim/hardware fit and strength pending; no print/release. [Study](../controller/mechanical/studies/EC_P10_Independent_Pump_Mounts/README.md).
