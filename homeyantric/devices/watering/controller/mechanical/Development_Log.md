@@ -268,3 +268,6 @@ Next: refine positions/driver access with user approval; repair cradle topology;
 ## 2026-12-21 — C02k EC T01 PCB slot fit trial (ChatGPT)
 
 Base `039dd91bc06dee647e0f7b46162f56b1925e86de`. Owner approved provisional 95×70 end face and requested fit coupon first. [EC T01](trials/C02k_Enclosure_EC_T01/README.md) implements parametric PETG coupon and aligned breakaway PLA slot inserts. Both binary STL meshes and generic multipart 3MF checked digitally; physical and slicer testing pending. No final cap, enclosure, lid, circuit or hydraulic changes.
+
+## 2026-12-21 — EC P01 side-board study
+Base `d7627c09fd4fe1dbab63c3bc21ffa19fbdfb6f58`. Owner requested first-pass nesting, four pump-side holes down, USB toward dry end. [Study](studies/EC_P01_Side_Board/README.md) CSG and preview passed; conservative component projection screening only, no physical or final enclosure qualification. 102 width exceeds70 target; refine C1 and rear envelope. No released changes.

@@ -97,3 +97,6 @@ Owner requests entire latest assembly with three outlets. [C02k](mechanical/tria
 ## C02k enclosure EC T01 PCB fit coupon — 2026-12-21
 
 Owner directs 95×70 outer end-face target using actual C02k rather than stale L01 hood cross-section. Measured PB-PPD-R02 stack supersedes earlier 35+3 bay. [EC T01](mechanical/trials/C02k_Enclosure_EC_T01/README.md) records dimensions and digital validation of two-material fit coupon. Print/fit/release checks pending; no final cap or full enclosure CAD. Base `039dd91bc06dee647e0f7b46162f56b1925e86de`.
+
+## EC P01 side-board packaging study — 2026-12-21
+Owner requests first-pass photo-based alternative to EC T01 end-cap carrier: four original pump-side mounting pilot axes downward (+X), PCB alongside core, USB dryward. [Study](mechanical/studies/EC_P01_Side_Board/README.md) uses real C02k CAD and estimated component envelopes. 133×102×95 provisional L×W×H; 95×70 end-face target not achieved. L01 +Y-down differs; coordinate lid before finalizing. CSG and projection check only, no print or physical validation. EC T01 retained. Base `d7627c09fd4fe1dbab63c3bc21ffa19fbdfb6f58`.

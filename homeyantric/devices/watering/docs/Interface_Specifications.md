@@ -60,3 +60,6 @@ Owner confirmed reservoir -> pump -> YF-S401 candidate -> selector -> plant and 
 ## C02k compact enclosure packaging correction — 2026-12-21
 
 Owner selected 95×70 mm provisional outer end-face and updated axial electronics bay target46+3 mm based on measured populated PB-PPD-R02, superseding L01 cross-section and L02's provisional35+3 depth. See [EC T01](../controller/mechanical/trials/C02k_Enclosure_EC_T01/README.md). No finalized housing/lid mounting interface; integrate with L02-T04 reservoir rim and actual C02k assembly, pump, sensor, tubing and harness before approval. Released electrical and hydraulic interfaces remain unchanged.
+
+## EC P01 alternate side-board packaging — 2026-12-21
+[Study](../controller/mechanical/studies/EC_P01_Side_Board/README.md) evaluates owner's photo-based four-hole-down (+X) pose with PCB along mechanical core and USB toward dry end. Differs from L01 +Y-down and EC T01 end-cap carrier. 133×102×95 first-pass envelope, not final fit; earlier 95×70 target not achieved. Coordinate integrated lid orientation and routing before freeze. No released interface changes.

@@ -334,3 +334,6 @@ Next: refine positions/driver access with user approval; repair cradle topology;
 ## 2026-12-21 — provisional C02k enclosure target and PCB carrier coupon
 
 Owner selected 95 × 70 mm outer end-face target (not final fit). Do not inherit L01's 106 × 73 face; C02k compact core geometry is authoritative. New measured PCB stack supersedes 35+3 electronics reservation. See [EC T01 coupon record](trials/C02k_Enclosure_EC_T01/README.md) for measured board, updated depth, slot geometry and qualification status. No change to H021 releases or existing C02k mechanical solids.
+
+## 2026-12-21 — EC P01 side-board alternative
+[Study record](studies/EC_P01_Side_Board/README.md) implements photo-based alternative with pump-side four mounting axes down, USB dryward and component-level estimated envelopes. 95×70 target remains provisional; first pass 133×102×95 L×W×H. EC T01 coupon and C02k solids unchanged.
