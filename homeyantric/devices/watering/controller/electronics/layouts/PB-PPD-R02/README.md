@@ -46,3 +46,22 @@ Owner reported 43/43 final pre-power checks passed: three rail isolation, 18 act
 ## 2026-12-21 — P02/P03 and next firmware gate
 
 Owner-reported P02 (carrier installed, no peripherals): J3 5.15 V, 3V3 3.309 V, J1 HX711 supply 3.327 V, J2 servo supply 5.13 V, Q1 gate-source 0 V (corrected DC voltage reading; initial resistance entry not a valid powered test). P02 PASS for unloaded voltage checks, not proof of boot-time waveform or loaded performance. P03 owner reports weight sensor works via J1; functional pass only, no calibration/accuracy data, firmware build or carrier identity captured. Another ESP32 under investigation measured 1.91/1.92 ohm 3V3–GND in opposite polarities unpowered, probe baseline 0 ohm; USB enumeration intermittently succeeded. Quarantine suspect board, no further power; identity relative to earlier failed-flash or P02 board unconfirmed. Screen replacement carriers unpowered before insertion. J6 proposed cable colors red 3V3, black GND, green SDA GPIO1, yellow SCL GPIO47; actual locking-tab orientation not confirmed. P04/P05/P06 pending. Owner requests combining WT1 and VC2 firmware to avoid reflashing; proposed VC3 integration plan in [firmware handoff](../../../../handoff/Firmware.md). No circuit, pin assignment or production release changes. Stage 2 deferred; no simultaneous J3 and USB until isolation verified.
+
+## 2026-12-21 — reconstructed drawing for owner audit (Claude)
+
+Base `d5b0e6e6`. [Front](PB-PPD-R02_front.svg) and [mirrored back](PB-PPD-R02_back.svg) drawn by [generate_layout.py](generate_layout.py) from layout.json and the R01 model (`../../PB-PPD-R01.py`), labelled with the board's printed column,row numbers. Generator applies the R02 changes: J3 at (12,2–3) with links (13,2)→GND bus and (13,3)→5 V bus; J6 3V3/GND links swapped to rows 4/5; ground hub bridges in column 29 rows 9–12 instead of R01 column 30; C1 − at (29,13); D1 K at (28,20). Generator runs the R01 net check (no split nets, no shorts, no hole used twice) and confirms the model agrees with all 44 recorded continuity pairs plus the C1 +/− checks. Every other Stage 1 link and bridge is drawn at its R01 guide position. Drawing reconstructed from records, not from the physical board; not a build drawing until the owner audit below is complete.
+
+Marked as unrecorded in the drawing (dotted, `?`): J3 bus landing rows (drawn at (21,2) and (28,3)); J6 3V3 and GND link start points and routes (drawn from (14,7) and (27,3), the R01 starts); how C1 − at (29,13) joins the hub (drawn as an inferred bridge to (29,12)). Also recorded as legacy, still present: R01 bridge B4 (29,8)–(28,8) from the old J3 position (harmless: pads unpopulated). Stage 2 wiring and R3/R4/R5/Q2 drawn faded at R01 positions; population and routes not audited.
+
+Owner audit list:
+
+1. J3 GND at (12,2), +5 V at (12,3); pads (30,8–9) empty.
+2. Landing rows of the (13,2) link on bus 21 and the (13,3) link on bus 28.
+3. J6 links: where the 3V3 and GND wires start and which column-29 rows they reach (expected 3V3 row 4, GND row 5). Which wire came loose before the P04 encoder test, and where it was reattached.
+4. Ground hub run (29,9–12); how C1 − (29,13) meets it.
+5. Whether B4 (29,8)–(28,8) and B8 (29,20)–(28,20) are still present.
+6. Q1 standing or folded flat; D1 on component or solder side.
+7. W1–W27 Stage 1 links and B1–B22 bridges against the back view's lists.
+8. Stage 2: which of R3, R4, R5, Q2 are fitted, and whether the Stage 2 links match R01.
+
+Report differences as corrections to layout.json; regenerate with `python3 generate_layout.py`. No hardware change, test or power in this checkpoint.
