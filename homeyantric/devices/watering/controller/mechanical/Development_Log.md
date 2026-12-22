@@ -304,3 +304,6 @@ Owner approves detailed integration steps 1–4. P08 target retained Y147×X85.6
 
 ## EC P10 — 2026-12-22
 Owner requests two one-piece independent pump supports reusing proven original internal geometry. C02k front Ø34.9 with three original tabs and rear stepped Ø29.2/27.8 copied at +8 axial translation, new lid feet and four relocated M3 positions. Both mount meshes watertight, nominal mount/PCB intersection empty. Valve legs unchanged pending width review. Full core/rim/hardware fit and strength pending; no print/release. [Study](studies/EC_P10_Independent_Pump_Mounts/README.md).
+
+## EC P11 — 2026-12-22
+Owner directs stop-free independent pump mounts, stronger two-leg attachment. Main Ø34.9/29.2 bores retained; front tabs and rear step removed. Four core screws (19/18 mm lateral spacing), 10 mm front web, 4 mm rear web with axial taper to7.5 and lateral gussets, ten lid bosses. P08 envelope unchanged. Standalone CSG and four watertight mount meshes verified; nominal leg/pump, leg/independent mount and mount/PCB checks empty. Rear pump-side screw access, actual pump slip, full detailed geometry, strength and fit pending; no release. [Study](studies/EC_P11_Reinforced_Mounts/README.md).
