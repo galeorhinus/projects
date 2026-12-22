@@ -271,3 +271,6 @@ Base `039dd91bc06dee647e0f7b46162f56b1925e86de`. Owner approved provisional 95×
 
 ## 2026-12-21 — EC P01 side-board study
 Base `d7627c09fd4fe1dbab63c3bc21ffa19fbdfb6f58`. Owner requested first-pass nesting, four pump-side holes down, USB toward dry end. [Study](studies/EC_P01_Side_Board/README.md) CSG and preview passed; conservative component projection screening only, no physical or final enclosure qualification. 102 width exceeds70 target; refine C1 and rear envelope. No released changes.
+
+## 2026-12-21 — EC P02 packaging review
+Base `65df75378bd089d654b1ba6990620c8fd47fa3d5`. Owner requested pump shift under servo and PCB inward from EC P01. [Study](studies/EC_P02_Relocated_Pump/README.md) native/standalone CSG and sampled projection checks passed. Old pump wings clipped for preview only; physical, fastening, plumbing and lid validation pending. No print release.

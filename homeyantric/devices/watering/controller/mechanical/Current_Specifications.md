@@ -337,3 +337,6 @@ Owner selected 95 × 70 mm outer end-face target (not final fit). Do not inherit
 
 ## 2026-12-21 — EC P01 side-board alternative
 [Study record](studies/EC_P01_Side_Board/README.md) implements photo-based alternative with pump-side four mounting axes down, USB dryward and component-level estimated envelopes. 95×70 target remains provisional; first pass 133×102×95 L×W×H. EC T01 coupon and C02k solids unchanged.
+
+## 2026-12-21 — EC P02 relocated pump concept
+[Study](studies/EC_P02_Relocated_Pump/README.md) proposes 133×89×106 bounding box, relocated pump and nested PCB. Review only; C02k print geometry and provisional 95×70 target unchanged. No approved new mounting datum.

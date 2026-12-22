@@ -100,3 +100,6 @@ Owner directs 95×70 outer end-face target using actual C02k rather than stale L
 
 ## EC P01 side-board packaging study — 2026-12-21
 Owner requests first-pass photo-based alternative to EC T01 end-cap carrier: four original pump-side mounting pilot axes downward (+X), PCB alongside core, USB dryward. [Study](mechanical/studies/EC_P01_Side_Board/README.md) uses real C02k CAD and estimated component envelopes. 133×102×95 provisional L×W×H; 95×70 end-face target not achieved. L01 +Y-down differs; coordinate lid before finalizing. CSG and projection check only, no print or physical validation. EC T01 retained. Base `d7627c09fd4fe1dbab63c3bc21ffa19fbdfb6f58`.
+
+## EC P02 relocated-pump packaging — 2026-12-21
+Owner requests marked-up pump shift and inward PCB. [EC P02](mechanical/studies/EC_P02_Relocated_Pump/README.md) proposes 133×89×106 L×W×H (1255 cm³), clips obsolete pump wings for preview only and shows provisional independent supports. CSG and sampled projection check passed, real mount/pipe/lid fit unverified. No print/release/interface change. Base `65df75378bd089d654b1ba6990620c8fd47fa3d5`.

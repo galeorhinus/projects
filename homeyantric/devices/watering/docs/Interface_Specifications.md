@@ -63,3 +63,6 @@ Owner selected 95×70 mm provisional outer end-face and updated axial electronic
 
 ## EC P01 alternate side-board packaging — 2026-12-21
 [Study](../controller/mechanical/studies/EC_P01_Side_Board/README.md) evaluates owner's photo-based four-hole-down (+X) pose with PCB along mechanical core and USB toward dry end. Differs from L01 +Y-down and EC T01 end-cap carrier. 133×102×95 first-pass envelope, not final fit; earlier 95×70 target not achieved. Coordinate integrated lid orientation and routing before freeze. No released interface changes.
+
+## EC P02 alternate packaging — 2026-12-21
+[Study](../controller/mechanical/studies/EC_P02_Relocated_Pump/README.md) explores pump relocation and PCB nesting, 133×89×106 provisional enclosure. Existing mounting pilots disappear in preview-only clips, so replacement mounting interface and integrated lid/routing must be coordinated before final design. No shared released interface change.
