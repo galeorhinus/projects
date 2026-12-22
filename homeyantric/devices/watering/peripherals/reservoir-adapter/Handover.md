@@ -93,3 +93,6 @@ ChatGPT; implementation base `5ff9f76ace3a053e401bad1e8c23574bd5fbed6c`. Owner p
 
 ## EC P05 integrated packaging review — 2026-12-22
 Owner confirms cross-tank controller axis parallel lid short Y, overall axial length <161 including concealed hydraulic plumbing; fixed reservoir coordinates and PCB beside servo. [Review study](../../controller/mechanical/studies/EC_P05_Integrated_Lid/README.md) reuses T04 geometry, proposes lid deck/hatch and collar candidate; nominal collar conflicts with inner skirt and final lid/mount/routing remain unqualified. T04 physical fit still pending; no peripheral release.
+
+## EC P06 — 2026-12-22
+Owner accepts R28 centerline tubing bends after 61.69mm outside U-turn measurement (OD9.525); GREDIA GR-R401 caliper overall62.62×27.77, body/port offsets photo estimates. Plumbing-first open study models both R28 critical bends, pump +8 dryward, nominal collar skirt margin5.25. Candidate Y158.5×X106.6×Z134.5 is only a reference box; pump discharge-to-sensor route deliberately open, sensor geometry/roll, full fit, mounts, and lid/hatch clearance unresolved. No release or physical qualification. [Study](../../controller/mechanical/studies/EC_P06_Plumbing_First/README.md).
