@@ -114,7 +114,7 @@
         if (S.cal) C.store.set(C.STORE.assembly + '.browserBackup', S.cal);
         let loaded;
         try { loaded = recordToCal(r.fields); } catch (e) { calNote = e.message; renderAll(); return r; }
-        S.cal = loaded; C.store.set(C.STORE.assembly, S.cal); S.learned = C.emptyLearned(SERIAL, S.cal.outletCount); S.learned.simulated = false; saveAll();
+        S.cal = loaded; CS.fresh = false; C.store.set(C.STORE.assembly, S.cal); S.learned = C.emptyLearned(SERIAL, S.cal.outletCount); S.learned.simulated = false; saveAll();
         calNote = mine ? 'Loaded the calibration from controller memory. It differed from this browser\'s copy, which is kept as a backup.' : 'Loaded the calibration from controller memory.';
       }
     } else if (r.state === 'NONE') calNote = S.cal ? 'The controller has no stored calibration. Use Write to controller to store this browser\'s copy.' : 'No calibration on the controller. Run Product commissioning.';
@@ -313,6 +313,7 @@
       li.style.cursor = CS.done[s] || s < n ? 'pointer' : 'default';
     });
     renderValveChoice();
+    renderSavedCal();
     if (n === 2) selectEndpoint(CS.cur, entering && !S.busy);
     if (n === 3) renderVerify();
     if (n === 4) renderSummary();
@@ -536,6 +537,36 @@
     location.hash = 'lab'; setLab('algo');
     if (bad) $('dOutlet').value = bad.outlet;
   };
+  /* A calibration already saved (controller memory or this browser): offer to
+     verify it as it stands, without teaching the endpoints again. */
+  const started = () => !!CS.draft || Object.values(CS.ep).some(Boolean);
+  function renderSavedCal() {
+    const c = S.cal, box = $('cSaved');
+    box.hidden = !c || started() || CS.fresh;   // fresh: the operator chose to commission again
+    if (box.hidden) return;
+    const when = c.savedAt ? new Date(c.savedAt).toLocaleString() : 'date unknown';
+    const st = { commissioned: 'commissioned', exception: 'saved as an exception', calibrated: 'calibrated, not verified' }[c.status] || c.status;
+    $('cSavedTitle').textContent = `This ${sim.hw ? 'controller' : 'simulated controller'} is ${st}: ${c.outletCount || c.derivedTargets.length} outlets`;
+    $('cSavedTxt').textContent = `${c.profileId} · outlet 1 at ${us(c.endpoints.outlet1.pwmUs)}, outlet ${c.endpoints.last.outlet} at ${us(c.endpoints.last.pwmUs)} · span ${deg(c.spanDeg)} · saved ${when}${c.source === 'controller' ? ' · read from controller memory' : ''}. Verify it as it stands, or commission again to teach new endpoints.`;
+  }
+  function useSavedCal() {
+    if (S.busy || !S.cal) return;
+    const c = JSON.parse(JSON.stringify(S.cal));
+    const prof = S.profiles.find(p => p.id === c.profileId) || profileFor(c.outletCount || c.derivedTargets.length);
+    if (!prof) { msg('c1Msg', `No design profile for ${c.outletCount} outlets.`, 'bad'); return; }
+    if (prof.id !== S.activeId) { S.activeId = prof.id; saveAll(); }
+    c.verification = null; c.status = 'calibrated'; c.travel.verified = false;
+    const e1 = c.endpoints.outlet1, eN = c.endpoints.last;
+    CS.ep = { 1: { pwm: e1.pwmUs, raw: e1.rawCount, rawDeg: e1.rawDeg, approach: e1.approach }, [eN.outlet]: { pwm: eN.pwmUs, raw: eN.rawCount, rawDeg: eN.rawDeg, approach: eN.approach } };
+    CS.draft = c; CS.verify = []; CS.spot = null; CS.result = null; CS.saved = false; CS.t0 = Date.now();
+    CS.done = { 1: true, 2: true, 3: false };
+    $('c2s1').textContent = `${us(e1.pwmUs)} · ${deg(e1.rawDeg)} raw`; $('c2sL').textContent = `${us(eN.pwmUs)} · ${deg(eN.rawDeg)} raw`;
+    $$('#c2Tabs button').forEach(b => b.classList.add('saved'));
+    msg('c3Msg', 'Using the saved calibration. Start verification to check every outlet with the encoder.');
+    setStep(3);
+  }
+  $('cSavedVerify').onclick = useSavedCal;
+  $('cSavedNew').onclick = () => { if (S.busy) return; CS.fresh = true; resetCommissioning(); };
   function resetCommissioning() {
     Object.assign(CS, { step: 1, cur: 1, ep: {}, draft: null, verify: [], spot: null, done: {}, result: null, t0: null, saved: false });
     $$('#c2Tabs button').forEach(b => b.classList.remove('saved')); $('c2s1').textContent = $('c2sL').textContent = 'Not saved';
@@ -543,7 +574,7 @@
     ['c1Msg', 'c2Msg', 'c3Msg', 'c4Msg'].forEach(i => msg(i, '')); $('c1Skip').textContent = 'Already indexed, skip';
     setStep(1);
   }
-  $('c4Restart').onclick = resetCommissioning;
+  $('c4Restart').onclick = () => { resetCommissioning(); CS.fresh = true; renderSavedCal(); };
 
   // Selector drawing (shared by commissioning side panel)
   const polar = (a, r) => { const t = (a - 120) * Math.PI / 180; return [r * Math.sin(t), -r * Math.cos(t)]; };

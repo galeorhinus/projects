@@ -62,6 +62,10 @@ Commissioning starts with **Which valve?**: one button per outlet count from 2 t
 
 The controller record is now version 2 and stores the outlet count (see the [valve-commission README](../../../watering/valve-commission/README.md#assembly-calibration-in-controller-memory)). On connect, the workbench picks the profile that matches the controller's outlet count and makes it active. Saving falls back to the version 1 record for five outlets on older firmware; a three-outlet save on older firmware is refused with a message to flash the new VC3 build. Calibrations stored in a browser before this change (`endpoints.outlet5`) are migrated to `endpoints.last` on load. Test: `tests/workbench-outlets-smoke.py`.
 
+## Coming back to a commissioned controller (2026-12-22, owner request)
+
+Owner: "I saved the calibration. When I come back to it - it should let me get to verification." When a calibration is loaded (read from controller memory on connect, or kept in this browser) and commissioning has not been started, Product commissioning shows **This controller is commissioned: N outlets** with the profile, endpoints, span and save time, and two buttons. **Verify it** puts that calibration into the wizard as it stands (endpoints marked saved, steps 1 and 2 done) and opens step 3; verification, the visual spot check and the summary then run as usual, and saving writes the record again with the new verified PWMs and save time (endpoints unchanged). **Commission again** hides the panel and starts at step 1. Test: step 5b of `tests/workbench-outlets-smoke.py`.
+
 ## One connection for the controller (2026-12-22, owner request)
 
 Owner: "connect controller should be fine. If it has the weigh sensor or the encoder is immaterial". The header has one **Connect controller** button (Hardware: USB · controller). After opening the port, the workbench asks `VC1 VERSION` and works out what the controller has:

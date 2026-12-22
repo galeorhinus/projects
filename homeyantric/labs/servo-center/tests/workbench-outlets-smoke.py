@@ -155,6 +155,26 @@ PROBE = r"""<script>
       if (JSON.stringify(B.S.cal.derivedTargets.map(t => [t.targetRawCount, t.pwmEstimateUs])) !== want) fail('restored targets differ');
       if (B.S.learned.outlets.length !== 3) fail('learned table size ' + B.S.learned.outlets.length);
 
+      // 5b. Coming back to a commissioned controller: verify it without teaching again.
+      B.CS.fresh = false; by('c4Restart').click(); B.CS.fresh = false;
+      location.hash = 'commission';
+      await wait(() => !by('cSaved').hidden, 2000, 'saved-calibration panel');
+      if (!/commissioned: 3 outlets/.test(by('cSavedTitle').textContent)) fail('saved panel ' + by('cSavedTitle').textContent);
+      by('cSavedVerify').click();
+      if (B.CS.step !== 3 || !B.CS.draft || B.CS.draft.derivedTargets.length !== 3) fail('verify-it did not open step 3');
+      if (!by('cSaved').hidden) fail('saved panel still shown after Verify it');
+      const before = nvs.join(' ');
+      by('c3Run').click();
+      await wait(() => !by('c3Spot').hidden, 60000, () => 're-verification: ' + by('c3Msg').textContent);
+      by('c3Yes').click(); by('c3Next').click(); by('c4Save').click();
+      await wait(() => B.CS.saved, 4000, () => 're-save: ' + by('c4Msg').textContent);
+      if (nvs[2] !== 3 || nvs[1] !== 1 || nvs.join(' ') === before) fail('re-verified record ' + nvs);
+      if (nvs.slice(3, 12).join(' ') !== before.split(' ').slice(3, 12).join(' ')) fail('endpoints changed by re-verification');
+      log.push('re-verified from saved: ' + nvs.slice(12, 15).join('/'));
+      // "Commission again" hides the panel and starts at step 1.
+      by('c4Restart').click();
+      if (!by('cSaved').hidden || B.CS.step !== 1) fail('commission again');
+
       // 6. Firmware that stores only five-outlet records refuses with a reason.
       fw.v1only = true;
       location.hash = 'diagnostics';
