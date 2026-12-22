@@ -92,3 +92,8 @@ Owner clarified width1.3mm and depth>=0.6mm rather than deep narrow slot. [C02j]
 
 ## C02k three-outlet mechanical trial — 2026-12-15
 Owner requests entire latest assembly with three outlets. [C02k](mechanical/trials/C02k_3_Outlet/README.md) retains C02j mechanical stack, removes two H021 barbs and passages, retains logical0/120/240 positions and corresponding cover marks. Eleven individual meshes rendered/watertight, sampled port sections checked. Original parking marks retained, not proven closed. Enclosure/electronics mounts excluded because not finalized. Actual hydraulic, physical and calibration tests pending; no release/shared interface/firmware changes. Base `7a83ea8b07bca2958e6f9182481c547675900a0a`.
+
+
+## C02k enclosure EC T01 PCB fit coupon — 2026-12-21
+
+Owner directs 95×70 outer end-face target using actual C02k rather than stale L01 hood cross-section. Measured PB-PPD-R02 stack supersedes earlier 35+3 bay. [EC T01](mechanical/trials/C02k_Enclosure_EC_T01/README.md) records dimensions and digital validation of two-material fit coupon. Print/fit/release checks pending; no final cap or full enclosure CAD. Base `039dd91bc06dee647e0f7b46162f56b1925e86de`.

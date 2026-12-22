@@ -55,3 +55,8 @@ ChatGPT; base `45b7768c6921eb38845aada27bb78342cdec252f`. [Study](../peripherals
 
 ## L02 packaging inputs — 2026-12-17
 Owner confirmed reservoir -> pump -> YF-S401 candidate -> selector -> plant and approved provisional electronics bay 80x60 mounting area, 35 internal depth plus 3 cap, 70x50 board target. See [study record](../peripherals/reservoir-adapter/studies/Integrated_Lid_L01/README.md). L01 direct dip-tube-to-selector geometry invalid; collar relocation and complete routing pending. Preserve current valve clocking; reconsider future -12 degree candidate only on actual routing evidence. Connector, power supply and full assembly fit remain unverified. Documentation only; no released interface or CAD change.
+
+
+## C02k compact enclosure packaging correction — 2026-12-21
+
+Owner selected 95×70 mm provisional outer end-face and updated axial electronics bay target46+3 mm based on measured populated PB-PPD-R02, superseding L01 cross-section and L02's provisional35+3 depth. See [EC T01](../controller/mechanical/trials/C02k_Enclosure_EC_T01/README.md). No finalized housing/lid mounting interface; integrate with L02-T04 reservoir rim and actual C02k assembly, pump, sensor, tubing and harness before approval. Released electrical and hydraulic interfaces remain unchanged.

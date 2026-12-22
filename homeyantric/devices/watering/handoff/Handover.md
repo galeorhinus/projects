@@ -148,3 +148,8 @@ ChatGPT; base `134e688234e60b5fa1b0ff1e2f5249a4ff0b5bd0`. Owner approves full-pe
 ## L02-T03 R25 rim fit coupon — 2026-12-18
 
 Owner approved nominal top exterior R25 (photo-supported estimate, not precision measurement), inner R22.6 assuming uniform 2.4 wall; bottom R20 unchanged. T02 geometry retained except rim_r=25; top 220×155, envelope 226×161×12, 0.5 clearance per face, 10 mm skirts and all chamfers retained. Source: `studies/Integrated_Lid_L01/L02-T03_R25_Rim_Fit_Coupon.scad`. Local OpenSCAD export and binary mesh check: 3200 triangles, watertight, consistent winding, one component, positive volume 38305.158 mm³, Zmin0. STL SHA256 c72329f1642090f372ee0bba04f8897ae514ba4ca67fbf810d76225db9e3316c. Binary import pending. Physical fit, taper, slicer and load qualification pending; no final lid or shared interface changes.
+
+
+## C02k EC T01 electronics carrier fit coupon — 2026-12-21
+
+ChatGPT; base `039dd91bc06dee647e0f7b46162f56b1925e86de`. Owner directs provisional 95×70 end face from compact C02k (not stale L01 hood) and confirms actual populated PB-PPD-R02 dimensions. [Coupon record](../controller/mechanical/trials/C02k_Enclosure_EC_T01/README.md) supersedes the provisional 35+3 electronics depth with updated 46+3 target. PETG and sacrificial PLA meshes checked digitally; slicer, physical fit, release and full controller/lid clearance pending. No released interfaces, hydraulic geometry or firmware changed.
