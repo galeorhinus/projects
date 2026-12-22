@@ -8,7 +8,8 @@ tests the model against every owner continuity check in layout.json before
 drawing anything.
 
 All labels are the PHYSICAL column,row printed on the board
-(R01 drawing coordinates +6 columns, +1 row).
+(R01 drawing coordinates +6 columns, +1 row). The board has rows 1-24, so the
+R01 drawing's row 0 is physical row 1 and its row 24 is off the board.
 
 Usage: python3 generate_layout.py [output_dir]
 Writes PB-PPD-R02_front.svg and PB-PPD-R02_back.svg (mirrored solder side).
@@ -64,6 +65,8 @@ for i, (a, b, net) in enumerate(R01_WIRES, 1):
         w.update(b=d((29, 4)), st="unrec", note="J6 3V3 now on the top pin; " + ROUTE_NOTE)
     if i == 9:      # J6 GND now lands on the second row (30,5)
         w.update(b=d((29, 5)), st="unrec", note="J6 GND now on pin 2; " + ROUTE_NOTE)
+    if i == 27:     # R01 lands it at drawing (15,24) = physical (21,25): not on the board
+        w.update(b=d((21, 23)), st="unrec", note="hub to GND strip; R01 landing is off the board, real landing not recorded")
     WIRES.append(w)
 WIRES.append(dict(id="J3a", a=d((13, 2)), b=d((21, 2)), net="GND", st="unrec",
                   note="J3 GND to ground bus; bus landing row not recorded"))
@@ -91,6 +94,10 @@ L.PARTS = PARTS
 L.WIRES = [(w["a"], w["b"], w["net"]) for w in WIRES]
 L.BRIDGES = [(b["a"], b["b"]) for b in BRIDGES]
 USED = L.check()        # R01 checker: every net joined, no shorts, no hole used twice
+PROWS = range(1, 25)    # rows printed on the board
+DROWS = [r - DR for r in PROWS]
+for (c, r) in USED:
+    assert r + DR in PROWS, ("hole off the board", ph((c, r)))
 
 def copper(skip=None):
     """Copper-only graph (no ESP32 fitted, no part conducts)."""
@@ -120,6 +127,7 @@ print(f"PASS: R01 net check on the R02 model; all {N_CHECKS} recorded owner cont
 # ------------------------------------------------------------------ drawing
 P = L.P
 L.OX = 330
+L.OY = 220
 add = L.add
 X, Y = (lambda c: L.X(c)), (lambda r: L.Y(r))
 STAGE2_NETS = {"FLOW5", "IO9", "IO15", "IO16", "IO17", "IO18", "BUZB", "BUZC"}
@@ -128,35 +136,35 @@ def board(used, mirror):
     bridged = {L.pad_of(*p) for b in BRIDGES for p in (b["a"], b["b"])}
     used_pads = {L.pad_of(*h) for h in used} | bridged
     x0, x1 = min(X(L.C0), X(L.C1)) - 0.5 * P, max(X(L.C0), X(L.C1)) + 0.5 * P
-    y0, y1 = Y(1) - 2.3 * P, Y(L.ROWS) + 1.8 * P
+    y0, y1 = Y(DROWS[0]) - 0.6 * P, Y(DROWS[-1]) + 0.6 * P
     add(f'<rect x="{x0}" y="{y0}" width="{x1-x0}" height="{y1-y0}" fill="#eef4fc" stroke="#9db8de" stroke-width="1.5"/>')
     for c in range(L.C0, L.C1 + 1):
         k = L.KIND[c]
         if k == "B":
-            add(f'<rect x="{X(c)-0.34*P}" y="{Y(1)-0.4*P}" width="{0.68*P}" height="{(L.ROWS-1)*P+0.8*P}" rx="{0.34*P}" fill="{L.COPPER}" stroke="#c9a86a" stroke-width="0.8"/>')
+            add(f'<rect x="{X(c)-0.34*P}" y="{Y(DROWS[0])-0.4*P}" width="{0.68*P}" height="{(len(DROWS)-1)*P+0.8*P}" rx="{0.34*P}" fill="{L.COPPER}" stroke="#c9a86a" stroke-width="0.8"/>')
         elif k == "a":
-            for r in range(1, L.ROWS + 1):
+            for r in DROWS:
                 xl = min(X(c), X(c + 1)) - 0.4 * P
                 if ("pair", c, r) in used_pads:
                     add(f'<rect x="{xl}" y="{Y(r)-0.34*P}" width="{1.8*P}" height="{0.68*P}" rx="{0.34*P}" fill="{L.COPPER}" stroke="#c9a86a" stroke-width="0.8"/>')
                 else:
                     add(f'<rect x="{xl}" y="{Y(r)-0.34*P}" width="{1.8*P}" height="{0.68*P}" rx="{0.34*P}" fill="none" stroke="#aebbcb" stroke-width="1.2"/>')
-        for r in range(1, L.ROWS + 1):
+        for r in DROWS:
             if (c, r) in used:
                 add(f'<circle cx="{X(c)}" cy="{Y(r)}" r="{0.14*P}" fill="#15171a"/>')
             else:
                 add(f'<circle cx="{X(c)}" cy="{Y(r)}" r="{0.11*P}" fill="none" stroke="#9aa7b8" stroke-width="1.2"/>')
     for c in range(L.C0, L.C1 + 1):
-        add(f'<text x="{X(c)}" y="{y0-10}" class="ax" text-anchor="middle">{c+DC}</text>')
-        add(f'<text x="{X(c)}" y="{y1+14}" class="ax" text-anchor="middle">{c+DC}</text>')
-    for r in range(1, L.ROWS + 1):     # outside the connector pin labels
+        add(f'<text x="{X(c)}" y="{y0-20}" class="ax" text-anchor="middle">{c+DC}</text>')
+        add(f'<text x="{X(c)}" y="{y1+32}" class="ax" text-anchor="middle">{c+DC}</text>')
+    for r in DROWS:                    # outside the connector pin labels
         add(f'<text x="{x0-RL}" y="{Y(r)+4}" class="ax" text-anchor="end">{r+DR}</text>')
         add(f'<text x="{x1+RL}" y="{Y(r)+4}" class="ax">{r+DR}</text>')
-    add(f'<text x="{x0-RL}" y="{Y(1)-0.9*P}" class="ax" text-anchor="end">row</text>')
-    add(f'<text x="{x1+RL}" y="{Y(1)-0.9*P}" class="ax">row</text>')
+    add(f'<text x="{x0-RL}" y="{Y(DROWS[0])-0.9*P}" class="ax" text-anchor="end">row</text>')
+    add(f'<text x="{x1+RL}" y="{Y(DROWS[0])-0.9*P}" class="ax">row</text>')
     for c, t in ((8, "3V3"), (15, "GND"), (22, "+5 V")):
-        add(f'<text x="{X(c)}" y="{Y(L.ROWS)+1.2*P}" class="bus" text-anchor="middle">{t}</text>')
-    add(f'<text x="{(x0+x1)/2}" y="{y0-28}" class="dim" text-anchor="middle">column numbers as printed on your board (12–30)</text>')
+        add(f'<text x="{X(c)}" y="{y1+16}" class="bus" text-anchor="middle">{t}</text>')
+    add(f'<text x="{(x0+x1)/2}" y="{y0-38}" class="dim" text-anchor="middle">column numbers as printed on your board (12–30); rows 1–24</text>')
     return x0, y0, x1, y1
 
 RL, TT = 48, 3.3 * P      # row-number offset from the board edge; title offset from the pins
@@ -380,12 +388,12 @@ def render(view, path):
     x0, y0, x1, y1 = board(shown, L.MIRROR)
     if view == "front":
         L.esp(live); front()
-        yend = front_list(y1 + 50)
+        yend = front_list(y1 + 70)
         title = "PB-PPD-R02 front (component side), as recorded"
     else:
         back(shown)
-        add(f'<text x="{(x0+x1)/2}" y="{y0-48}" class="mir" text-anchor="middle">MIRRORED: board flipped left to right, solder side up</text>')
-        yend = back_list(y1 + 50)
+        add(f'<text x="{(x0+x1)/2}" y="{y0-58}" class="mir" text-anchor="middle">MIRRORED: board flipped left to right, solder side up</text>')
+        yend = back_list(y1 + 70)
         title = "PB-PPD-R02 back (solder side), as recorded"
     W, H = int(x1 + 330), int(yend + 10)
     head = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="Helvetica, Arial, sans-serif">
