@@ -109,3 +109,6 @@ Owner directs stator/servo-cradle redesign around relocated pump and nesting the
 
 ## EC P03 compact integrated review — 2026-12-22
 ChatGPT; base `5a35b6307304e88c6d752be3f15fad8368f201b4`. Owner approved shorter packaging study. EC P03 proposes rebuilt pump-side stator/cradle geometry and nested board with 111×70×121 hood (940 cm³), 120mm total bare-barb length and 1.2mm candidate side walls. CSG and preliminary projection screen passed, actual supports/flow sensor/hoses/lid/physical fit not qualified. Review branch only; original C02k/H021 preserved. See mechanical/studies/EC_P03_Integrated_Redesign/README.md under controller for details. No released interface or STL approval.
+
+## EC P04 raised-board packaging review — 2026-12-22
+Owner approved 12mm dryward/15mm raised board study. [EC P04](mechanical/studies/EC_P04_Raised_Board/README.md) is 123×70×109 hood with 132mm bare-barb span; compact target has confirmed modelled pump/component overlap, wider82 comparison clears nominal pump overlap. CSG passed; new structural solid render attempt timed out, physical fit/strength/routing pending. Review only, no released interface change. Base `ee7a7a284b2ba9cab46c8cdcc528b8a4f1b2bbc6`.

@@ -162,3 +162,5 @@ ChatGPT; base `039dd91bc06dee647e0f7b46162f56b1925e86de`. Owner directs provisio
 
 ## EC P03 compact integrated review — 2026-12-22
 ChatGPT; base `5a35b6307304e88c6d752be3f15fad8368f201b4`. Owner approved shorter packaging study. EC P03 proposes rebuilt pump-side stator/cradle geometry and nested board with 111×70×121 hood (940 cm³), 120mm total bare-barb length and 1.2mm candidate side walls. CSG and preliminary projection screen passed, actual supports/flow sensor/hoses/lid/physical fit not qualified. Review branch only; original C02k/H021 preserved. See mechanical/studies/EC_P03_Integrated_Redesign/README.md under controller for details. No released interface or STL approval.
+
+**EC P04 raised-board concept — 2026-12-22:** [Study](../controller/mechanical/studies/EC_P04_Raised_Board/README.md) explores flatter 123×70×109 hood. Estimated capacitor/MOSFET interfere with pump; 82mm wider comparison clears nominal pump overlap. Review branch only, no release or shared interface change; actual enclosure, supports and lid routing remain open. Base `ee7a7a284b2ba9cab46c8cdcc528b8a4f1b2bbc6`.
