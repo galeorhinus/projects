@@ -72,13 +72,19 @@
   }
   const toV1 = r => r[2] === 5 ? [1, r[1], ...r.slice(3)] : null;
   const fromV1 = f => [2, f[1], 5, ...f.slice(2)];
-  /* The profile for a controller's outlet count: the active one if it matches,
-     else the newest approved profile with that count. */
+  /* The profile for an outlet count: the active one if it matches, else the
+     newest approved one, else the newest experimental one. A count with no
+     profile at all gets one generated (even spacing over 240°, experimental). */
+  function profileForCount(n) {
+    const m = S.profiles.filter(p => p.mechanics.outletCount === n && !C.profileProblem(p));
+    return m.filter(p => p.status === 'approved').pop() || m.pop() || null;
+  }
   function profileFor(n) {
     const a = profile();
-    if (a.mechanics.outletCount === n) return a;
-    const m = S.profiles.filter(p => p.mechanics.outletCount === n);
-    return m.filter(p => p.status === 'approved').pop() || m.pop() || null;
+    if (a.mechanics.outletCount === n && !C.profileProblem(a)) return a;
+    let p = profileForCount(n);
+    if (!p && Number.isInteger(n) && n >= 2 && n <= C.MAX_OUTLETS) { p = C.deriveProfile(n); S.profiles.push(p); saveAll(); }
+    return p;
   }
   function recordToCal(f) {
     if (f[0] === 1) f = fromV1(f);
@@ -311,13 +317,16 @@
   // Step 1: which valve (outlet count), then horn indexing
   const lastOutlet = () => profile().mechanics.outletCount;
   function renderValveChoice() {
-    const ap = S.profiles.filter(p => p.status === 'approved' && !C.profileProblem(p));
-    const counts = [...new Set(ap.map(p => p.mechanics.outletCount))].sort((a, b) => a - b);
     const cur = profile();
-    $('c1Outlets').innerHTML = counts.map(n => `<button class="btn ${cur.mechanics.outletCount === n ? 'primary' : ''}" data-n="${n}">${n} outlets</button>`).join('');
+    const counts = Array.from({ length: C.MAX_OUTLETS - 1 }, (_, i) => i + 2);
+    $('c1Outlets').innerHTML = counts.map(n => {
+      const p = profileForCount(n), approved = p && p.status === 'approved';
+      const tip = p ? p.id + (approved ? '' : ' (experimental)') : 'No profile yet: one is generated with even spacing over 240° (experimental)';
+      return `<button class="btn ${cur.mechanics.outletCount === n ? 'primary' : ''}" data-n="${n}" title="${tip}">${n}${approved ? '' : '*'}</button>`;
+    }).join('');
     $$('#c1Outlets button').forEach(b => b.onclick = () => chooseOutlets(+b.dataset.n));
-    $('c1Prof').textContent = `Design profile ${cur.id}${cur.status === 'approved' ? '' : ' (experimental)'}, outlets at ${cur.mechanics.nominalOutletAnglesDeg.join(', ')}°`;
-    // 1500 µs sits between the 120° and 180° positions on the 240° selectors.
+    $('c1Prof').textContent = `outlets. Design profile ${cur.id}${cur.status === 'approved' ? '' : ' (experimental: no stator with this count verified)'}, outlets at ${cur.mechanics.nominalOutletAnglesDeg.join(', ')}°. * no approved profile.`;
+    // 1500 µs sits near the middle of the 240° travel.
     const a = cur.mechanics.nominalOutletAnglesDeg, lo = a.filter(x => x <= 150).length, hi = lo + 1;
     $('c1Point').textContent = hi <= a.length ? `between outlets ${lo} and ${hi}` : `near outlet ${lo}`;
     const N = lastOutlet(), tab = $('c2TabL');
@@ -326,13 +335,14 @@
   function chooseOutlets(n) {
     if (S.busy) return;
     if (profile().mechanics.outletCount === n) return;
-    const p = S.profiles.filter(x => x.mechanics.outletCount === n && x.status === 'approved' && !C.profileProblem(x)).pop();
+    const p = profileFor(n);
     if (!p) return;
     const started = Object.keys(CS.ep).some(k => CS.ep[k]) || CS.draft;
     S.activeId = p.id; saveAll();
     if (started) resetCommissioning();
     renderValveChoice(); drawSelector(); syncOutletLists();
-    msg('c1Msg', `${n}-outlet valve selected (${p.id}).${started ? ' Saved endpoints were cleared.' : ''}`, 'ok');
+    const exp = p.status === 'approved' ? '' : ' Experimental profile: equal spacing over 240°, tolerance copied from the five-outlet valve.';
+    msg('c1Msg', `${n}-outlet valve selected (${p.id}).${exp}${started ? ' Saved endpoints were cleared.' : ''}`, exp ? 'warn' : 'ok');
   }
   $('c1Mid').onclick = () => runTask('initialize', 'c1Msg', async tok => {
     if (!CS.t0) CS.t0 = Date.now();

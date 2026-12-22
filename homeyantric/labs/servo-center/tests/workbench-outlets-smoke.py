@@ -89,11 +89,23 @@ PROBE = r"""<script>
       by('linkBtn').click();
       await wait(() => B.USBHW.open && sent.includes('VC1 CAL GET'), 5000, 'connect');
 
-      // 1. The valve choice: both approved outlet counts are offered.
+      // 1. The valve choice: every count from 2 to 7; 3 and 5 have approved profiles.
       location.hash = 'commission';
       await wait(() => by('c1Outlets').children.length, 2000, 'valve choice');
-      const offered = [...by('c1Outlets').children].map(b => b.dataset.n).join(',');
-      if (offered !== '3,5') fail('offered outlet counts ' + offered);
+      const offered = [...by('c1Outlets').children].map(b => b.textContent).join(',');
+      if (offered !== '2*,3,4*,5,6*,7*') fail('offered outlet counts ' + offered);
+      // A count with no profile gets one generated: even spacing over 240°, experimental.
+      by('c1Outlets').querySelector('[data-n="7"]').click();
+      const p7 = B.S.profiles.find(p => p.id === B.S.activeId);
+      if (!p7 || p7.id !== 'HY-RSV7-C@1.4.0-exp' || p7.status !== 'experimental') fail('7-outlet profile ' + B.S.activeId);
+      if (p7.mechanics.nominalOutletAnglesDeg.join(',') !== '0,40,80,120,160,200,240') fail('7-outlet angles ' + p7.mechanics.nominalOutletAnglesDeg);
+      if (p7.commissioning.spotCheckOutlet !== 4 || p7.approach.perOutletDirection.length !== 7) fail('7-outlet parameters');
+      if (by('c2TabL').textContent.indexOf('Outlet 7') !== 0) fail('7-outlet endpoint tab ' + by('c2TabL').textContent);
+      if (document.querySelectorAll('#selector .s-port').length !== 7) fail('7-outlet selector ports');
+      if (!/experimental/i.test(by('c1Msg').textContent)) fail('7-outlet warning ' + by('c1Msg').textContent);
+      by('c1Outlets').querySelector('[data-n="7"]').click();   // same count again: no second profile
+      if (B.S.profiles.filter(p => p.mechanics.outletCount === 7).length !== 1) fail('duplicate 7-outlet profile');
+      log.push('7 outlets ' + p7.mechanics.nominalOutletAnglesDeg.join('/'));
       by('c1Outlets').querySelector('[data-n="3"]').click();
       if (B.S.activeId !== 'HY-RSV3-C@1.4.0') fail('active profile ' + B.S.activeId);
       if (by('c2TabL').textContent.indexOf('Outlet 3') !== 0) fail('second endpoint tab ' + by('c2TabL').textContent);
@@ -180,6 +192,6 @@ with tempfile.TemporaryDirectory() as tmp:
     if not check or check.group(1) != "passed":
         print("FAIL", check.group(1) if check else "no result (page did not finish)", file=sys.stderr)
         sys.exit(1)
-    print("PASS three-outlet commissioning: choose 3, teach 1 and 3, verify 3, save v2 record, reload from controller, v1-firmware refusal and five-outlet fallback")
+    print("PASS outlet counts 2-7 offered (7 generates an experimental profile); three-outlet commissioning: choose 3, teach 1 and 3, verify 3, save v2 record, reload from controller, v1-firmware refusal and five-outlet fallback")
     if logline:
         print("  ", logline.group(1).replace("&amp;", "&"))

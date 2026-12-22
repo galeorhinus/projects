@@ -107,7 +107,25 @@
   CURRENT_PROFILE.positioning.toleranceDeg = 2.0;
   CURRENT_PROFILE.commissioning.verifyToleranceDeg = 2.0;
   const MIGRATED_1_4 = 'hy.bench.migrated.profile-1.4.0';
-  const MAX_OUTLETS = 8;    // firmware calibration record limit (VC_MAX_OUTLETS)
+  /* Product range. One outlet needs no selector, so a valve has 2 to
+     MAX_OUTLETS. The controller's record has room for 8 (VC_MAX_OUTLETS). */
+  const MAX_OUTLETS = 7;
+  /* A profile for an outlet count with no profile yet. Both built selectors
+     (C02k three, H021 five) space their outlets evenly over 240°, so other
+     counts follow the same rule with the 1.4.0 parameters. Experimental: no
+     stator with this count has been built, so its tolerance is not derived
+     from its own port geometry. */
+  function deriveProfile(n) {
+    const p = JSON.parse(JSON.stringify(CURRENT_PROFILE));
+    Object.assign(p, { id: `HY-RSV${n}-C@1.4.0-exp`, designId: `HY-RSV${n}`, version: '1.4.0-exp', status: 'experimental',
+      name: `${n}-outlet rotary selector, even spacing over 240°`, createdAt: new Date().toISOString(),
+      notes: `Generated for ${n} outlets: even spacing over 240°, other parameters as ${CURRENT_PROFILE.id}. No ${n}-outlet stator built or verified; tolerance not yet derived from its port geometry.` });
+    p.mechanics.outletCount = n;
+    p.mechanics.nominalOutletAnglesDeg = Array.from({ length: n }, (_, k) => +(240 * k / (n - 1)).toFixed(3));
+    p.approach.perOutletDirection = Array.from({ length: n }, (_, k) => k ? 'lower' : 'higher');
+    p.commissioning.spotCheckOutlet = Math.ceil(n / 2);
+    return p;
+  }
   function loadProfiles() {
     let p = store.get(STORE.profiles, null);
     if (!Array.isArray(p) || !p.length) { p = seedProfiles(); store.set(STORE.profiles, p); }
@@ -374,6 +392,6 @@
     return L;
   }
 
-  global.HYCore = { STORE, store, BASE_PROFILE, CURRENT_PROFILE, THREE_PROFILE, MAX_OUTLETS, loadProfiles, seedProfiles, profileProblem, normalizeCal, calAngle, logicalAngle, buildCalibration, stats,
+  global.HYCore = { STORE, store, BASE_PROFILE, CURRENT_PROFILE, THREE_PROFILE, MAX_OUTLETS, deriveProfile, loadProfiles, seedProfiles, profileProblem, normalizeCal, calAngle, logicalAngle, buildCalibration, stats,
     Controller, Cancelled, Fault, paramsFromProfile, emptyLearned, learnFrom };
 })(window);
