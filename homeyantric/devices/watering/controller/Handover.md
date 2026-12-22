@@ -92,3 +92,23 @@ Owner clarified width1.3mm and depth>=0.6mm rather than deep narrow slot. [C02j]
 
 ## C02k three-outlet mechanical trial — 2026-12-15
 Owner requests entire latest assembly with three outlets. [C02k](mechanical/trials/C02k_3_Outlet/README.md) retains C02j mechanical stack, removes two H021 barbs and passages, retains logical0/120/240 positions and corresponding cover marks. Eleven individual meshes rendered/watertight, sampled port sections checked. Original parking marks retained, not proven closed. Enclosure/electronics mounts excluded because not finalized. Actual hydraulic, physical and calibration tests pending; no release/shared interface/firmware changes. Base `7a83ea8b07bca2958e6f9182481c547675900a0a`.
+
+
+## C02k enclosure EC T01 PCB fit coupon — 2026-12-21
+
+Owner directs 95×70 outer end-face target using actual C02k rather than stale L01 hood cross-section. Measured PB-PPD-R02 stack supersedes earlier 35+3 bay. [EC T01](mechanical/trials/C02k_Enclosure_EC_T01/README.md) records dimensions and digital validation of two-material fit coupon. Print/fit/release checks pending; no final cap or full enclosure CAD. Base `039dd91bc06dee647e0f7b46162f56b1925e86de`.
+
+## EC P01 side-board packaging study — 2026-12-21
+Owner requests first-pass photo-based alternative to EC T01 end-cap carrier: four original pump-side mounting pilot axes downward (+X), PCB alongside core, USB dryward. [Study](mechanical/studies/EC_P01_Side_Board/README.md) uses real C02k CAD and estimated component envelopes. 133×102×95 provisional L×W×H; 95×70 end-face target not achieved. L01 +Y-down differs; coordinate lid before finalizing. CSG and projection check only, no print or physical validation. EC T01 retained. Base `d7627c09fd4fe1dbab63c3bc21ffa19fbdfb6f58`.
+
+## EC P02 relocated-pump packaging — 2026-12-21
+Owner requests marked-up pump shift and inward PCB. [EC P02](mechanical/studies/EC_P02_Relocated_Pump/README.md) proposes 133×89×106 L×W×H (1255 cm³), clips obsolete pump wings for preview only and shows provisional independent supports. CSG and sampled projection check passed, real mount/pipe/lid fit unverified. No print/release/interface change. Base `65df75378bd089d654b1ba6990620c8fd47fa3d5`.
+
+## EC P03 integrated redesign direction — 2026-12-22
+Owner directs stator/servo-cradle redesign around relocated pump and nesting the entire populated PCB within original proposed70 mm width. [Brief](mechanical/studies/EC_P03_Integrated_Redesign/BRIEF.md) records target and proposed staged validation; preserve hydraulic/drive interfaces where feasible. No CAD, print or released interface changes. Base `9352339020bac3d3702aa571c5c3690f75fc7582`.
+
+## 2026-12-22 — PCB edge correction and next enclosure direction
+Owner confirms 4.8 mm clearance on short PCB edges; prior EC T01 and EC P01–P04 rail assumptions superseded. See [correction](mechanical/trials/C02k_Enclosure_EC_T01/README.md#owner-correction--2026-12-22). Owner proposes shorter axial hood with relaxed width, PCB moved away from pump and toward barbs, USB facing dry end. No new CAD or shared interface change. Base `5a35b6307304e88c6d752be3f15fad8368f201b4`.
+
+## 2026-12-22 — FS01 PETG fastener hole standards
+Owner reports physical T02 coupon results and approves [FS01](../docs/Fastener_Hole_Standards.md). Use the approved nominal CAD defaults for new/revised M2.5/M3 direct-thread and clearance holes in PETG. Existing released geometry and successful prints remain unchanged. Actual part fit, torque/strength and other print orientations remain to be qualified. Next relevant EC P11/P11-T01 revision: audit hole roles and adopt FS01 without changing mounting axes or unrelated geometry. ChatGPT; base `86a3a23fc7dc80e368f3995e00f716a16e18ac6f`, evidence `c95418b29c84cc3fd0623d2ae0d15b424b52b509`. Documentation and coupon evidence only; no revised production CAD/STL or firmware.

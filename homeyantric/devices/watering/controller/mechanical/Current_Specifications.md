@@ -329,3 +329,23 @@ Study A `Design_D_v7_1r_Independent_Mount_Study.scad` explored four cover ears; 
 Prior study report: frame/cover rendered and watertight; cradle rendered but NOT watertight (topology defect). Reported minimum pocket/cavity clearance1.23 mm, blind hole/cavity1.72 mm, new boss/shell0.91 mm. Mount 1 screwdriver access tight. These are previous study results, not revalidated this handover. Full hardware/tool, spring/washer, seal/gasket, shell/control frame/pump interference, strength and printability checks remain open. Check screw head seating and access with servo installed, including whether three mounts suffice. Source `study_cradle()` omits original added clamp ears but retains `clamp_cuts()` and adds clearance cuts; inspect for redundant geometry and mesh defects. Frame/cover SCAD are reconstructed from MaxScript, not verified against original exported meshes; verify all original hydraulic and marking details before release. `part` options study/exploded/frame/cover/cradle/plan; visibility controls shell, servo, PCB, gear envelopes, fasteners, tool envelopes, original clamps. Plan PNG `Design_D_v7_1s_Mount_Plan.png`.
 
 Next: refine positions/driver access with user approval; repair cradle topology; validate all three printable solids and actual fastener paths, including independent clamp bolt lengths and nut support. Do not increment D-002 R07 / D-004 R11 / D-007 R24 until geometry is finalized. Proposed new revisions R08/R12/R25 respectively if adopted. Preserve latest R24 gear access Ø18.6, shelf top Z39.8 and pin sockets Ø2.6. Do not change existing Ø2.5 pins unless requested.
+
+
+## 2026-12-21 — provisional C02k enclosure target and PCB carrier coupon
+
+Owner selected 95 × 70 mm outer end-face target (not final fit). Do not inherit L01's 106 × 73 face; C02k compact core geometry is authoritative. New measured PCB stack supersedes 35+3 electronics reservation. See [EC T01 coupon record](trials/C02k_Enclosure_EC_T01/README.md) for measured board, updated depth, slot geometry and qualification status. No change to H021 releases or existing C02k mechanical solids.
+
+## 2026-12-21 — EC P01 side-board alternative
+[Study record](studies/EC_P01_Side_Board/README.md) implements photo-based alternative with pump-side four mounting axes down, USB dryward and component-level estimated envelopes. 95×70 target remains provisional; first pass 133×102×95 L×W×H. EC T01 coupon and C02k solids unchanged.
+
+## 2026-12-21 — EC P02 relocated pump concept
+[Study](studies/EC_P02_Relocated_Pump/README.md) proposes 133×89×106 bounding box, relocated pump and nested PCB. Review only; C02k print geometry and provisional 95×70 target unchanged. No approved new mounting datum.
+
+## 2026-12-22 — integrated compact packaging direction
+[EC P03 brief](studies/EC_P03_Integrated_Redesign/BRIEF.md): owner requests complete integrated mechanical redesign rather than adapting old pump wings. Target outer width70 mm with PCB inside, USB dryward; actual fit unverified. C02k and EC P02 retained as references; no new geometry approved.
+
+## 2026-12-22 — PCB retention correction
+Owner confirms 4.8 mm clear margins on both short (~50 mm) edges of PB-PPD-R02, not the long 70 mm edges. This supersedes EC T01 and subsequent packaging assumptions about edge clearance. Board dimensions and USB dryward orientation unchanged. See [coupon correction](trials/C02k_Enclosure_EC_T01/README.md#owner-correction--2026-12-22). No finalized rail geometry.
+
+## 2026-12-22 — FS01 PETG fastener hole standards
+Owner reports physical T02 coupon results and approves [FS01](../../docs/Fastener_Hole_Standards.md). Use the approved nominal CAD defaults for new/revised M2.5/M3 direct-thread and clearance holes in PETG. Existing released geometry and successful prints remain unchanged. Actual part fit, torque/strength and other print orientations remain to be qualified. Next relevant EC P11/P11-T01 revision: audit hole roles and adopt FS01 without changing mounting axes or unrelated geometry. ChatGPT; base `86a3a23fc7dc80e368f3995e00f716a16e18ac6f`, evidence `c95418b29c84cc3fd0623d2ae0d15b424b52b509`. Documentation and coupon evidence only; no revised production CAD/STL or firmware.

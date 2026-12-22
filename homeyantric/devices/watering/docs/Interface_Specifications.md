@@ -55,3 +55,17 @@ ChatGPT; base `45b7768c6921eb38845aada27bb78342cdec252f`. [Study](../peripherals
 
 ## L02 packaging inputs — 2026-12-17
 Owner confirmed reservoir -> pump -> YF-S401 candidate -> selector -> plant and approved provisional electronics bay 80x60 mounting area, 35 internal depth plus 3 cap, 70x50 board target. See [study record](../peripherals/reservoir-adapter/studies/Integrated_Lid_L01/README.md). L01 direct dip-tube-to-selector geometry invalid; collar relocation and complete routing pending. Preserve current valve clocking; reconsider future -12 degree candidate only on actual routing evidence. Connector, power supply and full assembly fit remain unverified. Documentation only; no released interface or CAD change.
+
+
+## C02k compact enclosure packaging correction — 2026-12-21
+
+Owner selected 95×70 mm provisional outer end-face and updated axial electronics bay target46+3 mm based on measured populated PB-PPD-R02, superseding L01 cross-section and L02's provisional35+3 depth. See [EC T01](../controller/mechanical/trials/C02k_Enclosure_EC_T01/README.md). No finalized housing/lid mounting interface; integrate with L02-T04 reservoir rim and actual C02k assembly, pump, sensor, tubing and harness before approval. Released electrical and hydraulic interfaces remain unchanged.
+
+## EC P01 alternate side-board packaging — 2026-12-21
+[Study](../controller/mechanical/studies/EC_P01_Side_Board/README.md) evaluates owner's photo-based four-hole-down (+X) pose with PCB along mechanical core and USB toward dry end. Differs from L01 +Y-down and EC T01 end-cap carrier. 133×102×95 first-pass envelope, not final fit; earlier 95×70 target not achieved. Coordinate integrated lid orientation and routing before freeze. No released interface changes.
+
+## EC P02 alternate packaging — 2026-12-21
+[Study](../controller/mechanical/studies/EC_P02_Relocated_Pump/README.md) explores pump relocation and PCB nesting, 133×89×106 provisional enclosure. Existing mounting pilots disappear in preview-only clips, so replacement mounting interface and integrated lid/routing must be coordinated before final design. No shared released interface change.
+
+## 2026-12-22 — FS01 PETG fastener hole standards
+Owner reports physical T02 coupon results and approves [FS01](Fastener_Hole_Standards.md). Use the approved nominal CAD defaults for new/revised M2.5/M3 direct-thread and clearance holes in PETG. Existing released geometry and successful prints remain unchanged. Actual part fit, torque/strength and other print orientations remain to be qualified. Next relevant EC P11/P11-T01 revision: audit hole roles and adopt FS01 without changing mounting axes or unrelated geometry. ChatGPT; base `86a3a23fc7dc80e368f3995e00f716a16e18ac6f`, evidence `c95418b29c84cc3fd0623d2ae0d15b424b52b509`. Documentation and coupon evidence only; no revised production CAD/STL or firmware.

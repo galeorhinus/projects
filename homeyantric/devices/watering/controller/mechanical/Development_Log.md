@@ -263,3 +263,23 @@ Study A `Design_D_v7_1r_Independent_Mount_Study.scad` explored four cover ears; 
 Prior study report: frame/cover rendered and watertight; cradle rendered but NOT watertight (topology defect). Reported minimum pocket/cavity clearance1.23 mm, blind hole/cavity1.72 mm, new boss/shell0.91 mm. Mount 1 screwdriver access tight. These are previous study results, not revalidated this handover. Full hardware/tool, spring/washer, seal/gasket, shell/control frame/pump interference, strength and printability checks remain open. Check screw head seating and access with servo installed, including whether three mounts suffice. Source `study_cradle()` omits original added clamp ears but retains `clamp_cuts()` and adds clearance cuts; inspect for redundant geometry and mesh defects. Frame/cover SCAD are reconstructed from MaxScript, not verified against original exported meshes; verify all original hydraulic and marking details before release. `part` options study/exploded/frame/cover/cradle/plan; visibility controls shell, servo, PCB, gear envelopes, fasteners, tool envelopes, original clamps. Plan PNG `Design_D_v7_1s_Mount_Plan.png`.
 
 Next: refine positions/driver access with user approval; repair cradle topology; validate all three printable solids and actual fastener paths, including independent clamp bolt lengths and nut support. Do not increment D-002 R07 / D-004 R11 / D-007 R24 until geometry is finalized. Proposed new revisions R08/R12/R25 respectively if adopted. Preserve latest R24 gear access Ø18.6, shelf top Z39.8 and pin sockets Ø2.6. Do not change existing Ø2.5 pins unless requested.
+
+
+## 2026-12-21 — C02k EC T01 PCB slot fit trial (ChatGPT)
+
+Base `039dd91bc06dee647e0f7b46162f56b1925e86de`. Owner approved provisional 95×70 end face and requested fit coupon first. [EC T01](trials/C02k_Enclosure_EC_T01/README.md) implements parametric PETG coupon and aligned breakaway PLA slot inserts. Both binary STL meshes and generic multipart 3MF checked digitally; physical and slicer testing pending. No final cap, enclosure, lid, circuit or hydraulic changes.
+
+## 2026-12-21 — EC P01 side-board study
+Base `d7627c09fd4fe1dbab63c3bc21ffa19fbdfb6f58`. Owner requested first-pass nesting, four pump-side holes down, USB toward dry end. [Study](studies/EC_P01_Side_Board/README.md) CSG and preview passed; conservative component projection screening only, no physical or final enclosure qualification. 102 width exceeds70 target; refine C1 and rear envelope. No released changes.
+
+## 2026-12-21 — EC P02 packaging review
+Base `65df75378bd089d654b1ba6990620c8fd47fa3d5`. Owner requested pump shift under servo and PCB inward from EC P01. [Study](studies/EC_P02_Relocated_Pump/README.md) native/standalone CSG and sampled projection checks passed. Old pump wings clipped for preview only; physical, fastening, plumbing and lid validation pending. No print release.
+
+## 2026-12-22 — EC P03 redesign direction
+Owner identifies need to rebuild stator and cradle around relocated pump, rather than preview clipping. [Brief](studies/EC_P03_Integrated_Redesign/BRIEF.md) captures objective70 mm outer width and staged approach. Documentation only; no CAD or hardware validation. Base `9352339020bac3d3702aa571c5c3690f75fc7582`.
+
+## 2026-12-22 — PCB rail correction and shorter enclosure direction
+Owner corrects clear edges to the short sides and proposes reverting from EC P04 raised/dryward board to a shorter axial hood, wider cross-section, PCB farther from pump and shifted wetward. Preserve dryward USB access and hydraulic geometry; revisit plug reach and splash isolation. No CAD or physical tests in this checkpoint. EC P03/P04 remain on review branch. Base `5a35b6307304e88c6d752be3f15fad8368f201b4`.
+
+## 2026-12-22 — FS01 PETG fastener hole standards
+Owner reports physical T02 coupon results and approves [FS01](../../docs/Fastener_Hole_Standards.md). Use the approved nominal CAD defaults for new/revised M2.5/M3 direct-thread and clearance holes in PETG. Existing released geometry and successful prints remain unchanged. Actual part fit, torque/strength and other print orientations remain to be qualified. Next relevant EC P11/P11-T01 revision: audit hole roles and adopt FS01 without changing mounting axes or unrelated geometry. ChatGPT; base `86a3a23fc7dc80e368f3995e00f716a16e18ac6f`, evidence `c95418b29c84cc3fd0623d2ae0d15b424b52b509`. Documentation and coupon evidence only; no revised production CAD/STL or firmware.
