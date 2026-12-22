@@ -358,3 +358,6 @@ Owner approved fixed reservoir coordinates (+X right/refill hatch, +Y back, +Z u
 
 ## EC P06 — 2026-12-22
 Owner accepts R28 centerline tubing bends after 61.69mm outside U-turn measurement (OD9.525); GREDIA GR-R401 caliper overall62.62×27.77, body/port offsets photo estimates. Plumbing-first open study models both R28 critical bends, pump +8 dryward, nominal collar skirt margin5.25. Candidate Y158.5×X106.6×Z134.5 is only a reference box; pump discharge-to-sensor route deliberately open, sensor geometry/roll, full fit, mounts, and lid/hatch clearance unresolved. No release or physical qualification. [Study](studies/EC_P06_Plumbing_First/README.md).
+
+## EC P07 — 2026-12-22
+Owner approves floating tubing-supported sensor and lower discharge loop. Connected candidate uses R28 circular turns on all three internal lines; nominal reference box Y159.1×X107×Z163.5, positive sampled hose separation, 8.03 straight skirt margin. Height increased, full assembly fit and pump supports unresolved. Standalone mobile CSG compiled; full repository companion not locally rendered. No print/release. [Study](studies/EC_P07_Connected_Plumbing/README.md).

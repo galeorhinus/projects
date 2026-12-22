@@ -1,0 +1,17 @@
+# EC P07 — connected plumbing / floating flow sensor
+2026-12-22 | ChatGPT | base 3d25bb512c3ad7937d5c2ed89269621915c15a25. Owner approved yellow lower loop and pink valve route concept, and tubing-supported floating sensor. CAD routing review only.
+
+## Geometry
+- Reservoir axes and lid 226×161 retained. Three existing selector outlets R14 at 42/162/282 degrees remain unchanged, barbs face reservoir front. PCB beside servo, USB back. Sensor dimensions and estimated offsets from P06 retained.
+- Exact orthogonal-plane circular arcs, R28 for all four turns: cyan dip 90°, pink valve inlet 90° (native radial angle332 instead of330), gold discharge 180° loop plus 90° return. Discharge loop plane tilted13.4° toward dry end, 13.1 straight between arcs and 3mm tangent at both sensor/pump ends. All three routes terminate at nominal barb tips; visible solid tube envelopes, no fluid bores or actual insertion lengths modeled. Discharge centerline tip-to-tip151.047mm, not hose cut length.
+- Pump pose derived from pressure path endpoint: native center (68.662,23.448), body z4.978..99.078, clock−13.4°. Previous P06 (54,16), body1.9..96, clock0. Provisional change; pump support and clocking need physical review. Existing dip and outlet geometry interfaces preserved. Dip collar installed XY(−86.201,−57.072); simple straight-skirt clearance8.028, rounded/tapered rim not fully checked.
+- Sensor floats on hoses; no rigid mount. Strain relief/wire slack, rubbing and compliant bumpers to be evaluated on hardware. No wire model yet.
+
+## Validation and limitations
+- Standalone SCAD locally compiled to CSG with OpenSCAD --hardwarnings; output generated with expected camera warning only. Exact circular formula used rather than ill-conditioned almost-antiparallel numerical interpolation. Independent Python centerline sampling (0.25–0.5° arcs; finite straight sampling) minus nominal OD: discharge/dip minimum ~1.43mm; valve/straight plant hose ~1.20mm; discharge/plant ~56.39mm. These are sample-based nominal distances, not certified tolerance or full solid checks. No confirmed hose seating, physical fit, vibration, pressure, or flow tests.
+- Reference box Y159.1 × X107 × Z163.5, axial ends −79.55..79.55 in reservoir frame. Hard Y<161 nominally met; preferred155 not met. External plant hose ends after front plane and dip below lid excluded. Box is NOT an enclosure: corners may overlap rounded lid, rectangular box may need clipping, actual hood clearance/hatch/fasteners/wires unresolved. Height grows from P06 134.5 to163.5. Not optimized.
+- Standalone file contains simplified core, PCB, lid references for mobile review; companion Integrated_Assembly uses existing P04 solid core and P05 board/T04 rim, with obsolete P04 pump supports still shown as reference. Companion has not been rendered locally (full repo dependencies unavailable). Do not print or treat as fit-qualified; no release, firmware, electrical or hydraulic topology change.
+- Next evaluate actual core/board/rim collisions, improve height by changing sensor and loop placement, design pump supports only after routing acceptance. Keep main and P06 intact.
+
+## Use
+Open EC_P07_Connected_Plumbing.scad directly (self-contained), or EC_P07_Integrated_Assembly.scad inside the repository. Open assembly default; select plumbing mode to omit core/board/lid, show_limit_box for reference only. Cyan reservoir, gold pump discharge, pink valve inlet, dark blue three plant outlets.
