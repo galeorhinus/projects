@@ -66,3 +66,6 @@ Owner selected 95×70 mm provisional outer end-face and updated axial electronic
 
 ## EC P02 alternate packaging — 2026-12-21
 [Study](../controller/mechanical/studies/EC_P02_Relocated_Pump/README.md) explores pump relocation and PCB nesting, 133×89×106 provisional enclosure. Existing mounting pilots disappear in preview-only clips, so replacement mounting interface and integrated lid/routing must be coordinated before final design. No shared released interface change.
+
+## 2026-12-22 — FS01 PETG fastener hole standards
+Owner reports physical T02 coupon results and approves [FS01](Fastener_Hole_Standards.md). Use the approved nominal CAD defaults for new/revised M2.5/M3 direct-thread and clearance holes in PETG. Existing released geometry and successful prints remain unchanged. Actual part fit, torque/strength and other print orientations remain to be qualified. Next relevant EC P11/P11-T01 revision: audit hole roles and adopt FS01 without changing mounting axes or unrelated geometry. ChatGPT; base `86a3a23fc7dc80e368f3995e00f716a16e18ac6f`, evidence `c95418b29c84cc3fd0623d2ae0d15b424b52b509`. Documentation and coupon evidence only; no revised production CAD/STL or firmware.

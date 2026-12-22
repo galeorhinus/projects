@@ -280,3 +280,6 @@ Owner identifies need to rebuild stator and cradle around relocated pump, rather
 
 ## 2026-12-22 — PCB rail correction and shorter enclosure direction
 Owner corrects clear edges to the short sides and proposes reverting from EC P04 raised/dryward board to a shorter axial hood, wider cross-section, PCB farther from pump and shifted wetward. Preserve dryward USB access and hydraulic geometry; revisit plug reach and splash isolation. No CAD or physical tests in this checkpoint. EC P03/P04 remain on review branch. Base `5a35b6307304e88c6d752be3f15fad8368f201b4`.
+
+## 2026-12-22 — FS01 PETG fastener hole standards
+Owner reports physical T02 coupon results and approves [FS01](../../docs/Fastener_Hole_Standards.md). Use the approved nominal CAD defaults for new/revised M2.5/M3 direct-thread and clearance holes in PETG. Existing released geometry and successful prints remain unchanged. Actual part fit, torque/strength and other print orientations remain to be qualified. Next relevant EC P11/P11-T01 revision: audit hole roles and adopt FS01 without changing mounting axes or unrelated geometry. ChatGPT; base `86a3a23fc7dc80e368f3995e00f716a16e18ac6f`, evidence `c95418b29c84cc3fd0623d2ae0d15b424b52b509`. Documentation and coupon evidence only; no revised production CAD/STL or firmware.

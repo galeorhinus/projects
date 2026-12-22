@@ -109,3 +109,6 @@ Owner directs stator/servo-cradle redesign around relocated pump and nesting the
 
 ## 2026-12-22 — PCB edge correction and next enclosure direction
 Owner confirms 4.8 mm clearance on short PCB edges; prior EC T01 and EC P01–P04 rail assumptions superseded. See [correction](mechanical/trials/C02k_Enclosure_EC_T01/README.md#owner-correction--2026-12-22). Owner proposes shorter axial hood with relaxed width, PCB moved away from pump and toward barbs, USB facing dry end. No new CAD or shared interface change. Base `5a35b6307304e88c6d752be3f15fad8368f201b4`.
+
+## 2026-12-22 — FS01 PETG fastener hole standards
+Owner reports physical T02 coupon results and approves [FS01](../docs/Fastener_Hole_Standards.md). Use the approved nominal CAD defaults for new/revised M2.5/M3 direct-thread and clearance holes in PETG. Existing released geometry and successful prints remain unchanged. Actual part fit, torque/strength and other print orientations remain to be qualified. Next relevant EC P11/P11-T01 revision: audit hole roles and adopt FS01 without changing mounting axes or unrelated geometry. ChatGPT; base `86a3a23fc7dc80e368f3995e00f716a16e18ac6f`, evidence `c95418b29c84cc3fd0623d2ae0d15b424b52b509`. Documentation and coupon evidence only; no revised production CAD/STL or firmware.
