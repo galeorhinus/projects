@@ -139,3 +139,6 @@ Owner directs stop-free independent pump mounts, stronger two-leg attachment. Ma
 
 ## EC P11-T01 — 2026-12-22
 Owner requests temporary installation base. 85.6X×147Y×9Z, 3mm deck, ten exact P11 blind boss/pilot locations, four temporary bench pads, dip hole with optional collar. Standalone SCAD and default STL digitally validated; physical dry-fit and screw/access checks pending. No full lid, print qualification or released interface change. [Study](mechanical/studies/EC_P11_Reinforced_Mounts/T01_Installation_Base/README.md).
+
+## Fastener hole coupon T01 — 2026-12-22
+Owner requests M2.5/M3 direct-threading and clearance calibration before finalizing standards. 24 labeled nominal bores, P11-T01-equivalent 6 mm blind pilots and 5 mm clearance strips. Physical results pending; existing P11 2.6 pilot/3.4 clearance unchanged. [Trial](mechanical/trials/Fastener_Hole_Coupon_T01/README.md).
