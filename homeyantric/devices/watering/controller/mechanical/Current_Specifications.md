@@ -373,3 +373,6 @@ Owner requests two one-piece independent pump supports reusing proven original i
 
 ## EC P11 — 2026-12-22
 Owner directs stop-free independent pump mounts, stronger two-leg attachment. Main Ø34.9/29.2 bores retained; front tabs and rear step removed. Four core screws (19/18 mm lateral spacing), 10 mm front web, 4 mm rear web with axial taper to7.5 and lateral gussets, ten lid bosses. P08 envelope unchanged. Standalone CSG and four watertight mount meshes verified; nominal leg/pump, leg/independent mount and mount/PCB checks empty. Rear pump-side screw access, actual pump slip, full detailed geometry, strength and fit pending; no release. [Study](studies/EC_P11_Reinforced_Mounts/README.md).
+
+## EC P11-T01 — 2026-12-22
+Owner requests temporary installation base. 85.6X×147Y×9Z, 3mm deck, ten exact P11 blind boss/pilot locations, four temporary bench pads, dip hole with optional collar. Standalone SCAD and default STL digitally validated; physical dry-fit and screw/access checks pending. No full lid, print qualification or released interface change. [Study](studies/EC_P11_Reinforced_Mounts/T01_Installation_Base/README.md).

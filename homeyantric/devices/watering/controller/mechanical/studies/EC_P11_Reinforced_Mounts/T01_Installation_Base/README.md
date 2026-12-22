@@ -1,0 +1,13 @@
+# EC P11-T01 — temporary installation base
+2026-12-22 | ChatGPT | base 07b572aa74073022db8c062cb220dd9e098e989e. Owner requests a test base to install P11 components before printing the complete reservoir lid. Dry mechanical fit fixture only; no released CAD or interfaces changed.
+
+## Geometry
+- P11 standalone source blob 812db727c145503340c810bb3c555a5243aadbd9 verified against local source. Exact P11 controller footprint 85.6 X ×147 Y; installed XY limits (-94,-8.4) and (-69.75,77.25), mounting top Z=0.
+- 3 mm deck, rounded R3 corners; ten Ø9 bosses extend to Z=-9 with Ø2.6 blind pilots 6 mm deep, leaving 3 mm at the bottom. Core4, pump4, PCB2. Coordinates derived from original P11 native mounting sites using the same transform. Four temporary Ø10 bench pads coplanar with boss bottoms. Two pads/bosses may merge locally without affecting pilots. No reservoir skirts, refill opening or finished hood.
+- Dip opening Ø10.5 at reservoir (-73.4,-61.85). Default through deck only; optional full Ø15 collar from top to Z=-23 reproduces P11 reference (not physically qualified). Use blocks to clear any downward tube/collar. Default print pose rotates the mounting face onto print bed and centers XY; flip part before installing. Installed mode retains reservoir coordinates. Test base stiffening/support conditions differ from full lid; not a lid-load or twist qualification.
+
+## Digital validation
+OpenSCAD --hardwarnings, binary STL export of default pose exit0. Trimesh bounds85.59998×147×9, Zmin0, one connected watertight consistently wound mesh, 9872 triangles, positive volume42817.1477 mm³. Sections at print Z0.5 confirm deck, ten pilot openings and dip bore; Z3.5/5.5 pilot voids present, Z6.5/8.5 pilots closed. Optional collar mode not rendered. Source blob 5e70f52b1ab9eb55a2e4d8038cab0e6f93460d17. Default STL SHA256 543ebecc3a030b861872347672219c43ed90e0d6c9993da442dbee3606eb9d9f. STL delivered locally, not committed. Physical fit, screw material/engagement, strength and slicer review pending.
+
+## Installation test
+Print top face down in PETG, flip after cooling, clear pilots without deepening them. Select screw lengths by actual foot thickness/counterbore and keep engagement below6 mm. Fit selector/stator and servo-cradle feet first; check rear pump-side driver access. Slide collars onto pump and fit them, then rails and disconnected PCB; verify actual insertion order, pump axial slip and tube/PCB/driver clearance. Place base on blocks if dip tube installed. Check manually for rocking/twist and binding with power disconnected. Do not operate pump or servo under load or put water in fixture; this is not final structural or hydraulic qualification. Record fit results before full lid print.
