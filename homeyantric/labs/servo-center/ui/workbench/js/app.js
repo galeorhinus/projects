@@ -133,7 +133,11 @@
     calNote = res.ok ? `Stored in controller memory and confirmed by read-back (CRC ${res.back.crc}).` : `Controller did not store the calibration (${res.ack}${res.back.state !== 'OK' ? ', read-back ' + res.back.state : ', read-back differs'}).`;
     return res;
   }
-  const fwName = () => sim.hw ? (sim.pump.supported ? 'VC2 (USB)' : 'VC1 (USB)') : '0.9.3-sim';
+  const fwName = () => sim.hw ? (sim.version && !['TIMEOUT', 'UNKNOWN', 'LINK_LOST'].includes(sim.version) ? sim.version : sim.pump.supported ? 'VC2' : 'VC1') + ' (USB)' : '0.9.3-sim';
+  /* Valve moves need the encoder; with the link open but no encoder, say why. */
+  const valveBlocked = () => !isOpen() ? 'Connect the controller first.'
+    : sim.connected ? null : sim.hw && !sim.valveCapable ? 'This controller has no valve (WT1 weighing board).'
+    : (sim.encoderProblem || 'The encoder is not answering.');
   const assemblyLabel = () => sim.hw ? 'Real valve over USB' : SIM_VARIANTS[sim.variantKey].label;
   const profile = () => S.profiles.find(p => p.id === S.activeId) || S.profiles.find(p => p.status === 'approved') || S.profiles[0];
   const saveAll = () => {
@@ -170,7 +174,7 @@
 
   /* ---------------- task runner (one hardware task at a time) ---------------- */
   async function runTask(name, msgId, fn) {
-    if (!sim.connected) { msg(msgId, 'Connect the controller first.', 'bad'); return; }
+    if (valveBlocked()) { msg(msgId, valveBlocked(), 'bad'); return; }
     if (S.busy) { msg(msgId, `Busy: ${S.busy} is running.`, 'warn'); return; }
     S.busy = name; const tok = ctl.newToken(); updateBusy();
     try { return await fn(tok); }
@@ -202,9 +206,8 @@
   SIMHW.clock.speed = 4;
   function linkLabels(on) {
     $('linkPill').dataset.s = on ? 'connected' : 'disconnected';
-    $('linkPill').textContent = on ? (sim.hw ? 'Connected · USB VC1' : 'Connected · SIM ttyACM0') : 'Disconnected';
-    $('linkBtn').textContent = on ? (sim.hw ? 'Disconnect valve USB' : 'Disconnect simulator') : (sim.hw ? 'Connect valve USB' : 'Connect simulator');
-    document.body.dataset.valve = on ? 'on' : '';   // the Weighing tab hides the valve link controls while it is off
+    $('linkPill').textContent = on ? (sim.hw ? 'Connected · ' + fwName().replace(' (USB)', '') : 'Connected · SIM ttyACM0') : 'Disconnected';
+    $('linkBtn').textContent = on ? (sim.hw ? 'Disconnect controller' : 'Disconnect simulator') : (sim.hw ? 'Connect controller' : 'Connect simulator');
     $('linkBtn').classList.toggle('primary', !on);
     $('hwMode').disabled = on;
   }
@@ -212,7 +215,7 @@
     document.body.dataset.hw = mode;
     $('hwMode').value = mode;
     $('simbar').innerHTML = mode === 'usb'
-      ? '<b>Live hardware.</b> Commands move the real servo. Keep the servo power cutoff within reach, and connect the real pump only for a pump or dose test. Calibration, learned data and experiments here are kept separate from the simulator. Needs VC1 firmware with HOLD and the encoder stream; the pump channel needs VC2.'
+      ? '<b>Live hardware.</b> Commands move the real servo. Keep the servo power cutoff within reach, and connect the real pump only for a pump or dose test. Calibration, learned data and experiments here are kept separate from the simulator. One connection for the whole controller: the valve needs the encoder answering, the pump needs VC2 or VC3, weighing needs VC3 (or a WT1 board).'
       : 'Simulated hardware. No serial port is opened. Every encoder reading, movement and timing on this page comes from a model of the servo, valve and encoder. <a href="../index.html">Open real USB valve bench</a>';
     linkLabels(false);
   }
@@ -232,22 +235,24 @@
     catch (e) { $('linkErr').textContent = e.name === 'NotFoundError' ? 'No port selected.' : e.message; }
     finally { $('linkBtn').disabled = false; }
   };
-  $('disableBtn').onclick = () => { ctl.cancel(); sim.disablePwm('operator'); ctl.setState(sim.connected ? 'disabled' : 'disconnected'); };
+  $('disableBtn').onclick = () => { ctl.cancel(); sim.disablePwm('operator'); ctl.setState(isOpen() ? 'disabled' : 'disconnected'); };
   const onLink = src => (type, data) => {
     if (src !== sim) return;
     if (type === 'link') {
       linkLabels(data);
       if (!data) { ctl.cancel(); ctl.setState('disconnected'); } else ctl.setState('disabled');
-      if (data && src.hw) syncFromController();
+      if (data && src.hw && src.valveCapable) syncFromController();
+      $('linkErr').textContent = data && src.hw ? (src.encoderProblem || '') : $('linkErr').textContent;
       pumpHeader(); renderAll();
     } else if (type === 'fault') { ctl.cancel(); ctl.setState('fault', { code: data.code }); $('linkErr').textContent = `${data.code}: ${data.text}`; }
+    else if (type === 'encoder') { $('linkErr').textContent = data ? '' : (src.encoderProblem || ''); if (data) ctl.setState('disabled'); renderAll(); }
     else if (type === 'serial' && S.view === 'diagnostics') queueLog();
     else if (type === 'pump') { pumpHeader(); if (S.view === 'diagnostics') renderPump(); }
   };
   SIMHW.on(onLink(SIMHW)); USBHW.on(onLink(USBHW));
 
   /* ============================ ROUTING ============================ */
-  const VIEWS = ['commission', 'lab', 'diagnostics', 'weight'];   // weight: js/weight.js, its own WT1 link
+  const VIEWS = ['commission', 'lab', 'diagnostics', 'weight'];   // weight: js/weight.js, on the same controller link
   function route() {
     const h = location.hash.slice(1);
     S.view = VIEWS.includes(h) ? h : 'commission';
@@ -268,7 +273,8 @@
     const e = sim.connected ? sim.encoderState() : null;
     $('hPwm').textContent = sim.connected ? (sim.pwmEnabled ? us(sim.pwm) : 'Off') : '—';
     const cal = liveCal();
-    $('hEnc').textContent = e ? (cal ? deg(C.logicalAngle(e.rawDeg, cal), 1) + ' logical' : deg(e.rawDeg, 2) + ' raw') : '—';
+    $('hEnc').textContent = e ? (cal ? deg(C.logicalAngle(e.rawDeg, cal), 1) + ' logical' : deg(e.rawDeg, 2) + ' raw')
+      : sim.hw && isOpen() ? (sim.valveCapable ? 'not answering' : 'none') : '—';
     pumpHeader();
     if (S.view === 'commission') commissionLive(e);
     if (S.view === 'lab' && LAB.tab === 'manual') manualLive(e);
@@ -1064,7 +1070,7 @@
     const p = profile(); const cal = S.cal;
     $('gId').innerHTML = `<dt>Serial number</dt><dd>${SERIAL}</dd><dt>Firmware</dt><dd>${fwName()}</dd><dt>Hardware</dt><dd>ESP32-S3 · AS5600 · PWM servo</dd>
       <dt>Mechanical design</dt><dd>${esc(p.designId)} rev ${esc(p.revision)}</dd><dt>Active design profile</dt><dd>${esc(p.id)} (${p.status})</dd>
-      <dt>Link</dt><dd>${sim.connected ? (sim.hw ? 'USB, native Serial/JTAG (VC1)' : 'USB, simulated /dev/ttyACM0') : 'Disconnected'}</dd><dt>Pump</dt><dd>${!sim.connected ? '—' : sim.pump.supported ? 'GPIO7, refused while the servo pulse is on' : 'Not supported by this firmware (flash VC2)'}</dd>
+      <dt>Link</dt><dd>${isOpen() ? (sim.hw ? 'USB, native Serial/JTAG (' + fwName().replace(' (USB)', '') + ')' : 'USB, simulated /dev/ttyACM0') : 'Disconnected'}</dd><dt>Encoder</dt><dd>${!isOpen() ? '—' : sim.connected ? 'Answering' : esc(valveBlocked())}</dd><dt>Pump</dt><dd>${!isOpen() ? '—' : sim.pump.supported ? 'GPIO7, refused while the servo pulse is on' : 'Not on this controller'}</dd>
       <dt>${sim.hw ? 'Hardware' : 'Simulated assembly'}</dt><dd>${esc(assemblyLabel())}</dd>`;
     $('gDesign').innerHTML = `<dt>Profile</dt><dd>${esc(p.id)}</dd><dt>Status</dt><dd>${p.status}</dd><dt>Outlets</dt><dd>${p.mechanics.outletCount} at ${p.mechanics.nominalOutletAnglesDeg.join(', ')}°</dd>
       <dt>Approach</dt><dd>${p.approach.distanceUs} µs, ${p.approach.preferredDirection} (${p.approach.perOutletDirection.join(', ')})</dd>
@@ -1096,7 +1102,8 @@
     renderEncHealth(); renderPump(); renderDoses(); renderLog(); renderJson();
   }
   const calBtn = fn => async () => {
-    if (!sim.hw || !sim.connected) { calNote = 'Connect the controller first.'; renderDiag(); return; }
+    if (!sim.hw || !isOpen()) { calNote = 'Connect the controller first.'; renderDiag(); return; }
+    if (!sim.valveCapable) { calNote = 'This controller has no valve (WT1 weighing board).'; renderDiag(); return; }
     if (S.busy) { calNote = `Busy: ${S.busy} is running.`; renderDiag(); return; }
     await fn(); renderAll();
   };
@@ -1113,7 +1120,7 @@
     calNote = r === 'CAL_CLEARED' ? 'Controller calibration erased. The browser copy is kept.' : `Controller did not erase the calibration (${r}).`;
   });
   function renderEncHealth() {
-    if (!sim.connected) { $('gEnc').innerHTML = '<dt>Status</dt><dd>Not connected</dd>'; return; }
+    if (!sim.connected) { $('gEnc').innerHTML = `<dt>Status</dt><dd>${isOpen() ? esc(valveBlocked()) : 'Not connected'}</dd>`; return; }
     const e = sim.encoderState();
     if (!e) { $('gEnc').innerHTML = '<dt>Status</dt><dd>Waiting for readings</dd>'; return; }
     const tail = sim.telemetry.slice(-50).map(p => p.enc);
@@ -1174,16 +1181,16 @@
   function pumpHeader() {
     const p = sim.pump, w = $('hPumpWrap');
     let txt = 'Off', st = 'off';
-    if (!sim.connected) txt = '—';
-    else if (!p.supported) { txt = 'Not on VC1'; st = 'na'; }
+    if (!isOpen()) txt = '—';
+    else if (!p.supported) { txt = 'None'; st = 'na'; }
     else if (p.mode !== 'off') { txt = `${PUMP_TXT[p.mode]}${p.mode === 'tone' ? ' ' + p.hz + ' Hz' : ''} · ${num(pumpLeft(p) / 1000, 1)} s`; st = 'on'; }
     $('hPump').textContent = txt; w.dataset.s = st;
   }
   function renderPump() {
     const p = sim.pump;
     $$('[data-pump=tone]').forEach(el => { el.hidden = $('pMode').value !== 'tone'; });
-    if (!sim.connected) { $('pState').innerHTML = '<dt>Status</dt><dd>Not connected</dd>'; return; }
-    if (!p.supported) { $('pState').innerHTML = '<dt>Status</dt><dd class="bad">This firmware has no pump channel. Flash VC2.</dd>'; return; }
+    if (!isOpen()) { $('pState').innerHTML = '<dt>Status</dt><dd>Not connected</dd>'; return; }
+    if (!p.supported) { $('pState').innerHTML = '<dt>Status</dt><dd class="bad">This controller has no pump channel (VC2 and VC3 have one).</dd>'; return; }
     $('pState').innerHTML = `<dt>Output</dt><dd class="${p.mode !== 'off' ? 'k-cmd' : ''}">${p.mode === 'off' ? 'Off' : PUMP_TXT[p.mode] + (p.mode === 'tone' ? ', ' + p.hz + ' Hz' : '')}</dd>
       <dt>Time left</dt><dd>${p.mode === 'off' ? '—' : ms(pumpLeft(p))}</dd><dt>Last stop</dt><dd>${esc(STOP_TXT[p.lastStop] || p.lastStop)}</dd>
       <dt>Runs this session</dt><dd>${p.runs}</dd><dt>Servo pulse</dt><dd class="${sim.pwmEnabled ? 'bad' : ''}">${sim.pwmEnabled ? 'On, pump refused' : 'Off'}</dd>`;
@@ -1194,14 +1201,14 @@
   const pumpCfg = () => ({ mode: $('pMode').value === 'tone' ? 'tone' : 'steady', hz: Math.round(+$('pHz').value), ms: Math.round(+$('pMs').value) });
   $('pMode').onchange = renderPump;
   $('pRun').onclick = async () => {
-    if (!sim.connected) { msg('pMsg', 'Connect the controller first.', 'bad'); return; }
+    if (!isOpen()) { msg('pMsg', 'Connect the controller first.', 'bad'); return; }
     if (S.busy) { msg('pMsg', `Busy: ${S.busy} is running.`, 'warn'); return; }
     const c = pumpCfg();
     const r = await sim.pumpStart(c.mode, c.hz, c.ms);
     msg('pMsg', r === 'PUMP_ON' ? `Running for ${c.ms} ms.` : `Refused: ${PUMP_ERR[r] || r}`, r === 'PUMP_ON' ? 'ok' : 'bad');
     renderPump();
   };
-  $('pStop').onclick = async () => { if (!sim.connected) return; await sim.pumpStop(); msg('pMsg', 'Pump stopped.'); renderPump(); };
+  $('pStop').onclick = async () => { if (!isOpen()) return; await sim.pumpStop(); msg('pMsg', 'Pump stopped.'); renderPump(); };
 
   /* ---- Outlet dose test: seat by encoder, servo off, pump, re-check ----
      Answers the open TODO "position during pumping": how far does the valve
@@ -1214,7 +1221,7 @@
   }
   async function doseOutlet(k, tok) {
     const c = pumpCfg(), doseMs = Math.round(+$('dsMs').value), releaseMs = Math.round(+$('dsRelease').value), tol = +$('dsTol').value;
-    if (c.mode === 'tone' && $('dsPitch').checked) c.hz = OUTLET_HZ[k - 1];
+    if (c.mode === 'tone' && $('dsPitch').checked) c.hz = OUTLET_HZ[(k - 1) % OUTLET_HZ.length];
     const row = { at: new Date().toISOString(), outlet: k, mode: c.mode, hz: c.mode === 'tone' ? c.hz : null, doseMs, releaseMs, simulated: !sim.hw };
     msg('dsMsg', `Outlet ${k}: seating by encoder`);
     const P = C.paramsFromProfile(profile());
@@ -1247,7 +1254,7 @@
   function doseGuard() {
     if (!S.cal) { msg('dsMsg', 'Commission the controller first.', 'bad'); return false; }
     if (S.cal.status === 'exception') { msg('dsMsg', 'This assembly is flagged as an exception.', 'bad'); return false; }
-    if (sim.connected && !sim.pump.supported) { msg('dsMsg', 'This firmware has no pump channel. Flash VC2.', 'bad'); return false; }
+    if (isOpen() && !sim.pump.supported) { msg('dsMsg', 'This controller has no pump channel (VC2 and VC3 have one).', 'bad'); return false; }
     return true;
   }
   async function runDoses(outlets) {

@@ -2,9 +2,11 @@
 
 Checks that:
 - the tab's protocol model is identical to the weighing lab's tested model.js;
-- choosing the valve board (VC1 stream) is refused with a clear message;
-- a fake WT1 board connects, and a stored calibration made on another
-  platform shows counts only, never grams;
+- the tab has no connect button of its own; a VC2 controller connected from
+  the header is reported as having no weigh sensor;
+- a fake WT1 board connects through the same Connect controller button (as
+  weighing only), and a stored calibration made on another platform shows
+  counts only, never grams;
 - the corner press test is labelled by position and flags the one corner
   whose load cell is wired in reverse;
 - zero + one known weight calibrates this platform, the weight then shows in
@@ -55,7 +57,12 @@ PROBE = r"""<script>
         port.readable = new ReadableStream({ start(c) { out = c; } });
         port.writable = new WritableStream({ write(chunk) {
           dec.decode(chunk).split('\n').filter(Boolean).forEach(c => {
-            if (firmware !== 'WT1') return;
+            if (firmware !== 'WT1') {   // a VC2 valve controller: no weigh sensor
+              const op = c.split(' ')[1];
+              if (c.startsWith('VC1 ')) setTimeout(() => emit('VC1 ACK ' + (op === 'VERSION' ? 'VC2' : op === 'PUMP' ? 'PUMP 0 0 0 NONE 0' : op === 'CAL' ? 'CAL' : op)), 2);
+              if (op === 'CAL') emit('VC1 CAL NONE');
+              return;
+            }
             if (c === 'WT1 INFO') emit('WT1 INFO 1 5 6 10 500');
             emit('WT1 ACK ' + (c.startsWith('WT1 ') ? 'OK' : 'UNKNOWN'));
           });
@@ -82,24 +89,26 @@ PROBE = r"""<script>
       const W = window.__weight;
       location.hash = 'weight';
       await wait(() => !by('view-weight').hidden, 2000, 'weight view');
-      // 1. The valve board is refused.
-      firmware = 'VC1';
-      by('wLink').click();
-      await wait(() => /valve board/.test(by('wErr').textContent), 6000, () => 'VC1 refusal: ' + by('wErr').textContent);
-      if (W.link.open) fail('stayed connected to the valve board');
-      // 1b. The valve link controls are hidden here while the valve is off, and the
-      //     valve link (header) recognises the weighing board and points to this tab.
-      if (by('linkBtn').offsetParent !== null || by('hwMode').offsetParent !== null) fail('valve link controls shown on the Weighing tab');
-      if (by('disableBtn').offsetParent === null) fail('Disable PWM hidden');
-      firmware = 'WT1';
+      // 1. One connection: no connect button on this tab, the header's is shown here.
+      if (by('wLink')) fail('the Weighing tab still has its own connect button');
       by('hwMode').value = 'usb'; by('hwMode').onchange({ target: by('hwMode') });
+      if (by('linkBtn').offsetParent === null || by('linkBtn').textContent !== 'Connect controller') fail('Connect controller not shown here: ' + by('linkBtn').textContent);
+      if (by('disableBtn').offsetParent === null) fail('Disable PWM hidden');
+      // 1b. A VC2 controller (valve only) is reported as having no weigh sensor.
+      firmware = 'VC2';
       by('linkBtn').click();
-      await wait(() => /weighing board \(WT1\)/.test(by('linkErr').textContent), 12000, () => 'valve link WT1 message: ' + by('linkErr').textContent);
-      if (window.__bench.USBHW.open) fail('valve link stayed open on the weighing board');
-      log.push('valve link on WT1 → ' + by('linkErr').textContent.slice(0, 40));
-      // 2. The weighing board connects; the old platform's calibration shows counts only.
-      by('wLink').click();
-      await wait(() => W.link.open && /Connected/.test(by('wPill').textContent), 6000, () => 'connect: ' + by('wErr').textContent);
+      await wait(() => /no weigh sensor \(VC2\)/.test(by('wPill').textContent), 8000, () => 'VC2 pill: ' + by('wPill').textContent + ' / ' + by('linkErr').textContent);
+      if (W.shared) fail('weighing claimed on VC2');
+      log.push('VC2 → ' + by('wPill').textContent);
+      await wait(() => !by('linkBtn').disabled, 3000, 'button enabled after connect');
+      by('linkBtn').click();
+      await wait(() => !window.__bench.USBHW.open, 3000, () => 'VC2 disconnect: btn=' + by('linkBtn').textContent + ' dis=' + by('linkBtn').disabled + ' log=' + window.__bench.USBHW.serialLog.slice(-8).map(l => l.dir + ':' + l.text).join(' ; '));
+      // 2. A WT1 board connects through the same button; the old platform's calibration shows counts only.
+      firmware = 'WT1';
+      by('linkBtn').click();
+      await wait(() => W.shared && /Connected · WT1 weighing board/.test(by('wPill').textContent), 8000, () => 'connect: ' + by('wPill').textContent + ' / ' + by('linkErr').textContent);
+      if (window.__bench.USBHW.valveCapable) fail('WT1 board marked as having a valve');
+      log.push('WT1 → ' + by('wPill').textContent);
       await wait(() => /Calibration is for W1.4-01/.test(by('wBadge').textContent), 3000, () => 'stale-cal badge: ' + by('wBadge').textContent);
       if (/ g$/.test(by('wValue').textContent) || / g$/.test(by('hWt').textContent)) fail('grams shown from another platform: ' + by('wValue').textContent);
       log.push('stale calibration → ' + by('wValue').textContent + ' counts');
@@ -155,8 +164,8 @@ PROBE = r"""<script>
       // 7. Graph drawn.
       await new Promise(r => setTimeout(r, 700));
       if (!by('wGraph').querySelector('svg path[d^="M"]')) fail('graph not drawn');
-      by('wLink').click();
-      await wait(() => !W.link.open, 3000, 'disconnect');
+      by('linkBtn').click();
+      await wait(() => !W.shared && !window.__bench.USBHW.open, 3000, 'disconnect');
       document.body.dataset.log = log.join(' | ');
       document.body.dataset.check = 'passed';
     } catch (e) { if (!document.body.dataset.check) document.body.dataset.check = 'failed: ' + e.message; }
@@ -180,6 +189,6 @@ with tempfile.TemporaryDirectory() as tmp:
     if not check or check.group(1) != "passed":
         print("FAIL", check.group(1) if check else "no result (page did not finish)", file=sys.stderr)
         sys.exit(1)
-    print("PASS weighing tab: model in sync, valve board refused, valve link hidden here and refuses the weighing board, stale calibration hidden, corner press test by position flags the reversed cell, calibrate, platform change hides grams, corner loading, graph")
+    print("PASS weighing tab: model in sync, no own connect button, VC2 reported without weigh sensor, WT1 board through Connect controller, stale calibration hidden, corner press test by position flags the reversed cell, calibrate, platform change hides grams, corner loading, graph")
     if logline:
         print("  ", logline.group(1).replace("&amp;", "&").replace("&gt;", ">"))

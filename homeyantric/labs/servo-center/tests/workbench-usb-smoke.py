@@ -100,9 +100,9 @@ PROBE = r"""<script>
       if (B.S.cal) fail('simulator calibration leaked into USB mode');
       if (document.body.dataset.hw !== 'usb') fail('mode flag');
       by('linkBtn').click();
-      await wait(() => by('linkPill').textContent.includes('USB VC1'), 5000, () => 'USB connect [' + by('linkErr').textContent + '] sent=' + sent.slice(0, 4) + ' open=' + B.USBHW.open + ' last=' + JSON.stringify(B.USBHW.last));
+      await wait(() => /^Connected · VC[123]$/.test(by('linkPill').textContent), 5000, () => 'USB connect [' + by('linkErr').textContent + '] sent=' + sent.slice(0, 4) + ' open=' + B.USBHW.open + ' last=' + JSON.stringify(B.USBHW.last));
       if (filtersSeen[0].filters[0].usbVendorId !== 0x303a) fail('port filter');
-      if (sent[0] !== 'VC1 OFF' || sent[1] !== 'VC1 RATE 20' || sent[2] !== 'VC1 PUMP GET') fail('connect sequence ' + sent.slice(0, 3));
+      if (sent[0] !== 'VC1 OFF' || sent[1] !== 'VC1 VERSION' || sent[2] !== 'VC1 RATE 20' || sent[3] !== 'VC1 PUMP GET') fail('connect sequence ' + sent.slice(0, 4));
       if (!B.USBHW.pump.supported) fail('pump channel not detected');
       await wait(() => by('hPump').textContent === 'Off', 2000, () => 'header pump ' + by('hPump').textContent);
       if (sent.some(c => c.startsWith('VC1 PUMP RUN') || c.startsWith('VC1 PUMP TONE'))) fail('connecting ran the pump');

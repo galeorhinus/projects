@@ -26,12 +26,20 @@
    VC3 (labs/watering/bench-vc3, VC1 VERSION → VC3) adds WT1 weighing on the
    same port: "WT1 ..." lines go to this.wt1 (the Weighing tab) and
    sendRaw('WT1 ...') sends its commands. WT1 traffic never renews the lease.
+
+   One link for every controller: the port stays open whatever the board
+   has. `connected` means the encoder is answering, so valve moves are
+   allowed; `open` means the port is usable for the pump, the calibration
+   record and weighing. A board running WT1 alone (no VC1 replies) opens as
+   weighing only. Losing the encoder turns the servo off and raises a fault,
+   but keeps the port; silence from the board for SILENT_MS closes it.
    ========================================================================== */
 (function (global) {
   'use strict';
   const COUNTS = 4096;
   const STALE_MS = 400;          // no encoder line for this long = link not usable
   const PING_MS = 250;
+  const SILENT_MS = 3000;        // no line at all for this long = board gone
   const FILTERS = [{ usbVendorId: 0x303a, usbProductId: 0x1001 }];   // ESP32-S3 native USB Serial/JTAG
 
   class RealClock {
@@ -84,36 +92,44 @@
       const port = await api.requestPort({ filters: FILTERS });
       try { await port.open({ baudRate: 115200 }); }
       catch (e) {
-        if (e.name === 'InvalidStateError') throw new Error('That port is already open in the Weighing tab. Disconnect it there first; with VC3 firmware the Weighing tab then shares this connection.');
+        if (e.name === 'InvalidStateError') throw new Error('That port is already open, in another browser tab or a serial monitor. Close it there first.');
         throw e;
       }
       this.port = port; this.reader = port.readable.getReader(); this.writer = port.writable.getWriter();
       this.open = true; this.fault = null; this.pwmEnabled = false; this.lastAt = -1e9;
       this.last = null; this.unwrapCounts = 0; this.discontinuities = 0; this.trackLost = false; this.sawState = false; this.sawInvalid = false; this.sawWt1 = false; this.version = null;
       this.log('sys', 'USB link opened (native USB Serial/JTAG)');
+      this.rxAt = this.clock.t;
       this._listen();
-      await this.send('OFF');
-      await this.send('RATE 20');
-      this._pumpGet(await this.send('PUMP GET'));
-      this.version = await this.send('VERSION');   // VC2, VC3; older VC1 answers UNKNOWN
-      this._ping = setInterval(() => { this.send('PING'); }, PING_MS);
-      // Require the encoder stream before declaring the link usable.
-      const t0 = this.clock.t;
-      while (this.clock.t - t0 < 1500 && !this.connected) await this.clock.sleep(20);
-      if (!this.connected) {
-        const err = this.version === 'VC3'
-          ? 'VC3 is running, but the encoder (AS5600) is not answering. Check its 3V3, GND, SDA IO1 and SCL IO47 wires. Weighing still works: use "Connect weighing board" in the Weighing tab.'
-          : this.sawWt1
-          ? 'This is the weighing board (WT1). Connect it in the Weighing tab with "Connect weighing board".'
-          : this.sawInvalid
-          ? 'VC1 is running, but the encoder (AS5600) is not answering. Check its 3V3, GND, SDA IO1 and SCL IO47 wires.'
-          : this.sawState
-          ? 'The board runs an older VC1 without the encoder stream. Flash the updated VC1 firmware.'
-          : 'No VC1 readings. Check that this is the native USB port (left side) and VC1 is flashed.';
-        await this.disconnect(); throw new Error(err);
+      const off = await this.send('OFF');           // first, so a pulse left on by an earlier session stops at once
+      this.version = off === 'TIMEOUT' ? 'TIMEOUT' : await this.send('VERSION');   // VC2, VC3; older VC1 answers UNKNOWN
+      if (this.version === 'TIMEOUT') {
+        // No VC1 reply: a weighing board running WT1 alone, or nothing we know.
+        const t0 = this.clock.t;
+        while (this.clock.t - t0 < 1500 && !this.sawWt1) await this.clock.sleep(20);
+        if (!this.sawWt1) { await this.disconnect(); throw new Error('No reply from the controller. Check that this is the native USB port (left side) and that VC3 (or VC2, WT1) is flashed.'); }
+        this.version = 'WT1';
+        this.log('sys', 'WT1 weighing board: no valve or pump on this controller');
+      } else {
+        await this.send('RATE 20');
+        this._pumpGet(await this.send('PUMP GET'));
+        this._ping = setInterval(() => { this.send('PING'); }, PING_MS);
+        // Give the encoder stream a moment; the link stays open without it.
+        const t0 = this.clock.t;
+        while (this.clock.t - t0 < 1500 && !this.connected) await this.clock.sleep(20);
+        if (!this.connected) this.log('sys', 'Encoder (AS5600) not answering: valve moves are off until it does');
       }
+      this.encoderWas = this.connected;
       this._watch = setInterval(() => this._checkStale(), 100);
       this.emit('link', true);
+    }
+    /* What the controller has, for the header and the tabs. */
+    get valveCapable() { return this.open && this.version !== 'WT1'; }
+    get encoderProblem() {
+      if (!this.valveCapable || this.connected) return null;
+      if (this.sawState && !this.sawInvalid && !this.last && !['VC2', 'VC3'].includes(this.version))
+        return 'This VC1 build has no encoder stream. Flash VC3.';
+      return 'The encoder (AS5600) is not answering. Check its 3V3, GND, SDA IO1 and SCL IO47 wires. Weighing and the pump still work.';
     }
     async disconnect(reason) {
       if (!this.open) return;
@@ -131,7 +147,16 @@
       this.emit('link', false);
     }
     _checkStale() {
-      if (this.open && !this.connected) { this.log('sys', `No encoder reading for ${STALE_MS} ms`); this.disconnect('encoder stream lost'); }
+      if (!this.open) return;
+      if (this.clock.t - this.rxAt > SILENT_MS) { this.log('sys', `Nothing from the controller for ${SILENT_MS} ms`); this.disconnect('controller silent'); return; }
+      const ok = this.connected;
+      if (ok === this.encoderWas) return;
+      this.encoderWas = ok;
+      if (!ok) {
+        this.log('sys', `No encoder reading for ${STALE_MS} ms`);
+        if (this.pwmEnabled) { this.send('OFF'); this._fault('ENCODER_LOST', 'Encoder stopped answering; servo turned off'); }
+      } else this.log('sys', 'Encoder answering again');
+      this.emit('encoder', ok);
     }
     async _listen() {
       const dec = new TextDecoder(); let buf = '';
@@ -148,6 +173,7 @@
     }
     _line(l) {
       if (!l) return;
+      this.rxAt = this.clock.t;
       if (l.startsWith('WT1 ')) { this.sawWt1 = true; if (this.wt1) this.wt1(l); return; }
       if (l.startsWith('VC1 E ')) {
         const v = l.slice(6).split(' ').map(Number);
@@ -155,7 +181,7 @@
         const [tMs, valid, raw, , status, agc, holding, pulse] = v;
         if (!valid) {   // firmware lost tracking; it also ends any held pulse
           this.sawInvalid = true;
-          if (!this.trackLost) { this.trackLost = true; if (this.pwmEnabled) this._fault('TRACK_LOST', 'Encoder tracking lost'); }
+          if (!this.trackLost) { this.trackLost = true; if (this.pwmEnabled) { this.send('OFF'); this._fault('TRACK_LOST', 'Encoder tracking lost'); } }
           return;
         }
         this.trackLost = false;

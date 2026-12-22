@@ -5,10 +5,12 @@ No device is opened. Checks that:
   (no second port), showing live weight data from the same stream;
 - Weighing tab commands go out as raw "WT1 ..." lines, not "VC1 WT1 ...";
 - valve commands still work on the shared port, and the weighing tab can zero;
-- closing the valve link stops the shared weighing;
-- VC3 with the encoder missing: the valve link refuses with a pointer to the
-  Weighing tab, which can then connect to the same board for weighing only;
-- with the port held by the Weighing tab, the valve link explains why it cannot open.
+- closing the controller link stops the weighing;
+- VC3 with the encoder missing: one Connect controller still opens the board;
+  the header says the encoder is not answering, valve tasks say why they are
+  off, weighing works, and the valve comes back when the encoder answers;
+- the encoder dropping out while the servo holds turns the servo off with an
+  TRACK_LOST (or ENCODER_LOST) fault and keeps the link open.
 """
 import os
 import re
@@ -88,8 +90,9 @@ PROBE = r"""<script>
       if (U.version !== 'VC3') fail('version ' + U.version);
       // 2. The Weighing tab shares it.
       location.hash = 'weight';
-      await wait(() => /VC3 via valve link/.test(by('wPill').textContent) && /Connected/.test(by('wPill').textContent), 4000, () => 'shared pill: ' + by('wPill').textContent);
-      if (!by('wLink').disabled || W.link.open) fail('weighing opened its own link');
+      await wait(() => /VC3 controller/.test(by('wPill').textContent) && /Connected/.test(by('wPill').textContent), 4000, () => 'shared pill: ' + by('wPill').textContent);
+      if (!W.shared || by('wLink')) fail('weighing has its own link');
+      if (by('linkBtn').offsetParent === null) fail('Connect controller hidden on the Weighing tab');
       await wait(() => /cts$/.test(by('hWt').textContent), 3000, () => 'header weight: ' + by('hWt').textContent);
       if (!rx.includes('WT1 INFO')) fail('no WT1 INFO request');
       log.push('shared: ' + by('wPill').textContent + ', header ' + by('hWt').textContent);
@@ -114,23 +117,35 @@ PROBE = r"""<script>
       await wait(() => !U.open, 3000, 'valve disconnect');
       location.hash = 'weight';
       await wait(() => /not connected/.test(by('wPill').textContent), 2000, () => 'after close: ' + by('wPill').textContent);
-      if (by('wLink').disabled) fail('weighing connect still disabled');
-      // 6. VC3 with the encoder missing.
+      // 6. VC3 with the encoder missing: still one connection.
       encoderOk = false;
       location.hash = 'commission';
       by('linkBtn').click();
-      await wait(() => /Weighing still works/.test(by('linkErr').textContent), 8000, () => 'no-encoder message: ' + by('linkErr').textContent);
-      if (U.open || port.isOpen) fail('valve link stayed open without encoder');
+      await wait(() => U.open && U.version === 'VC3' && /not answering/.test(by('linkErr').textContent), 8000, () => 'no-encoder connect: ' + U.version + ' ' + by('linkErr').textContent + ' conn=' + U.connected + ' open=' + U.open + ' log=' + U.serialLog.slice(-12).map(l => l.dir + ':' + l.text).join(' ; '));
+      if (U.connected) fail('valve marked usable without encoder');
+      if (!/encoder \(AS5600\) is not answering/.test(by('linkErr').textContent)) fail('reason under the button: ' + by('linkErr').textContent + ' conn=' + U.connected + ' log=' + U.serialLog.slice(-12).map(l => l.dir + ':' + l.text).join(' ; '));
+      if (by('linkBtn').textContent !== 'Disconnect controller') fail('button ' + by('linkBtn').textContent);
+      by('c1Mid').click();
+      await wait(() => /not answering/.test(by('c1Msg').textContent), 2000, () => 'valve task refusal: ' + by('c1Msg').textContent);
+      if (rx.includes('VC1 HOLD 1500') && rx.lastIndexOf('VC1 HOLD 1500') > rx.lastIndexOf('VC1 VERSION')) fail('HOLD sent without encoder');
       location.hash = 'weight';
-      by('wLink').click();
-      await wait(() => W.link.open && /VC3 board, weighing only/.test(by('wPill').textContent), 6000, () => 'weighing-only: ' + by('wPill').textContent + ' ' + by('wErr').textContent);
-      // 7. Port held by the Weighing tab: the valve link explains.
+      await wait(() => /Connected/.test(by('wPill').textContent), 4000, () => 'weighing without encoder: ' + by('wPill').textContent);
+      log.push('no encoder: ' + by('linkErr').textContent.slice(0, 40) + ', weighing ' + by('wPill').textContent);
+      // ...and the valve comes back when the encoder answers.
+      encoderOk = true;
+      await wait(() => U.connected && by('linkErr').textContent === '', 3000, () => 'encoder back: ' + by('linkErr').textContent);
+      // 7. Encoder lost while holding: servo off, fault, link stays open.
+      U.setPwm(1500);
+      await wait(() => holding, 2000, 'holding');
+      const nOff = rx.filter(c => c === 'VC1 OFF').length;
+      encoderOk = false;
+      await wait(() => U.fault && ['TRACK_LOST', 'ENCODER_LOST'].includes(U.fault.code), 3000, 'encoder fault');
+      await wait(() => rx.filter(c => c === 'VC1 OFF').length > nOff, 2000, 'OFF after encoder loss');
+      if (!U.open || U.pwmEnabled) fail('link closed or PWM still on after encoder loss');
+      log.push('encoder lost while holding: ' + U.fault.code + ', link open');
       location.hash = 'commission';
       by('linkBtn').click();
-      await wait(() => /already open in the Weighing tab/.test(by('linkErr').textContent), 4000, () => 'busy message: ' + by('linkErr').textContent);
-      location.hash = 'weight';
-      by('wLink').click();
-      await wait(() => !W.link.open, 3000, 'weighing disconnect');
+      await wait(() => !U.open && !port.isOpen, 3000, 'final disconnect');
       document.body.dataset.log = log.join(' | ');
       document.body.dataset.check = 'passed';
     } catch (e) { if (!document.body.dataset.check) document.body.dataset.check = 'failed: ' + e.message; }
@@ -152,6 +167,6 @@ with tempfile.TemporaryDirectory() as tmp:
     if not check or check.group(1) != "passed":
         print("FAIL", check.group(1) if check else "no result (page did not finish)", file=sys.stderr)
         sys.exit(1)
-    print("PASS VC3 shared port: weighing shares the valve link, raw WT1 commands, zero + HOLD on one port, close stops weighing, no-encoder fallback, busy-port message")
+    print("PASS VC3 one connection: weighing on the controller link, raw WT1 commands, zero + HOLD on one port, close stops weighing, opens without encoder (valve refused with reason, weighing works, valve returns), encoder lost while holding: servo off, link open")
     if logline:
         print("  ", logline.group(1).replace("&amp;", "&"))

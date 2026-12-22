@@ -22,7 +22,7 @@
     <a href="#weight" data-view="weight">Weighing</a>
   </nav>
   <div class="status">
-    <label class="ro valvelink"><small>Valve hardware</small><select id="hwMode" aria-label="Hardware"><option value="sim">Simulator</option><option value="usb">USB · real valve (VC1/VC2)</option></select></label>
+    <label class="ro valvelink"><small>Hardware</small><select id="hwMode" aria-label="Hardware"><option value="sim">Simulator</option><option value="usb">USB · controller</option></select></label>
     <span class="pill valvelink" id="linkPill" data-s="disconnected">Disconnected</span>
     <button class="btn sm valvelink" id="linkBtn">Connect simulator</button>
     <span class="link-err valvelink" id="linkErr" role="status"></span>
@@ -30,7 +30,7 @@
     <span class="ro valvelink"><small>PWM</small><b class="k-cmd" id="hPwm">—</b></span>
     <span class="ro valvelink"><small>Encoder</small><b class="k-meas" id="hEnc">—</b></span>
     <span class="ro pump valvelink" id="hPumpWrap" data-s="off" title="Pump output (GPIO7). Refused while the servo pulse is on; any move or Disable PWM stops it."><small>Pump</small><b id="hPump">Off</b></span>
-    <span class="ro wthead" id="hWtWrap" data-s="off" title="Weighing board (WT1), its own USB link. Connect it in the Weighing tab."><small>Weight</small><b id="hWt">—</b></span>
+    <span class="ro wthead" id="hWtWrap" data-s="off" title="Weigh sensor (HX711) on the connected controller: VC3, or a WT1 weighing board."><small>Weight</small><b id="hWt">—</b></span>
     <label class="ro simsel valvelink"><small>Sim assembly</small><select id="simVariant" aria-label="Simulated assembly variant"></select></label>
     <label class="ro simsel valvelink"><small>Sim speed</small><select id="simSpeed" aria-label="Simulation speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="12">12×</option><option value="40">40×</option></select></label>
     <button class="btn danger" id="disableBtn" title="Stop PWM output and the pump, and cancel any running task">Disable PWM</button>
@@ -419,12 +419,10 @@
       <button data-ws="e">E · Stability</button>
     </nav>
     <div class="row gap wrap">
-      <span class="pill" id="wPill" data-s="disconnected">Weighing board not connected</span>
-      <button class="btn sm primary" id="wLink">Connect weighing board</button>
-      <span class="link-err" id="wErr" role="status"></span>
+      <span class="pill" id="wPill" data-s="disconnected">Controller not connected</span>
     </div>
   </div>
-  <p class="working">The weighing platform has its own ESP32 running WT1 firmware and its own USB link, so it can be connected at the same time as the valve board. Bench use only: small known weights, no filled reservoir until the platform is mechanically qualified.</p>
+  <p class="working">The weigh sensor is read through the controller connection in the header (VC3, or a board running WT1 alone). Bench use only: small known weights, no filled reservoir until the platform is mechanically qualified.</p>
 
   <div class="grid2 e">
     <div class="panel">

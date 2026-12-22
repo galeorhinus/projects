@@ -48,7 +48,7 @@ Under **Controller diagnostics**. Works the same in the simulator and over USB.
 
 The weighing platform's own page (`labs/watering/weight-test/ui`, port 8766) now also lives here as the **Weighing** tab. It talks to the separate weighing ESP32 running WT1 firmware. No firmware change was needed.
 
-- **Own USB link:** **Connect weighing board** opens a second Web Serial port, so the weighing board and the valve board can be connected at the same time. Choosing the valve board here is refused ("This is the valve board"). On this tab the header's valve controls (Valve hardware, **Connect valve USB**, PWM, Encoder, Pump) are hidden while the valve is not connected; if the weighing board is chosen from the valve's button on another tab, it is refused with a pointer to this tab. Disable PWM stays visible. The header's **Weight** readout shows the live weight (or counts) from every tab.
+- **Same connection as everything else:** the tab reads the weigh sensor through **Connect controller** in the header (see "One connection" below); it has no connect button of its own. A controller without a weigh sensor (VC1, VC2) is reported as such. The header's **Weight** readout shows the live weight (or counts) from every tab.
 - **Calibration belongs to a platform ID.** Enter the platform ID (for example `W2.7-01`). Grams are shown only while that ID matches the stored calibration's. Zeroing a platform with a different ID starts a new calibration and keeps the old one restorable. Change the ID whenever the platform is rebuilt or rewired, so a stale calibration never shows a weight.
 - **Corner press test by position, not sensor number.** The four load cells form one bridge on one HX711 channel; the board cannot tell them apart. The test is a top view of the platform: front left, front right, back left, back right (front = the side facing you). A corner that moves the reading the other way is marked red: its cell is wired in reverse.
 - **Stages** as in the weighing lab: A electrical, B corner press test, C calibrate (zero, known weight, return to zero, linearity), D corner loading (centre plus four corners), E stability. Graph windows of 1, 5 or 15 minutes.
@@ -62,9 +62,22 @@ Commissioning starts with **Which valve?**: one button per outlet count from 2 t
 
 The controller record is now version 2 and stores the outlet count (see the [valve-commission README](../../../watering/valve-commission/README.md#assembly-calibration-in-controller-memory)). On connect, the workbench picks the profile that matches the controller's outlet count and makes it active. Saving falls back to the version 1 record for five outlets on older firmware; a three-outlet save on older firmware is refused with a message to flash the new VC3 build. Calibrations stored in a browser before this change (`endpoints.outlet5`) are migrated to `endpoints.last` on load. Test: `tests/workbench-outlets-smoke.py`.
 
+## One connection for the controller (2026-12-22, owner request)
+
+Owner: "connect controller should be fine. If it has the weigh sensor or the encoder is immaterial". The header has one **Connect controller** button (Hardware: USB · controller). After opening the port, the workbench asks `VC1 VERSION` and works out what the controller has:
+
+| Controller | Valve | Pump | Weighing |
+|---|---|---|---|
+| VC3 | when the encoder answers | yes | yes |
+| VC2 | when the encoder answers | yes | no weigh sensor |
+| VC1 | when the encoder answers | no | no weigh sensor |
+| WT1 alone (no VC1 replies, WT1 lines seen) | no | no | yes |
+
+A missing or lost encoder no longer refuses or closes the connection. The header Encoder readout says **not answering**, the reason (check the J6 wires) appears under the button, valve moves, commissioning and calibration-record buttons say why they are off, and a servo that was holding is turned off with an ENCODER_LOST fault. The pump and weighing keep working. The link closes only when the port closes or the controller sends nothing for 3 s. The Weighing tab's own connect button and second serial port are gone. Tests: `workbench-vc3-smoke.py` (VC3 with and without the encoder, the encoder dropping out mid-session), `workbench-weight-smoke.py` (WT1 board through Connect controller, VC2 reported as having no weigh sensor).
+
 ## VC3: valve and scale on one board (2026-12-21, review branch)
 
-With the integrated controller board, one ESP32 runs [VC3](../../../watering/bench-vc3/README.md): VC2 plus WT1 on one USB port. Connect the valve link as usual; when the board answers `VC1 VERSION` with VC3, the Weighing tab uses the same connection (`USBHW.wt1` receives the `WT1 ...` lines, `USBHW.sendRaw` sends its commands) and its own Connect button is disabled. If the encoder is missing, the valve link refuses and points to the Weighing tab, which can then open the board alone for weighing. If the Weighing tab already holds the port, the valve link says so. Test: `tests/workbench-vc3-smoke.py` (fake VC3 port).
+With the integrated controller board, one ESP32 runs [VC3](../../../watering/bench-vc3/README.md): VC2 plus WT1 on one USB port. Connect the valve link as usual; when the board answers `VC1 VERSION` with VC3, the Weighing tab uses the same connection (`USBHW.wt1` receives the `WT1 ...` lines, `USBHW.sendRaw` sends its commands) (superseded 2026-12-22 by "One connection for the controller" above). Test: `tests/workbench-vc3-smoke.py` (fake VC3 port).
 
 ## Files
 

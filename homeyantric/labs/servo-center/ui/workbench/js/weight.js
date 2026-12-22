@@ -1,9 +1,9 @@
 /* ==========================================================================
-   HomeYantric Calibration Bench — WEIGHING (WT1 firmware, own USB link)
+   HomeYantric Calibration Bench — WEIGHING (WT1 protocol)
    --------------------------------------------------------------------------
-   The weighing platform is read by a separate ESP32-S3 running WT1, so this
-   view opens its own Web Serial port. It can be connected at the same time
-   as the valve board in the other tabs. Protocol and calculations come from
+   The weigh sensor is read through the one controller connection in the
+   header (usb.js): VC3 sends WT1 lines alongside the valve, and a board
+   running WT1 alone opens there as weighing only. Protocol and calculations come from
    wt-model.js, a byte-for-byte copy of labs/watering/weight-test/ui/model.js
    (the smoke test checks they stay identical).
 
@@ -20,72 +20,15 @@
   const $ = id => document.getElementById(id);
   const KEY = { cal: 'hy.weight.calibration', prev: 'hy.weight.calibration.previous', session: 'hy.weight.session',
     platform: 'hy.weight.platform', stage: 'hy.weight.stage', win: 'hy.weight.window' };
-  const FILTERS = [{ usbVendorId: 0x303a, usbProductId: 0x1001 }];
-  const BUFFER_MS = 15 * 60 * 1000, STALE_MS = 1500, IDENTIFY_MS = 3000;
+  const BUFFER_MS = 15 * 60 * 1000, STALE_MS = 1500;
   const POS = { center: 'Centre', fl: 'Front left', fr: 'Front right', bl: 'Back left', br: 'Back right' };
   const CORNERS = ['fl', 'fr', 'bl', 'br'];
 
-  /* ---------------- link ---------------- */
-  class WeightLink {
-    constructor(api) { this.api = api || null; this.port = this.reader = this.writer = null; this.closing = false; this.fn = null; this.sawVc1 = false; this.sawWt1 = false; }
-    get open() { return !!this.writer; }
-    async connect() {
-      const api = this.api || (global.navigator && global.navigator.serial);
-      if (!api) throw Error('Web Serial is not available. Use desktop Chrome or Edge.');
-      const port = await api.requestPort({ filters: FILTERS });
-      try { await port.open({ baudRate: 115200 }); }
-      catch (e) { throw Error(e.name === 'InvalidStateError' ? 'That port is already open, probably as the valve board. Choose the weighing board.' : e.message); }
-      this.port = port; this.reader = port.readable.getReader(); this.writer = port.writable.getWriter();
-      this.closing = false; this.sawVc1 = this.sawWt1 = false;
-      this.listening = this._listen();
-      this.send('WT1 INFO');
-      const t0 = performance.now();
-      while (performance.now() - t0 < IDENTIFY_MS && !this.sawWt1 && this.open) await new Promise(r => setTimeout(r, 25));
-      if (!this.sawWt1) {
-        const err = this.sawVc1 ? 'This is the valve board (VC1/VC2 firmware). Choose the weighing board.'
-          : 'No WT1 readings. Check that this is the native USB port and that WT1 firmware is flashed.';
-        await this.disconnect(); throw Error(err);
-      }
-    }
-    async _listen() {
-      const dec = new TextDecoder(); let buf = '';
-      try {
-        for (;;) {
-          const { value, done } = await this.reader.read();
-          if (done) break;
-          const lines = (buf + dec.decode(value, { stream: true })).split('\n');
-          buf = lines.pop().slice(-512);
-          for (const l of lines) {
-            if (l.startsWith('VC1 ')) this.sawVc1 = true;
-            const m = WT.parseLine(l);
-            if (m) { this.sawWt1 = true; if (this.fn) this.fn(m); }
-          }
-        }
-      } catch (e) { /* reported below */ }
-      if (!this.closing && this.open) { await this.disconnect(); if (this.onLost) this.onLost(); }
-    }
-    async disconnect() {
-      if (!this.open) return;
-      this.closing = true;
-      try { await this.reader.cancel(); } catch (e) { /* ignore */ }
-      try { this.reader.releaseLock(); } catch (e) { /* ignore */ }
-      try { this.writer.releaseLock(); } catch (e) { /* ignore */ }
-      try { await this.port.close(); } catch (e) { /* ignore */ }
-      this.port = this.reader = this.writer = null;
-    }
-    send(text) {
-      if (!this.writer) return false;
-      this.writer.write(new TextEncoder().encode(text + '\n')).catch(() => msg('USB write failed.', 'bad'));
-      return true;
-    }
-  }
-
   /* ---------------- state ---------------- */
-  const link = new WeightLink();
-  // VC3: the valve link (usb.js) owns the port and forwards WT1 lines here.
+  // The controller link (usb.js) owns the port and forwards WT1 lines here.
   let usb = null, shared = false;
-  const linked = () => link.open || shared;
-  const tx = text => shared && !link.open ? usb.sendRaw(text) : link.send(text);
+  const linked = () => shared;
+  const tx = text => shared && usb.sendRaw(text);
   let info = null, health = null, last = null, lastSeen = 0;
   let samples = [], recording = null, lastRecording = null, lin = null, capture = null, stab = null;
   let graphMode = 'raw';
@@ -110,11 +53,11 @@
   function note(text) { session.notes.push({ at: iso(), text }); storeSession(); if (recording) recording.push({ host_time: iso(), note: text }); }
 
   /* ---------------- telemetry ---------------- */
-  link.fn = m => {
+  const onWt = m => {
     lastSeen = performance.now();
     if (m.type === 'INFO') { info = m; $('wAvg').value = String(m.avg); }
     else if (m.type === 'H') health = m;
-    else if (m.type === 'ACK') { if (m.result === 'INVALID' || m.result === 'UNKNOWN') msg('Weighing board rejected the command (' + m.result + ').', 'bad'); }
+    else if (m.type === 'ACK') { if (m.result === 'INVALID' || m.result === 'UNKNOWN') msg('The weigh sensor rejected the command (' + m.result + ').', 'bad'); }
     else if (m.type === 'EVENT' && m.name === 'TIMEOUT') abortCapture('HX711 data-ready timeout');
     else if (m.type === 'S') {
       const s = Object.assign({ host: performance.now() }, m);
@@ -132,7 +75,6 @@
       }
     }
   };
-  link.onLost = () => { abortCapture('disconnected'); info = health = null; msg('Weighing board disconnected. Calibration unchanged.', 'warn'); render(); };
 
   const online = () => linked() && !!info && performance.now() - lastSeen < STALE_MS;
   const healthy = () => online() && health && health.state === 'OK';
@@ -330,12 +272,12 @@
     if (!visible()) return;
     const on = online(), ok = healthy(), isCal = calOk(), busy = !!capture;
     const pill = $('wPill');
-    const via = link.open ? (link.sawVc1 ? 'VC3 board, weighing only' : 'WT1') : 'VC3 via valve link';
-    pill.dataset.s = !linked() ? 'disconnected' : ok ? 'connected' : 'fault';
-    pill.textContent = !linked() ? 'Weighing board not connected' : (ok ? 'Connected · ' : 'Waiting · ') + via + (ok ? '' : ' · ' + (health ? health.state : 'no data'));
-    $('wLink').textContent = link.open ? 'Disconnect weighing board' : shared ? 'Shared with the valve link' : 'Connect weighing board';
-    $('wLink').disabled = shared && !link.open;
-    $('wLink').classList.toggle('primary', !linked());
+    const via = usb && usb.version === 'WT1' ? 'WT1 weighing board' : 'VC3 controller';
+    const noSensor = usb && usb.open && !shared;
+    pill.dataset.s = !linked() ? (noSensor ? 'fault' : 'disconnected') : ok ? 'connected' : 'fault';
+    pill.textContent = noSensor ? `This controller has no weigh sensor (${usb.version || 'VC1'}); VC3 has one`
+      : !linked() ? 'Controller not connected: use Connect controller in the header'
+      : (ok ? 'Connected · ' : 'Waiting · ') + via + (ok ? '' : ' · ' + (health ? health.state : 'no data'));
     const [bt, bk] = badge(); $('wBadge').textContent = bt; $('wBadge').className = 'tag ' + bk;
     if (weightValid()) {
       const g = WT.grams(last.filtered, cal);
@@ -477,20 +419,12 @@
         { name: 'device moving average', color: 'var(--meas)', type: 'line', pts: filt, width: 2 }],
       x: { label: 'seconds', min: -win, max: 0, fmt: v => v.toFixed(0) },
       y: { label: weight ? 'grams' : 'counts', fmt: v => weight ? v.toFixed(1) : v.toFixed(0) },
-      vbands, empty: linked() ? 'Waiting for samples' : 'Connect the weighing board',
+      vbands, empty: linked() ? 'Waiting for samples' : 'Connect the controller',
     });
   }
 
   /* ---------------- events ---------------- */
   function bind() {
-    $('wLink').onclick = async () => {
-      $('wErr').textContent = '';
-      if (link.open) { abortCapture('disconnected'); await link.disconnect(); info = health = null; msg('Disconnected. Calibration unchanged.'); render(); return; }
-      $('wLink').disabled = true;
-      try { info = health = last = null; await link.connect(); msg('Connected to the weighing board.', 'ok'); }
-      catch (e) { $('wErr').textContent = e.name === 'NotFoundError' ? 'No port selected.' : e.message; }
-      finally { $('wLink').disabled = false; render(); }
-    };
     $('wPlatform').onchange = () => {
       const v = $('wPlatform').value.trim();
       if (v === platform) return;
@@ -552,21 +486,20 @@
     addEventListener('hashchange', () => { render(); drawGraph(); });
   }
 
-  // Share the valve link's port when it runs VC3 (one ESP32 for valve, pump and scale).
+  // Weighing runs on the controller connection when the board has the weigh sensor (VC3, or WT1 alone).
   function attachUsb() {
     usb = global.__bench && global.__bench.USBHW;
     if (!usb) return;
-    usb.wt1 = line => { if (shared && !link.open) { const m = WT.parseLine(line); if (m) link.fn(m); } };
+    usb.wt1 = line => { if (shared) { const m = WT.parseLine(line); if (m) onWt(m); } };
     usb.on((type, on) => {
       if (type !== 'link') return;
-      if (on && usb.version === 'VC3') {
-        if (link.open) { msg('The valve board runs VC3, but the Weighing tab already has its own weighing board connected; it keeps using that one.', 'warn'); return; }
+      if (on && (usb.version === 'VC3' || usb.version === 'WT1' || usb.sawWt1)) {
         shared = true; info = health = last = null;
         usb.sendRaw('WT1 INFO');
-        msg('Valve board runs VC3: weighing shares its USB connection.', 'ok');
+        msg('Weigh sensor found on the controller.', 'ok');
       } else if (!on && shared) {
-        shared = false; abortCapture('valve link closed'); info = health = null;
-        msg('Valve link closed, so the shared weighing stopped. Calibration unchanged.', 'warn');
+        shared = false; abortCapture('controller disconnected'); info = health = null;
+        msg('Controller disconnected, so weighing stopped. Calibration unchanged.', 'warn');
       }
       render();
     });
@@ -582,7 +515,7 @@
     }, 200);
     setInterval(drawGraph, 500);
     render(); drawGraph();
-    global.__weight = { link, WeightLink, get cal() { return cal; }, get platform() { return platform; }, get session() { return session; }, get samples() { return samples; }, get health() { return health; }, render };
+    global.__weight = { get shared() { return shared; }, get cal() { return cal; }, get platform() { return platform; }, get session() { return session; }, get samples() { return samples; }, get health() { return health; }, render };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })(window);
