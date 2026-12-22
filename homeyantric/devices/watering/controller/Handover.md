@@ -103,3 +103,6 @@ Owner requests first-pass photo-based alternative to EC T01 end-cap carrier: fou
 
 ## EC P02 relocated-pump packaging — 2026-12-21
 Owner requests marked-up pump shift and inward PCB. [EC P02](mechanical/studies/EC_P02_Relocated_Pump/README.md) proposes 133×89×106 L×W×H (1255 cm³), clips obsolete pump wings for preview only and shows provisional independent supports. CSG and sampled projection check passed, real mount/pipe/lid fit unverified. No print/release/interface change. Base `65df75378bd089d654b1ba6990620c8fd47fa3d5`.
+
+## EC P03 integrated redesign direction — 2026-12-22
+Owner directs stator/servo-cradle redesign around relocated pump and nesting the entire populated PCB within original proposed70 mm width. [Brief](mechanical/studies/EC_P03_Integrated_Redesign/BRIEF.md) records target and proposed staged validation; preserve hydraulic/drive interfaces where feasible. No CAD, print or released interface changes. Base `9352339020bac3d3702aa571c5c3690f75fc7582`.

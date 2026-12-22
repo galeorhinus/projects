@@ -340,3 +340,6 @@ Owner selected 95 × 70 mm outer end-face target (not final fit). Do not inherit
 
 ## 2026-12-21 — EC P02 relocated pump concept
 [Study](studies/EC_P02_Relocated_Pump/README.md) proposes 133×89×106 bounding box, relocated pump and nested PCB. Review only; C02k print geometry and provisional 95×70 target unchanged. No approved new mounting datum.
+
+## 2026-12-22 — integrated compact packaging direction
+[EC P03 brief](studies/EC_P03_Integrated_Redesign/BRIEF.md): owner requests complete integrated mechanical redesign rather than adapting old pump wings. Target outer width70 mm with PCB inside, USB dryward; actual fit unverified. C02k and EC P02 retained as references; no new geometry approved.

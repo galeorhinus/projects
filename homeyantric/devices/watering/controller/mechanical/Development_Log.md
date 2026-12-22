@@ -274,3 +274,6 @@ Base `d7627c09fd4fe1dbab63c3bc21ffa19fbdfb6f58`. Owner requested first-pass nest
 
 ## 2026-12-21 — EC P02 packaging review
 Base `65df75378bd089d654b1ba6990620c8fd47fa3d5`. Owner requested pump shift under servo and PCB inward from EC P01. [Study](studies/EC_P02_Relocated_Pump/README.md) native/standalone CSG and sampled projection checks passed. Old pump wings clipped for preview only; physical, fastening, plumbing and lid validation pending. No print release.
+
+## 2026-12-22 — EC P03 redesign direction
+Owner identifies need to rebuild stator and cradle around relocated pump, rather than preview clipping. [Brief](studies/EC_P03_Integrated_Redesign/BRIEF.md) captures objective70 mm outer width and staged approach. Documentation only; no CAD or hardware validation. Base `9352339020bac3d3702aa571c5c3690f75fc7582`.
