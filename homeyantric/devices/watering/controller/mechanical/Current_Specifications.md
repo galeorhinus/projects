@@ -343,3 +343,6 @@ Owner selected 95 × 70 mm outer end-face target (not final fit). Do not inherit
 
 ## 2026-12-22 — integrated compact packaging direction
 [EC P03 brief](studies/EC_P03_Integrated_Redesign/BRIEF.md): owner requests complete integrated mechanical redesign rather than adapting old pump wings. Target outer width70 mm with PCB inside, USB dryward; actual fit unverified. C02k and EC P02 retained as references; no new geometry approved.
+
+## EC P03 compact integrated review — 2026-12-22
+ChatGPT; base `5a35b6307304e88c6d752be3f15fad8368f201b4`. Owner approved shorter packaging study. EC P03 proposes rebuilt pump-side stator/cradle geometry and nested board with 111×70×121 hood (940 cm³), 120mm total bare-barb length and 1.2mm candidate side walls. CSG and preliminary projection screen passed, actual supports/flow sensor/hoses/lid/physical fit not qualified. Review branch only; original C02k/H021 preserved. See mechanical/studies/EC_P03_Integrated_Redesign/README.md under controller for details. No released interface or STL approval.

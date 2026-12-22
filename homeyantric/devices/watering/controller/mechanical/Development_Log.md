@@ -277,3 +277,6 @@ Base `65df75378bd089d654b1ba6990620c8fd47fa3d5`. Owner requested pump shift unde
 
 ## 2026-12-22 — EC P03 redesign direction
 Owner identifies need to rebuild stator and cradle around relocated pump, rather than preview clipping. [Brief](studies/EC_P03_Integrated_Redesign/BRIEF.md) captures objective70 mm outer width and staged approach. Documentation only; no CAD or hardware validation. Base `9352339020bac3d3702aa571c5c3690f75fc7582`.
+
+## EC P03 compact integrated review — 2026-12-22
+ChatGPT; base `5a35b6307304e88c6d752be3f15fad8368f201b4`. Owner approved shorter packaging study. EC P03 proposes rebuilt pump-side stator/cradle geometry and nested board with 111×70×121 hood (940 cm³), 120mm total bare-barb length and 1.2mm candidate side walls. CSG and preliminary projection screen passed, actual supports/flow sensor/hoses/lid/physical fit not qualified. Review branch only; original C02k/H021 preserved. See mechanical/studies/EC_P03_Integrated_Redesign/README.md under controller for details. No released interface or STL approval.
