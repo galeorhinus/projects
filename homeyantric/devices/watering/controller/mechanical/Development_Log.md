@@ -283,3 +283,9 @@ ChatGPT; base `5a35b6307304e88c6d752be3f15fad8368f201b4`. Owner approved shorter
 
 ## 2026-12-22 — EC P04 packaging review
 Base `ee7a7a284b2ba9cab46c8cdcc528b8a4f1b2bbc6`. [EC P04](studies/EC_P04_Raised_Board/README.md) records owner's raised/shifted PCB arrangement, shorter feet, CSG and nominal pump intersection results. Compact target blocked on estimated component envelopes; wider comparison pump intersection empty. Full stator/base render attempt timed out; no physical, structural or full assembly qualification, no print release.
+
+## 2026-12-22 — PCB rail correction and shorter enclosure direction
+Owner corrects clear edges to the short sides and proposes reverting from EC P04 raised/dryward board to a shorter axial hood, wider cross-section, PCB farther from pump and shifted wetward. Preserve dryward USB access and hydraulic geometry; revisit plug reach and splash isolation. No CAD or physical tests in this checkpoint. EC P03/P04 remain on review branch. Base `5a35b6307304e88c6d752be3f15fad8368f201b4`.
+
+## EC P05 integrated lid packaging — 2026-12-22
+Owner approved fixed reservoir coordinates (+X right/refill hatch, +Y back, +Z upper, front −Y, left −X, bottom −Z) and side-mounted protoboard long dimension parallel to Y alongside servo, USB dryward. Entire installed controller enclosure and concealed suction/discharge tubing must be strictly shorter than 161 mm in Y. [EC P05 study](studies/EC_P05_Integrated_Lid/README.md) proposes 155 × 85.6 × 109 mm hood (axial Y × X × Z), exact P04 core reuse and provisional pump/flow/tube envelopes. Current nominal dip collar overlaps inner skirt in analytical screen; valve R12 and pressure waypoint route not bend-qualified; no release or print approval. Review branch only, main and H021/C02k unchanged.

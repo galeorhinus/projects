@@ -66,3 +66,6 @@ Owner selected 95×70 mm provisional outer end-face and updated axial electronic
 
 ## EC P02 alternate packaging — 2026-12-21
 [Study](../controller/mechanical/studies/EC_P02_Relocated_Pump/README.md) explores pump relocation and PCB nesting, 133×89×106 provisional enclosure. Existing mounting pilots disappear in preview-only clips, so replacement mounting interface and integrated lid/routing must be coordinated before final design. No shared released interface change.
+
+## EC P05 fixed installation frame — 2026-12-22
+Owner confirms fixed reservoir axes: +X right toward refill hatch, −X left/controller, +Y back, −Y front/initial barb direction, +Z upper away from reservoir floor, −Z bottom. Directions remain fixed if controller rotates; wet/dry ends remain local. Controller axial length including concealed dip tube and pump→flow sensor→valve-inlet tubing must be strictly below lid Y=161 mm. PCB long axis parallel reservoir Y beside servo, USB dryward. [Review study](../controller/mechanical/studies/EC_P05_Integrated_Lid/README.md) proposes 155 mm target, provisional routing with unresolved rim/bend constraints. No released hydraulic, electrical or firmware interface change.

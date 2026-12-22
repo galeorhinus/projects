@@ -349,3 +349,9 @@ ChatGPT; base `5a35b6307304e88c6d752be3f15fad8368f201b4`. Owner approved shorter
 
 ## 2026-12-22 — EC P04 raised-board review
 [EC P04](studies/EC_P04_Raised_Board/README.md) implements flatter layout, 123×70×109 provisional target with estimated capacitor/MOSFET overlap. Wider82 comparison available. No new approved housing or mount interface. C02k and P03 retained.
+
+## 2026-12-22 — PCB retention correction
+Owner confirms 4.8 mm clear margins on both short (~50 mm) edges of PB-PPD-R02, not the long 70 mm edges. This supersedes EC T01 and subsequent packaging assumptions about edge clearance. Board dimensions and USB dryward orientation unchanged. See [coupon correction](trials/C02k_Enclosure_EC_T01/README.md#owner-correction--2026-12-22). No finalized rail geometry.
+
+## EC P05 integrated lid packaging — 2026-12-22
+Owner approved fixed reservoir coordinates (+X right/refill hatch, +Y back, +Z upper, front −Y, left −X, bottom −Z) and side-mounted protoboard long dimension parallel to Y alongside servo, USB dryward. Entire installed controller enclosure and concealed suction/discharge tubing must be strictly shorter than 161 mm in Y. [EC P05 study](studies/EC_P05_Integrated_Lid/README.md) proposes 155 × 85.6 × 109 mm hood (axial Y × X × Z), exact P04 core reuse and provisional pump/flow/tube envelopes. Current nominal dip collar overlaps inner skirt in analytical screen; valve R12 and pressure waypoint route not bend-qualified; no release or print approval. Review branch only, main and H021/C02k unchanged.
