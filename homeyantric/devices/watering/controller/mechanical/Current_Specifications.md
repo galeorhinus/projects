@@ -343,3 +343,6 @@ Owner selected 95 × 70 mm outer end-face target (not final fit). Do not inherit
 
 ## 2026-12-22 — integrated compact packaging direction
 [EC P03 brief](studies/EC_P03_Integrated_Redesign/BRIEF.md): owner requests complete integrated mechanical redesign rather than adapting old pump wings. Target outer width70 mm with PCB inside, USB dryward; actual fit unverified. C02k and EC P02 retained as references; no new geometry approved.
+
+## 2026-12-22 — PCB retention correction
+Owner confirms 4.8 mm clear margins on both short (~50 mm) edges of PB-PPD-R02, not the long 70 mm edges. This supersedes EC T01 and subsequent packaging assumptions about edge clearance. Board dimensions and USB dryward orientation unchanged. See [coupon correction](trials/C02k_Enclosure_EC_T01/README.md#owner-correction--2026-12-22). No finalized rail geometry.

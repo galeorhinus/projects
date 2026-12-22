@@ -277,3 +277,6 @@ Base `65df75378bd089d654b1ba6990620c8fd47fa3d5`. Owner requested pump shift unde
 
 ## 2026-12-22 — EC P03 redesign direction
 Owner identifies need to rebuild stator and cradle around relocated pump, rather than preview clipping. [Brief](studies/EC_P03_Integrated_Redesign/BRIEF.md) captures objective70 mm outer width and staged approach. Documentation only; no CAD or hardware validation. Base `9352339020bac3d3702aa571c5c3690f75fc7582`.
+
+## 2026-12-22 — PCB rail correction and shorter enclosure direction
+Owner corrects clear edges to the short sides and proposes reverting from EC P04 raised/dryward board to a shorter axial hood, wider cross-section, PCB farther from pump and shifted wetward. Preserve dryward USB access and hydraulic geometry; revisit plug reach and splash isolation. No CAD or physical tests in this checkpoint. EC P03/P04 remain on review branch. Base `5a35b6307304e88c6d752be3f15fad8368f201b4`.

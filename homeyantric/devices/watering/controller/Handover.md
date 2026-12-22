@@ -106,3 +106,6 @@ Owner requests marked-up pump shift and inward PCB. [EC P02](mechanical/studies/
 
 ## EC P03 integrated redesign direction — 2026-12-22
 Owner directs stator/servo-cradle redesign around relocated pump and nesting the entire populated PCB within original proposed70 mm width. [Brief](mechanical/studies/EC_P03_Integrated_Redesign/BRIEF.md) records target and proposed staged validation; preserve hydraulic/drive interfaces where feasible. No CAD, print or released interface changes. Base `9352339020bac3d3702aa571c5c3690f75fc7582`.
+
+## 2026-12-22 — PCB edge correction and next enclosure direction
+Owner confirms 4.8 mm clearance on short PCB edges; prior EC T01 and EC P01–P04 rail assumptions superseded. See [correction](mechanical/trials/C02k_Enclosure_EC_T01/README.md#owner-correction--2026-12-22). Owner proposes shorter axial hood with relaxed width, PCB moved away from pump and toward barbs, USB facing dry end. No new CAD or shared interface change. Base `5a35b6307304e88c6d752be3f15fad8368f201b4`.
