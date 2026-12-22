@@ -124,3 +124,6 @@ Owner accepts R28 centerline tubing bends after 61.69mm outside U-turn measureme
 
 ## EC P07 — 2026-12-22
 Owner approves floating tubing-supported sensor and lower discharge loop. Connected candidate uses R28 circular turns on all three internal lines; nominal reference box Y159.1×X107×Z163.5, positive sampled hose separation, 8.03 straight skirt margin. Height increased, full assembly fit and pump supports unresolved. Standalone mobile CSG compiled; full repository companion not locally rendered. No print/release. [Study](mechanical/studies/EC_P07_Connected_Plumbing/README.md).
+
+## EC P08 — 2026-12-22
+Owner accepts core-first reference envelope Y147×X85.6×Z109; future valve tube turns upward above outlet cluster. Floating sensor and pressure tubes deferred from sizing. P06 pump pose, R28 dip, nominal collar straight skirt margin3.25. Standalone CSG verified, detailed core fit and pump supports pending, no print/release. [Study](mechanical/studies/EC_P08_Basic_Envelope/README.md).
