@@ -56,6 +56,12 @@ The weighing platform's own page (`labs/watering/weight-test/ui`, port 8766) now
 - **`js/wt-model.js` is a byte-for-byte copy of `labs/watering/weight-test/ui/model.js`** (protocol parsing, statistics, calibration maths, tested by `labs/watering/weight-test/tests/model.test.js`). Change the lab copy and copy it across; the smoke test fails if they differ.
 - **Test:** `tests/workbench-weight-smoke.py` drives the tab against a fake WT1 board (and a fake valve board) in headless Chrome. No device is opened.
 
+## Outlet count is a product choice (2026-12-21, branch `watering/outlet-count`)
+
+Commissioning starts with **Which valve?**: one button per outlet count among the approved design profiles (now 3 and 5). Choosing one makes that profile active; changing it after teaching clears the saved endpoints. The operator teaches outlet 1 and the last outlet; the others are placed from the profile's `nominalOutletAnglesDeg` (not by dividing evenly), verified closed-loop, and saved. Everything that listed outlets 1–5 now follows the valve in use: the calibration's outlet count if one is loaded, otherwise the active profile's (manual outlet buttons, lab and dose pickers, run-all and dry-run cycles, the selector drawing, learned table). New approved profile **HY-RSV3-C@1.4.0** for the C02k three-outlet stator: 0/120/240°, the same rotor, drive, ports and parameters as HY-RSV5-C 1.4.0, spot check on outlet 2. It is approved so it can be chosen at commissioning; no three-outlet assembly has been verified on hardware yet. The profile editor warns when outlet count, angle list, per-outlet approach directions and spot-check outlet disagree, and such profiles are not offered at commissioning.
+
+The controller record is now version 2 and stores the outlet count (see the [valve-commission README](../../../watering/valve-commission/README.md#assembly-calibration-in-controller-memory)). On connect, the workbench picks the profile that matches the controller's outlet count and makes it active. Saving falls back to the version 1 record for five outlets on older firmware; a three-outlet save on older firmware is refused with a message to flash the new VC3 build. Calibrations stored in a browser before this change (`endpoints.outlet5`) are migrated to `endpoints.last` on load. Test: `tests/workbench-outlets-smoke.py`.
+
 ## VC3: valve and scale on one board (2026-12-21, review branch)
 
 With the integrated controller board, one ESP32 runs [VC3](../../../watering/bench-vc3/README.md): VC2 plus WT1 on one USB port. Connect the valve link as usual; when the board answers `VC1 VERSION` with VC3, the Weighing tab uses the same connection (`USBHW.wt1` receives the `WT1 ...` lines, `USBHW.sendRaw` sends its commands) and its own Connect button is disabled. If the encoder is missing, the valve link refuses and points to the Weighing tab, which can then open the board alone for weighing. If the Weighing tab already holds the port, the valve link says so. Test: `tests/workbench-vc3-smoke.py` (fake VC3 port).
@@ -89,9 +95,9 @@ Three areas, routed by URL hash (`#commission`, `#lab`, `#diagnostics`):
 
 ### Product commissioning (`#commission`): four-step wizard, 1–2 minutes of operator time
 
-1. **Initialize.** Command 1500 µs and fit the indexed horn adapter as drawn. This step can be skipped when the assembly is already indexed.
-2. **Calibrate endpoints.** The servo moves to the design nominal for outlet 1 (650 µs). The operator adjusts with coarse (±50/100 µs) or fine (±5/10 µs) buttons, or types a PWM value, then presses **Save outlet 1 position**. Repeat for outlet 5 (starts at 2400 µs). Fine moves use the standard approach by default (retreat by the profile distance, then approach from the profile direction). The side panel shows the selector, the PWM command, the raw encoder value and a *simulated* visual offset. On real hardware the operator looks at the valve instead. After both saves, outlets 2–4 targets are **derived** (never taught) and the span is checked against the design.
-3. **Automatic verification.** Each outlet is driven with the approved positioning routine, pump off. The table shows target encoder position, measured position, error, attempts, final PWM and result. Then there is a separate **visual spot check** (default outlet 3): the operator answers Aligned or Not aligned. Encoder verification and visual acceptance are recorded as different things.
+1. **Initialize.** Choose the valve (outlet count). Command 1500 µs and fit the indexed horn adapter as drawn. This step can be skipped when the assembly is already indexed.
+2. **Calibrate endpoints.** The servo moves to the design nominal for outlet 1 (650 µs). The operator adjusts with coarse (±50/100 µs) or fine (±5/10 µs) buttons, or types a PWM value, then presses **Save outlet 1 position**. Repeat for the last outlet (outlet N, starts at 2400 µs). Fine moves use the standard approach by default (retreat by the profile distance, then approach from the profile direction). The side panel shows the selector, the PWM command, the raw encoder value and a *simulated* visual offset. On real hardware the operator looks at the valve instead. After both saves, the targets between are **derived** from the design's angle table (never taught) and the span is checked against the design.
+3. **Automatic verification.** Each outlet is driven with the approved positioning routine, pump off. The table shows target encoder position, measured position, error, attempts, final PWM and result. Then there is a separate **visual spot check** (the profile's spot-check outlet: 3 on five outlets, 2 on three): the operator answers Aligned or Not aligned. Encoder verification and visual acceptance are recorded as different things.
 4. **Finish.** A summary shows endpoints, span, travel, outlets verified, worst error, attempts, visual check and operator time. **Save calibration** writes it (simulated NVS write plus browser storage). If any check failed, the assembly is flagged as an **exception**: the save stores an exception record, and **Investigate in Design laboratory** opens D with the failing outlet selected.
 
 ### Design laboratory (`#lab`): five sections
@@ -194,13 +200,13 @@ All documents carry a `schema` string with a version number. Units are in the fi
 {
   "schema": "hy.assembly-calibration/1",
   "serial": "HYW-24-0117", "designId": "HY-RSV5", "designRevision": "C",
-  "profileId": "HY-RSV5-C@1.2.0",
+  "profileId": "HY-RSV5-C@1.2.0", "outletCount": 5,
   "createdAt": "…", "savedAt": "…",
   "status": "commissioned",             // "draft" | "commissioned" | "exception" | "bench"
   "encoder": { "direction": -1, "refRawDeg": 205.40, "refRawCount": 2337 },
   "endpoints": {
     "outlet1": { "pwmUs": 657,  "rawCount": 2337, "rawDeg": 205.40, "approach": "higher" },
-    "outlet5": { "pwmUs": 2400, "rawCount": 3702, "rawDeg": 325.37, "approach": "lower" }
+    "last":    { "outlet": 5, "pwmUs": 2400, "rawCount": 3702, "rawDeg": 325.37, "approach": "lower" }
   },
   "spanDeg": 240.03,
   "travel": { "minPwmUs": 557, "maxPwmUs": 2500, "verified": true },

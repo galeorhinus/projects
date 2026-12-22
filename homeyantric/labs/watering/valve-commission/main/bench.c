@@ -107,17 +107,24 @@ static esp_err_t store_err=ESP_FAIL;
 static const char *cal_load(vc_cal_record_t *r)
 {
     if (store_err!=ESP_OK) return "STORE_UNAVAILABLE";
-    size_t n=sizeof *r;
-    esp_err_t e=nvs_get_blob(store,"cal",r,&n);
+    size_t n=0;
+    esp_err_t e=nvs_get_blob(store,"cal",NULL,&n);
     if (e==ESP_ERR_NVS_NOT_FOUND) return "NONE";
-    if (e!=ESP_OK || n!=sizeof *r || !vc_cal_intact(r)) return "CORRUPT";
+    if (e!=ESP_OK) return "CORRUPT";
+    if (n==sizeof(vc_cal_v1_record_t)) {        // saved by version 1 firmware: five outlets
+        vc_cal_v1_record_t old;
+        if (nvs_get_blob(store,"cal",&old,&n)!=ESP_OK || !vc_cal_from_v1(&old,&r->cal)) return "CORRUPT";
+        vc_cal_seal(r);
+        return NULL;
+    }
+    if (n!=sizeof *r || nvs_get_blob(store,"cal",r,&n)!=ESP_OK || !vc_cal_intact(r)) return "CORRUPT";
     return NULL;
 }
 static void cal_print(void)
 {
     vc_cal_record_t r; const char *why=cal_load(&r);
     if (why) {printf("VC1 CAL %s\n",why);return;}
-    char text[200]; vc_cal_format(&r.cal,text,sizeof text);
+    char text[240]; vc_cal_format(&r.cal,text,sizeof text);
     printf("VC1 CAL %s %08" PRIx32 "\n",text,r.crc);
 }
 static const char *cal_command(const char *s)

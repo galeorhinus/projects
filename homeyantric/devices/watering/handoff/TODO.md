@@ -20,7 +20,8 @@ Owner-agreed open items. Started 2026-12-14 (Claude). Tick items off with a date
 - [x] **VC2 small gap (fixed 2026-12-15, pump check moved ahead of the tracking check; build and host tests only, not reflashed):** if encoder tracking is lost while pumping, a HOLD/MOVE gets NO_TRACK and does not stop the pump (it still stops at its run time or the 1 s lease). Move the pump check ahead of the tracking check.
 - [ ] **Untracked `controller/mechanical/trials/D006_R13/D006_R13_Horn_Adapter_T60.stl`:** commit, ignore or leave. Owner to decide.
 
-- [ ] **VC3 combined firmware (review branch `watering/vc3-combined-bench`, 2026-12-21):** built and host-tested, not flashed. Owner to review; first flash on a known-good carrier, USB only, actuators disconnected, then P04–P06 one at a time. See [bench-vc3](../../../labs/watering/bench-vc3/README.md).
+- [ ] **VC3 combined firmware (review branch `watering/vc3-combined-bench`, 2026-12-21):** built and host-tested; flashed 2026-12-21 on MAC 98:88:E0:04:4A:00. Owner to review; first flash on a known-good carrier, USB only, actuators disconnected, then P04–P06 one at a time. See [bench-vc3](../../../labs/watering/bench-vc3/README.md).
+- [ ] **Outlet count as a product choice (branch `watering/outlet-count`, off the VC3 branch, 2026-12-21):** owner: "number of outlets is perhaps the most important product variation"; commission a three-outlet controller by choosing 3 outlets, verifying and saving. Workbench and version 2 calibration record (stores the outlet count) done, builds and tests pass, not flashed. Next: owner approves flashing the new VC3 build on MAC 98:88:E0:04:4A:00, reattach the J6 3V3 wire and pass P04 (encoder), then P05 servo, then commission three outlets. Firmware positioning (item above) must read the outlet count and angle table, not assume five.
 
 ## Weighing platform
 

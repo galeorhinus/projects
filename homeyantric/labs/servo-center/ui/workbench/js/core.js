@@ -61,13 +61,40 @@
     safety: { pumpInterlockDuringMotion: true, maxConsecutiveNoMove: 2, motionTimeoutMs: 3000, latchFaults: true }
   };
 
+  /* Three-outlet selector (mechanical trial C02k): the same rotor, drive,
+     encoder and port geometry as HY-RSV5 rev C with the 60° and 180° ports
+     removed, so outlets sit at 0/120/240° and the two taught endpoints are
+     the same positions as on the five-outlet valve. Parameters as 1.4.0. */
+  const THREE_PROFILE = JSON.parse(JSON.stringify(BASE_PROFILE));
+  Object.assign(THREE_PROFILE, { id: 'HY-RSV3-C@1.4.0', designId: 'HY-RSV3', revision: 'C', version: '1.4.0', status: 'approved',
+    name: 'Three-outlet rotary selector (C02k), rev C', createdAt: '2026-12-21T20:00:00-06:00',
+    notes: 'Derived from HY-RSV5-C 1.4.0 for the C02k three-outlet stator: same rotor, drive, ports and approach; 60° and 180° ports removed. Tolerance ±2.0° (end-outlet full-flow window ±5.0°). Added for owner commissioning 2026-12-21; no three-outlet assembly verified yet.' });
+  THREE_PROFILE.mechanics.outletCount = 3;
+  THREE_PROFILE.mechanics.nominalOutletAnglesDeg = [0, 120, 240];
+  THREE_PROFILE.approach.perOutletDirection = ['higher', 'lower', 'lower'];
+  THREE_PROFILE.commissioning.spotCheckOutlet = 2;
+  THREE_PROFILE.positioning.toleranceDeg = 2.0;
+  THREE_PROFILE.commissioning.verifyToleranceDeg = 2.0;
+
+  /* A profile's outlet layout must agree with itself before it can drive a valve. */
+  function profileProblem(p) {
+    const m = p.mechanics, n = m.outletCount, a = m.nominalOutletAnglesDeg, d = p.approach.perOutletDirection;
+    if (!Number.isInteger(n) || n < 2 || n > MAX_OUTLETS) return `Outlet count must be a whole number from 2 to ${MAX_OUTLETS}.`;
+    if (!Array.isArray(a) || a.length !== n) return `Nominal outlet angles must list ${n} angles, one per outlet.`;
+    if (a.some((x, i) => !isFinite(x) || (i && x <= a[i - 1]))) return 'Nominal outlet angles must increase from outlet 1 to the last outlet.';
+    if (!Array.isArray(d) || d.length !== n) return `Per-outlet approach direction must list ${n} entries, one per outlet.`;
+    const so = p.commissioning.spotCheckOutlet;
+    if (!Number.isInteger(so) || so < 1 || so > n) return `Visual spot-check outlet must be between 1 and ${n}.`;
+    return null;
+  }
+
   function seedProfiles() {
     const exp = JSON.parse(JSON.stringify(BASE_PROFILE));
     Object.assign(exp, { id: 'HY-RSV5-C@1.3.0-exp', version: '1.3.0-exp', status: 'experimental', createdAt: '2026-12-08T14:20:00Z',
       notes: 'Trial: shorter 75 µs approach and higher correction gain. Not approved.' });
     exp.approach.distanceUs = 75;
     exp.positioning.correctionGain = 0.9;
-    return [BASE_PROFILE, CURRENT_PROFILE, exp];
+    return [BASE_PROFILE, CURRENT_PROFILE, exp, THREE_PROFILE];
   }
   /* 1.4.0: tolerance from the port geometry, not the encoder's precision.
      CAD: rotor port Ø4.5 on PCD 28, stator slots 5.5 wide, swept ±7.5°
@@ -80,6 +107,7 @@
   CURRENT_PROFILE.positioning.toleranceDeg = 2.0;
   CURRENT_PROFILE.commissioning.verifyToleranceDeg = 2.0;
   const MIGRATED_1_4 = 'hy.bench.migrated.profile-1.4.0';
+  const MAX_OUTLETS = 8;    // firmware calibration record limit (VC_MAX_OUTLETS)
   function loadProfiles() {
     let p = store.get(STORE.profiles, null);
     if (!Array.isArray(p) || !p.length) { p = seedProfiles(); store.set(STORE.profiles, p); }
@@ -91,12 +119,16 @@
       if (active == null || active === BASE_PROFILE.id) store.set(STORE.activeProfile, CURRENT_PROFILE.id);
       store.set(MIGRATED_1_4, true);
     }
+    // Browsers seeded before outlet count was a product choice get the three-outlet profile once.
+    if (!p.some(x => x.id === THREE_PROFILE.id) && !store.get('hy.bench.migrated.profile-rsv3', false)) {
+      p.push(JSON.parse(JSON.stringify(THREE_PROFILE))); store.set(STORE.profiles, p); store.set('hy.bench.migrated.profile-rsv3', true);
+    }
     return p;
   }
 
   /* ---------------- Encoder frames ----------------
      The calibrated frame is 0° at the outlet 1 endpoint and increases toward
-     outlet 5, independent of encoder mounting offset, gear direction and the
+     the last outlet, independent of encoder mounting offset, gear direction and the
      0/360 wrap. It is computed from the raw reading only, so it survives
      power cycles (unlike the session-continuous unwrapped angle).          */
   function calAngle(rawDeg, cal) {
@@ -105,29 +137,44 @@
   }
   function logicalAngle(rawDeg, cal) {
     const c = calAngle(rawDeg, cal);
-    return c == null ? null : c * 240 / cal.spanDeg;
+    if (c == null) return null;
+    const t = cal.derivedTargets, a0 = t[0].logicalDeg, aN = t[t.length - 1].logicalDeg;
+    return a0 + c * (aN - a0) / cal.spanDeg;
+  }
+  /* Calibrations saved before outlet count was variable name the far endpoint
+     outlet5; current ones call it last and record which outlet it is. */
+  function normalizeCal(c) {
+    if (!c || !c.endpoints) return c;
+    if (c.endpoints.outlet5 && !c.endpoints.last) { c.endpoints.last = Object.assign({ outlet: 5 }, c.endpoints.outlet5); delete c.endpoints.outlet5; }
+    if (!c.outletCount) c.outletCount = c.derivedTargets.length;
+    return c;
   }
 
-  /* Build an assembly calibration from two saved endpoints. */
-  function buildCalibration(ep1, ep5, profile, serial) {
-    const signed = ep5.unwrapped - ep1.unwrapped;   // same-session continuous angle
+  /* Build an assembly calibration from the two saved endpoints: outlet 1 and
+     the last outlet. The others are placed by the design's angle table. */
+  function buildCalibration(ep1, epN, profile, serial) {
+    const bad = profileProblem(profile);
+    if (bad) throw new Error(`Design profile ${profile.id}: ${bad}`);
+    const signed = epN.unwrapped - ep1.unwrapped;   // same-session continuous angle
     const direction = Math.sign(signed) || 1;
     const spanDeg = Math.abs(signed);
     const n = profile.mechanics.outletCount;
+    const angles = profile.mechanics.nominalOutletAnglesDeg;
     const ov = profile.mechanics.overtravelUs;
-    const lo = Math.min(ep1.pwm, ep5.pwm), hi = Math.max(ep1.pwm, ep5.pwm);
+    const lo = Math.min(ep1.pwm, epN.pwm), hi = Math.max(ep1.pwm, epN.pwm);
     const cal = {
       schema: 'hy.assembly-calibration/1',
       serial,
       designId: profile.designId,
       designRevision: profile.revision,
       profileId: profile.id,
+      outletCount: n,
       createdAt: new Date().toISOString(),
       simulated: true,
       encoder: { direction, refRawDeg: +ep1.rawDeg.toFixed(3), refRawCount: ep1.raw },
       endpoints: {
         outlet1: { pwmUs: ep1.pwm, rawCount: ep1.raw, rawDeg: +ep1.rawDeg.toFixed(3), approach: ep1.approach },
-        outlet5: { pwmUs: ep5.pwm, rawCount: ep5.raw, rawDeg: +ep5.rawDeg.toFixed(3), approach: ep5.approach }
+        last: { outlet: n, pwmUs: epN.pwm, rawCount: epN.raw, rawDeg: +epN.rawDeg.toFixed(3), approach: epN.approach }
       },
       spanDeg: +spanDeg.toFixed(3),
       travel: {
@@ -140,14 +187,14 @@
       status: 'draft'
     };
     for (let k = 0; k < n; k++) {
-      const f = k / (n - 1);
+      const f = (angles[k] - angles[0]) / (angles[n - 1] - angles[0]);
       const tCal = spanDeg * f;
       cal.derivedTargets.push({
         outlet: k + 1,
-        logicalDeg: profile.mechanics.nominalOutletAnglesDeg[k],
+        logicalDeg: angles[k],
         targetCalDeg: +tCal.toFixed(3),
         targetRawCount: Math.round(mod(cal.encoder.refRawDeg + direction * tCal, 360) * 4096 / 360) % 4096,
-        pwmEstimateUs: Math.round(ep1.pwm + (ep5.pwm - ep1.pwm) * f)
+        pwmEstimateUs: Math.round(ep1.pwm + (epN.pwm - ep1.pwm) * f)
       });
     }
     return cal;
@@ -244,8 +291,8 @@
     async positionOutlet(k, cal, P, hooks, tok) {
       const sim = this.sim;
       const tgt = cal.derivedTargets[k - 1];
-      const ep1 = cal.endpoints.outlet1.pwmUs, ep5 = cal.endpoints.outlet5.pwmUs;
-      const usPerDeg = (ep5 - ep1) / cal.spanDeg;
+      const ep1 = cal.endpoints.outlet1.pwmUs, epN = cal.endpoints.last.pwmUs;
+      const usPerDeg = (epN - ep1) / cal.spanDeg;
       const learned = hooks.learnedPwm ? hooks.learnedPwm(k) : null;
       let pwm = learned != null ? learned : tgt.pwmEstimateUs;
       const dir = P.direction === 'profile' ? (P.perOutletDirection[k - 1] || 'auto') : P.direction;
@@ -301,13 +348,15 @@
   }
 
   /* Learned operational data: updated after every successful positioning. */
-  function emptyLearned(serial) {
+  const learnedSlot = o => ({ outlet: o, learnedPwmUs: null, samples: 0, successes: 0, faults: 0, meanAttempts: null, lastErrorDeg: null });
+  function emptyLearned(serial, n = 5) {
     return { schema: 'hy.learned-operational/1', serial, updatedAt: null, simulated: true,
-      outlets: [1, 2, 3, 4, 5].map(o => ({ outlet: o, learnedPwmUs: null, samples: 0, successes: 0, faults: 0, meanAttempts: null, lastErrorDeg: null })),
+      outlets: Array.from({ length: n }, (_, i) => learnedSlot(i + 1)),
       reliability: { moves: 0, successes: 0, faults: 0, firstTrySuccesses: 0 },
       correctionHistory: [] };
   }
   function learnFrom(L, res) {
+    while (L.outlets.length < res.outlet) L.outlets.push(learnedSlot(L.outlets.length + 1));
     const o = L.outlets[res.outlet - 1];
     L.reliability.moves++;
     if (res.result === 'ok') {
@@ -325,6 +374,6 @@
     return L;
   }
 
-  global.HYCore = { STORE, store, BASE_PROFILE, CURRENT_PROFILE, loadProfiles, seedProfiles, calAngle, logicalAngle, buildCalibration, stats,
+  global.HYCore = { STORE, store, BASE_PROFILE, CURRENT_PROFILE, THREE_PROFILE, MAX_OUTLETS, loadProfiles, seedProfiles, profileProblem, normalizeCal, calAngle, logicalAngle, buildCalibration, stats,
     Controller, Cancelled, Fault, paramsFromProfile, emptyLearned, learnFrom };
 })(window);

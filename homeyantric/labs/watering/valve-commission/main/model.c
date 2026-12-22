@@ -6,8 +6,10 @@
 #include <limits.h>
 #include "model.h"
 
-// Five equally spaced ports. Accept current 1:1 and 28:20 drives, with
-// commissioning margin; reject a near-zero or incorrectly wrapped sweep.
+// Outlet 1 to the last outlet spans 240 logical degrees on the current
+// selectors (five ports 0/60/120/180/240, three ports 0/120/240). Accept the
+// 1:1 and 28:20 drives, with commissioning margin; reject a near-zero or
+// incorrectly wrapped sweep.
 bool vc_span(mark_t a, mark_t b)
 {
     double travel = fabs((double)(b.counts-a.counts))*360/4096;
@@ -35,50 +37,83 @@ uint32_t vc_crc32(const void *data, size_t len)
     while (len--) { c^=*p++; for (int k=0;k<8;++k) c=(c>>1)^(0xEDB88320u&-(c&1u)); }
     return ~c;
 }
+// Reads up to max integers separated by single or repeated spaces; returns
+// the count, or -1 on anything that is not an integer list.
+static int read_ints(const char *p, long long *v, int max)
+{
+    int n=0;
+    for (;;) {
+        while (*p==' ') ++p;
+        if (!*p) return n;
+        if (n==max || !(*p=='-' || (*p>='0' && *p<='9'))) return -1;
+        char *end; errno=0; v[n]=strtoll(p,&end,10);
+        if (errno || end==p || (*end && *end!=' ')) return -1;
+        ++n; p=end;
+    }
+}
+static bool fits32(long long x) { return x>=INT32_MIN && x<=INT32_MAX; }
 bool vc_cal_parse(const char *text, vc_cal_t *out)
 {
-    long long v[VC_CAL_FIELDS]; const char *p=text;
-    for (int i=0;i<VC_CAL_FIELDS;++i) {
-        while (*p==' ') ++p;
-        if (!*p || !(*p=='-' || (*p>='0' && *p<='9'))) return false;
-        char *end; errno=0; v[i]=strtoll(p,&end,10);
-        if (errno || end==p || (*end && *end!=' ')) return false;
-        p=end;
+    long long v[13+VC_MAX_OUTLETS]; int n=read_ints(text,v,13+VC_MAX_OUTLETS);
+    if (n<1) return false;
+    for (int i=0;i<n-1;++i) if (!fits32(v[i])) return false;
+    if (v[n-1]<0 || v[n-1]>UINT32_MAX) return false;
+    vc_cal_t c={0};
+    if (v[0]==1) {                                      // version 1: five outlets
+        if (n!=VC_CAL_V1_FIELDS) return false;
+        c=(vc_cal_t){2,(int32_t)v[1],5,(int32_t)v[2],(int32_t)v[3],(int32_t)v[4],(int32_t)v[5],(int32_t)v[6],
+            (int32_t)v[7],(int32_t)v[8],(int32_t)v[9],(int32_t)v[10],{0},(uint32_t)v[16]};
+        for (int i=0;i<5;++i) c.verified[i]=(int32_t)v[11+i];
+    } else {
+        if (n<3 || v[2]<2 || v[2]>VC_MAX_OUTLETS || n!=13+v[2]) return false;
+        c=(vc_cal_t){(int32_t)v[0],(int32_t)v[1],(int32_t)v[2],(int32_t)v[3],(int32_t)v[4],(int32_t)v[5],(int32_t)v[6],
+            (int32_t)v[7],(int32_t)v[8],(int32_t)v[9],(int32_t)v[10],(int32_t)v[11],{0},(uint32_t)v[n-1]};
+        for (int i=0;i<c.outlets;++i) c.verified[i]=(int32_t)v[12+i];
     }
-    while (*p==' ') ++p;
-    if (*p) return false;
-    for (int i=0;i<VC_CAL_FIELDS-1;++i) if (v[i]<INT32_MIN || v[i]>INT32_MAX) return false;
-    if (v[16]<0 || v[16]>UINT32_MAX) return false;
-    vc_cal_t c={(int32_t)v[0],(int32_t)v[1],(int32_t)v[2],(int32_t)v[3],(int32_t)v[4],(int32_t)v[5],(int32_t)v[6],
-        (int32_t)v[7],(int32_t)v[8],(int32_t)v[9],(int32_t)v[10],
-        {(int32_t)v[11],(int32_t)v[12],(int32_t)v[13],(int32_t)v[14],(int32_t)v[15]},(uint32_t)v[16]};
     *out=c;
     return true;
 }
 bool vc_cal_valid(const vc_cal_t *c)
 {
     if (c->version!=VC_CAL_VERSION || c->status<0 || c->status>3) return false;
-    if (!vc_width_ok(c->ep1_us) || !vc_width_ok(c->ep5_us)) return false;
-    if (c->ep1_raw<0 || c->ep1_raw>4095 || c->ep5_raw<0 || c->ep5_raw>4095) return false;
-    if (c->ep1_appr<0 || c->ep1_appr>2 || c->ep5_appr<0 || c->ep5_appr>2) return false;
-    if (!vc_span((mark_t){c->ep1_us,0},(mark_t){c->ep5_us,c->span_counts})) return false;
+    if (c->outlets<2 || c->outlets>VC_MAX_OUTLETS) return false;
+    if (!vc_width_ok(c->ep1_us) || !vc_width_ok(c->epn_us)) return false;
+    if (c->ep1_raw<0 || c->ep1_raw>4095 || c->epn_raw<0 || c->epn_raw>4095) return false;
+    if (c->ep1_appr<0 || c->ep1_appr>2 || c->epn_appr<0 || c->epn_appr>2) return false;
+    if (!vc_span((mark_t){c->ep1_us,0},(mark_t){c->epn_us,c->span_counts})) return false;
     // Both endpoints were read in one continuous session.
-    if ((((c->ep1_raw+c->span_counts)%4096)+4096)%4096!=c->ep5_raw) return false;
-    int lo=c->ep1_us<c->ep5_us?c->ep1_us:c->ep5_us, hi=c->ep1_us<c->ep5_us?c->ep5_us:c->ep1_us;
+    if ((((c->ep1_raw+c->span_counts)%4096)+4096)%4096!=c->epn_raw) return false;
+    int lo=c->ep1_us<c->epn_us?c->ep1_us:c->epn_us, hi=c->ep1_us<c->epn_us?c->epn_us:c->ep1_us;
     if (!vc_width_ok(c->travel_min) || !vc_width_ok(c->travel_max) || c->travel_min>lo || c->travel_max<hi) return false;
-    for (int i=0;i<5;++i) if (c->verified[i] && (c->verified[i]<c->travel_min || c->verified[i]>c->travel_max)) return false;
+    for (int i=0;i<VC_MAX_OUTLETS;++i) {
+        if (i>=c->outlets) { if (c->verified[i]) return false; continue; }   // unused slots stay zero
+        if (c->verified[i] && (c->verified[i]<c->travel_min || c->verified[i]>c->travel_max)) return false;
+    }
     return true;
 }
 int vc_cal_format(const vc_cal_t *c, char *dst, size_t n)
 {
-    return snprintf(dst,n,"%ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %lu",
-        (long)c->version,(long)c->status,(long)c->ep1_us,(long)c->ep1_raw,(long)c->ep1_appr,(long)c->ep5_us,
-        (long)c->ep5_raw,(long)c->ep5_appr,(long)c->span_counts,(long)c->travel_min,(long)c->travel_max,
-        (long)c->verified[0],(long)c->verified[1],(long)c->verified[2],(long)c->verified[3],(long)c->verified[4],
-        (unsigned long)c->saved_unix);
+    int k=snprintf(dst,n,"%ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld",
+        (long)c->version,(long)c->status,(long)c->outlets,(long)c->ep1_us,(long)c->ep1_raw,(long)c->ep1_appr,
+        (long)c->epn_us,(long)c->epn_raw,(long)c->epn_appr,(long)c->span_counts,(long)c->travel_min,(long)c->travel_max);
+    for (int i=0;i<c->outlets && i<VC_MAX_OUTLETS && k>=0 && (size_t)k<n;++i)
+        k+=snprintf(dst+k,n-k," %ld",(long)c->verified[i]);
+    if (k>=0 && (size_t)k<n) k+=snprintf(dst+k,n-k," %lu",(unsigned long)c->saved_unix);
+    return k;
 }
 void vc_cal_seal(vc_cal_record_t *r) { r->crc=vc_crc32(&r->cal,sizeof r->cal); }
 bool vc_cal_intact(const vc_cal_record_t *r) { return r->crc==vc_crc32(&r->cal,sizeof r->cal) && vc_cal_valid(&r->cal); }
+bool vc_cal_from_v1(const vc_cal_v1_record_t *r, vc_cal_t *out)
+{
+    const vc_cal_v1_t *o=&r->cal;
+    if (r->crc!=vc_crc32(o,sizeof *o) || o->version!=1) return false;
+    vc_cal_t c={2,o->status,5,o->ep1_us,o->ep1_raw,o->ep1_appr,o->ep5_us,o->ep5_raw,o->ep5_appr,
+        o->span_counts,o->travel_min,o->travel_max,{0},o->saved_unix};
+    for (int i=0;i<5;++i) c.verified[i]=o->verified[i];
+    if (!vc_cal_valid(&c)) return false;
+    *out=c;
+    return true;
+}
 
 const char *vc_pump_start(vc_pump_t *p, int mode, int hz, int ms, int64_t now, bool servo_active)
 {

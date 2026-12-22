@@ -244,14 +244,16 @@
     }
 
     /* ---------- calibration in controller memory (NVS) ----------
-       Record: 17 integers (see VC1 README) plus the firmware's CRC. */
+       Record: integers (version 2: 13 + outlet count; version 1 firmware:
+       17, five outlets; see the valve-commission README) plus the CRC. */
     _parseCal(text) {
       if (!text) return { state: 'NO_REPLY' };
       const f = text.split(' ');
       if (f.length === 1) return { state: f[0] };                 // NONE | CORRUPT | STORE_UNAVAILABLE
-      const v = f.slice(0, 17).map(Number);
-      if (f.length !== 18 || !v.every(Number.isSafeInteger)) return { state: 'MALFORMED' };
-      return { state: 'OK', fields: v, crc: f[17] };
+      const v = f.slice(0, -1).map(Number);
+      const want = v[0] === 1 ? 17 : v[0] === 2 ? 13 + v[2] : NaN;
+      if (v.length !== want || !v.every(Number.isSafeInteger)) return { state: 'MALFORMED' };
+      return { state: 'OK', fields: v, crc: f[f.length - 1] };
     }
     async calGet() {
       this.calLine = null;

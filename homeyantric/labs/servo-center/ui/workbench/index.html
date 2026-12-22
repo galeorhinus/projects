@@ -51,8 +51,10 @@
     <div class="cmain">
       <!-- Step 1 -->
       <div class="panel step" data-step="1">
+        <h2>Which valve?</h2>
+        <div class="row gap wrap"><span id="c1Outlets" class="row gap"></span><small class="muted" id="c1Prof"></small></div>
         <h2>Initialize the servo</h2>
-        <p>The servo is driven to its nominal midpoint of <b class="num">1500 µs</b>. With the servo held there, fit the indexed horn adapter so its index tooth faces the cable exit of the servo body, as drawn. The selector rotor should then point between outlets 3 and 4.</p>
+        <p>The servo is driven to its nominal midpoint of <b class="num">1500 µs</b>. With the servo held there, fit the indexed horn adapter so its index tooth faces the cable exit of the servo body, as drawn. The selector rotor should then point <span id="c1Point">between outlets 3 and 4</span>.</p>
         <div class="horn-fig">
           <svg viewBox="0 0 340 170" role="img" aria-label="Horn adapter orientation: index tooth toward the servo cable exit">
             <rect x="40" y="35" width="150" height="100" rx="6" class="f-body"/>
@@ -84,7 +86,7 @@
         <p id="c2Hint">Adjust until the rotor port lines up with <b>outlet 1</b> when you look at the valve, then save the position.</p>
         <div class="ep-tabs" id="c2Tabs">
           <button data-ep="1" class="on"><b>Outlet 1</b><span id="c2s1">Not saved</span></button>
-          <button data-ep="5"><b>Outlet 5</b><span id="c2s5">Not saved</span></button>
+          <button data-ep="5" id="c2TabL"><b>Outlet 5</b><span id="c2sL">Not saved</span></button>
         </div>
         <div class="readouts r3">
           <div><small>PWM command</small><b class="k-cmd big" id="c2Pwm">—</b></div>
@@ -145,7 +147,7 @@
 
     <aside class="panel cside">
       <h3>Rotary selector</h3>
-      <svg id="selector" viewBox="-110 -110 220 220" role="img" aria-label="Rotary selector with five outlets"></svg>
+      <svg id="selector" viewBox="-110 -110 220 220" role="img" aria-label="Rotary selector"></svg>
       <div class="sel-legend">
         <span><i class="lg rotor"></i>Rotor, simulated view</span>
         <span><i class="lg enc"></i>Encoder-indicated</span>
@@ -390,7 +392,7 @@
         <label class="fld"><small>Allowed drift</small><span class="inp"><input class="k-edit num" id="dsTol" type="number" min="0.1" max="10" step="0.1" value="1.0"><span class="unit">°</span></span></label>
       </div>
       <label class="chk" data-pump="tone"><input type="checkbox" id="dsPitch" checked> Different pitch per outlet (tone output only)</label>
-      <div class="row gap wrap"><button class="btn primary" id="dsRun">Dose one outlet</button><button class="btn" id="dsCycle">Dry-run cycle, outlets 1 to 5</button><button class="btn" id="dsCancel" disabled>Cancel</button><span class="inline-msg" id="dsMsg"></span></div>
+      <div class="row gap wrap"><button class="btn primary" id="dsRun">Dose one outlet</button><button class="btn" id="dsCycle">Dry-run cycle, all outlets</button><button class="btn" id="dsCancel" disabled>Cancel</button><span class="inline-msg" id="dsMsg"></span></div>
       <p class="muted small">Uses the output and tone set in Pump channel. Each dose seats the outlet by encoder, turns the servo pulse off, waits, runs the pump for the dose time and compares the encoder before and after. Needs a commissioned assembly.</p></div>
     <div class="panel span2"><h3>Dose results <span class="muted">encoder drift while pumping with the servo off</span></h3>
       <div class="scroll"><table class="t" id="dsTable"></table></div>

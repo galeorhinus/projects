@@ -47,7 +47,7 @@
     view: 'commission'
   };
   function loadModeState() {
-    S.cal = C.store.get(C.STORE.assembly, null);
+    S.cal = C.normalizeCal(C.store.get(C.STORE.assembly, null));
     S.learned = C.store.get(C.STORE.learned, null) || C.emptyLearned(SERIAL);
     S.learned.simulated = mode !== 'usb';
     S.experiments = C.store.get(C.STORE.experiments, []);
@@ -60,27 +60,44 @@
   /* ---- Assembly calibration <-> controller memory (VC1 NVS record) ---- */
   const APPR = { direct: 0, lower: 1, higher: 2 }, APPR_N = ['direct', 'lower', 'higher'];
   const CSTAT = { draft: 0, commissioned: 1, exception: 2, bench: 3 }, CSTAT_N = ['draft', 'commissioned', 'exception', 'bench'];
+  /* Version 2 record: 2 status outlets ep1(us raw appr) epN(us raw appr) span
+     travel_min travel_max verified1..N saved. Version 1 firmware takes only
+     five outlets and has no outlet field (17 integers). */
   function calToRecord(c) {
-    const e1 = c.endpoints.outlet1, e5 = c.endpoints.outlet5;
-    const ver = [1, 2, 3, 4, 5].map(k => { const v = c.verification && c.verification.outlets && c.verification.outlets[k - 1]; return v && v.result === 'ok' ? v.finalPwmUs : 0; });
-    return [1, CSTAT[c.status] ?? 0, e1.pwmUs, e1.rawCount, APPR[e1.approach] ?? 0, e5.pwmUs, e5.rawCount, APPR[e5.approach] ?? 0,
+    const n = c.derivedTargets.length, e1 = c.endpoints.outlet1, eN = c.endpoints.last;
+    const ver = Array.from({ length: n }, (_, i) => { const v = c.verification && c.verification.outlets && c.verification.outlets[i]; return v && v.result === 'ok' ? v.finalPwmUs : 0; });
+    return [2, CSTAT[c.status] ?? 0, n, e1.pwmUs, e1.rawCount, APPR[e1.approach] ?? 0, eN.pwmUs, eN.rawCount, APPR[eN.approach] ?? 0,
       c.encoder.direction * Math.round(c.spanDeg * 4096 / 360), c.travel.minPwmUs, c.travel.maxPwmUs, ...ver,
       Math.floor(Date.parse(c.savedAt || c.createdAt || new Date().toISOString()) / 1000)];
   }
+  const toV1 = r => r[2] === 5 ? [1, r[1], ...r.slice(3)] : null;
+  const fromV1 = f => [2, f[1], 5, ...f.slice(2)];
+  /* The profile for a controller's outlet count: the active one if it matches,
+     else the newest approved profile with that count. */
+  function profileFor(n) {
+    const a = profile();
+    if (a.mechanics.outletCount === n) return a;
+    const m = S.profiles.filter(p => p.mechanics.outletCount === n);
+    return m.filter(p => p.status === 'approved').pop() || m.pop() || null;
+  }
   function recordToCal(f) {
-    const [, st, u1, r1, a1, u5, r5, a5, span, tmin, tmax, v1, v2, v3, v4, v5, saved] = f;
+    if (f[0] === 1) f = fromV1(f);
+    const [, st, n, u1, r1, a1, uN, rN, aN, span, tmin, tmax] = f, ver = f.slice(12, 12 + n), saved = f[12 + n];
+    const prof = profileFor(n);
+    if (!prof) throw new Error(`The controller holds a ${n}-outlet calibration, and this browser has no ${n}-outlet design profile.`);
+    if (prof.id !== S.activeId) { S.activeId = prof.id; saveAll(); }
     const ep1 = { pwm: u1, raw: r1, rawDeg: r1 * 360 / 4096, unwrapped: r1 * 360 / 4096, approach: APPR_N[a1] };
-    const ep5 = { pwm: u5, raw: r5, rawDeg: r5 * 360 / 4096, unwrapped: (r1 + span) * 360 / 4096, approach: APPR_N[a5] };
-    const c = C.buildCalibration(ep1, ep5, profile(), SERIAL);
+    const epN = { pwm: uN, raw: rN, rawDeg: rN * 360 / 4096, unwrapped: (r1 + span) * 360 / 4096, approach: APPR_N[aN] };
+    const c = C.buildCalibration(ep1, epN, prof, SERIAL);
     const at = new Date(saved * 1000).toISOString();
     c.simulated = false; c.source = 'controller'; c.status = CSTAT_N[st]; c.savedAt = at;
     c.travel = { minPwmUs: tmin, maxPwmUs: tmax, verified: c.status === 'commissioned' };
-    const ver = [v1, v2, v3, v4, v5];
     c.verification = ver.some(Boolean) ? { at, result: c.status === 'commissioned' ? 'pass' : 'fail', restoredFromController: true, visualCheck: null,
       outlets: ver.map((us, i) => ({ outlet: i + 1, result: us ? 'ok' : 'unknown', finalPwmUs: us || null })) } : null;
     return c;
   }
-  const sameRecord = (a, b) => a.slice(0, 16).join(' ') === b.slice(0, 16).join(' ');
+  // Same calibration, ignoring the save time (last field) and the record version.
+  const sameRecord = (a, b) => { const x = a[0] === 1 ? fromV1(a) : a, y = b[0] === 1 ? fromV1(b) : b; return x.slice(0, -1).join(' ') === y.slice(0, -1).join(' '); };
   let calNote = '';
   async function syncFromController() {
     const r = await USBHW.calGet();
@@ -89,7 +106,9 @@
       if (mine && sameRecord(mine, r.fields)) calNote = 'Controller memory and this browser hold the same calibration.';
       else {
         if (S.cal) C.store.set(C.STORE.assembly + '.browserBackup', S.cal);
-        S.cal = recordToCal(r.fields); C.store.set(C.STORE.assembly, S.cal); S.learned = C.emptyLearned(SERIAL); S.learned.simulated = false; saveAll();
+        let loaded;
+        try { loaded = recordToCal(r.fields); } catch (e) { calNote = e.message; renderAll(); return r; }
+        S.cal = loaded; C.store.set(C.STORE.assembly, S.cal); S.learned = C.emptyLearned(SERIAL, S.cal.outletCount); S.learned.simulated = false; saveAll();
         calNote = mine ? 'Loaded the calibration from controller memory. It differed from this browser\'s copy, which is kept as a backup.' : 'Loaded the calibration from controller memory.';
       }
     } else if (r.state === 'NONE') calNote = S.cal ? 'The controller has no stored calibration. Use Write to controller to store this browser\'s copy.' : 'No calibration on the controller. Run Product commissioning.';
@@ -100,7 +119,11 @@
   }
   async function writeToController(c) {
     sim.disablePwm('saving calibration');      // the firmware refuses flash writes while driving
-    const res = await USBHW.calSave(calToRecord(c));
+    const rec = calToRecord(c);
+    let res = await USBHW.calSave(rec);
+    // Firmware from before outlet count was stored accepts only the 17-integer five-outlet form.
+    if (!res.ok && res.ack === 'INVALID_CAL' && toV1(rec)) res = await USBHW.calSave(toV1(rec));
+    else if (!res.ok && res.ack === 'INVALID_CAL') { calNote = `This controller's firmware stores only five-outlet calibrations. Flash the VC3 build that stores the outlet count, then save again.`; return res; }
     calNote = res.ok ? `Stored in controller memory and confirmed by read-back (CRC ${res.back.crc}).` : `Controller did not store the calibration (${res.ack}${res.back.state !== 'OK' ? ', read-back ' + res.back.state : ', read-back differs'}).`;
     return res;
   }
@@ -117,8 +140,11 @@
   const liveCal = () => (S.view === 'commission' && CS.draft) || S.cal;
 
   /* PWM estimate for an outlet: learned → verified at commissioning → linear from endpoints. */
+  /* Outlets of the valve in use: the calibration's if there is one, else the active profile's. */
+  const nOut = (cal = S.cal) => cal ? cal.derivedTargets.length : profile().mechanics.outletCount;
+  const outlets = (cal = S.cal) => Array.from({ length: nOut(cal) }, (_, i) => i + 1);
   function pwmFor(k, cal = S.cal, useLearned = true) {
-    if (!cal) return [650, 1088, 1525, 1963, 2400][k - 1];
+    if (!cal) { const a = profile().mechanics.nominalOutletAnglesDeg; return Math.round(650 + 1750 * (a[k - 1] - a[0]) / (a[a.length - 1] - a[0])); }
     const l = S.learned.outlets[k - 1];
     if (useLearned && l && l.learnedPwmUs != null) return l.learnedPwmUs;
     const v = cal.verification && cal.verification.outlets && cal.verification.outlets[k - 1];
@@ -262,7 +288,7 @@
   }
 
   /* ============================ 1. PRODUCT COMMISSIONING ============================ */
-  const CS = { step: 1, cur: 1, ep: { 1: null, 5: null }, draft: null, verify: [], spot: null, done: { 1: false, 2: false, 3: false }, result: null, t0: null, lastKind: 'direct', saved: false };
+  const CS = { step: 1, cur: 1, ep: {}, draft: null, verify: [], spot: null, done: { 1: false, 2: false, 3: false }, result: null, t0: null, lastKind: 'direct', saved: false };
   function setStep(n) {
     const entering = CS.step !== n;
     CS.step = n;
@@ -274,6 +300,7 @@
       li.classList.toggle('fail', s === 3 && CS.result === 'fail' && n !== 3);
       li.style.cursor = CS.done[s] || s < n ? 'pointer' : 'default';
     });
+    renderValveChoice();
     if (n === 2) selectEndpoint(CS.cur, entering && !S.busy);
     if (n === 3) renderVerify();
     if (n === 4) renderSummary();
@@ -281,7 +308,32 @@
   }
   $$('#stepper li').forEach(li => li.onclick = () => { const s = +li.dataset.step; if ((CS.done[s] || s < CS.step) && !S.busy) setStep(s); });
 
-  // Step 1
+  // Step 1: which valve (outlet count), then horn indexing
+  const lastOutlet = () => profile().mechanics.outletCount;
+  function renderValveChoice() {
+    const ap = S.profiles.filter(p => p.status === 'approved' && !C.profileProblem(p));
+    const counts = [...new Set(ap.map(p => p.mechanics.outletCount))].sort((a, b) => a - b);
+    const cur = profile();
+    $('c1Outlets').innerHTML = counts.map(n => `<button class="btn ${cur.mechanics.outletCount === n ? 'primary' : ''}" data-n="${n}">${n} outlets</button>`).join('');
+    $$('#c1Outlets button').forEach(b => b.onclick = () => chooseOutlets(+b.dataset.n));
+    $('c1Prof').textContent = `Design profile ${cur.id}${cur.status === 'approved' ? '' : ' (experimental)'}, outlets at ${cur.mechanics.nominalOutletAnglesDeg.join(', ')}°`;
+    // 1500 µs sits between the 120° and 180° positions on the 240° selectors.
+    const a = cur.mechanics.nominalOutletAnglesDeg, lo = a.filter(x => x <= 150).length, hi = lo + 1;
+    $('c1Point').textContent = hi <= a.length ? `between outlets ${lo} and ${hi}` : `near outlet ${lo}`;
+    const N = lastOutlet(), tab = $('c2TabL');
+    if (+tab.dataset.ep !== N) { tab.dataset.ep = N; tab.querySelector('b').textContent = 'Outlet ' + N; if (CS.cur !== 1) CS.cur = N; }
+  }
+  function chooseOutlets(n) {
+    if (S.busy) return;
+    if (profile().mechanics.outletCount === n) return;
+    const p = S.profiles.filter(x => x.mechanics.outletCount === n && x.status === 'approved' && !C.profileProblem(x)).pop();
+    if (!p) return;
+    const started = Object.keys(CS.ep).some(k => CS.ep[k]) || CS.draft;
+    S.activeId = p.id; saveAll();
+    if (started) resetCommissioning();
+    renderValveChoice(); drawSelector(); syncOutletLists();
+    msg('c1Msg', `${n}-outlet valve selected (${p.id}).${started ? ' Saved endpoints were cleared.' : ''}`, 'ok');
+  }
   $('c1Mid').onclick = () => runTask('initialize', 'c1Msg', async tok => {
     if (!CS.t0) CS.t0 = Date.now();
     msg('c1Msg', 'Moving to 1500 µs…');
@@ -301,7 +353,7 @@
     $('c2Hint').innerHTML = `Adjust until the rotor port lines up with <b>outlet ${k}</b> when you look at the valve, then save the position.`;
     $('c2Save').textContent = `Save outlet ${k} position`;
     const p = profile();
-    $('c2StdTxt').textContent = `${p.approach.distanceUs} µs from ${p.approach.perOutletDirection[k - 1]} PWM`;
+    $('c2StdTxt').textContent = `${p.approach.distanceUs} µs from ${p.approach.perOutletDirection[k - 1] || 'auto'} PWM`;
     drawSelector();
     if (move && sim.connected) {
       const target = CS.ep[k] ? CS.ep[k].pwm : (k === 1 ? 650 : 2400);
@@ -331,22 +383,23 @@
     if (S.busy) { msg('c2Msg', 'Wait for the movement to settle.', 'warn'); return; }
     const e = sim.readEncoder(true);
     CS.ep[CS.cur] = { pwm: sim.pwm, raw: e.raw, rawDeg: e.rawDeg, unwrapped: e.unwrapped, approach: CS.lastKind };
-    $('c2s' + CS.cur).textContent = `${us(sim.pwm)} · ${deg(e.rawDeg)} raw`;
+    $(CS.cur === 1 ? 'c2s1' : 'c2sL').textContent = `${us(sim.pwm)} · ${deg(e.rawDeg)} raw`;
+    const N = lastOutlet();
     $$('#c2Tabs button')[CS.cur === 1 ? 0 : 1].classList.add('saved');
     msg('c2Msg', `Outlet ${CS.cur} saved at ${us(sim.pwm)}.`, 'ok');
-    if (CS.ep[1] && CS.ep[5]) buildDraft();
-    else selectEndpoint(CS.cur === 1 ? 5 : 1);
+    if (CS.ep[1] && CS.ep[N]) buildDraft();
+    else selectEndpoint(CS.cur === 1 ? N : 1);
   };
   function buildDraft() {
     const p = profile();
-    CS.draft = C.buildCalibration(CS.ep[1], CS.ep[5], p, SERIAL); CS.draft.simulated = !sim.hw;
+    CS.draft = C.buildCalibration(CS.ep[1], CS.ep[lastOutlet()], p, SERIAL); CS.draft.simulated = !sim.hw;
     CS.verify = []; CS.result = null; CS.done[3] = false;
     const d = CS.draft;
     const spanErr = d.spanDeg - p.commissioning.expectedSpanDeg;
     const spanOk = Math.abs(spanErr) <= p.commissioning.spanToleranceDeg;
     $('c2Derived').hidden = false;
     $('c2Table').innerHTML = `<thead><tr><th>Outlet</th><th class="n">Logical</th><th class="n">Target encoder</th><th class="n">Raw count</th><th class="n">PWM estimate</th></tr></thead><tbody>` +
-      d.derivedTargets.map(t => `<tr><td>${t.outlet}${t.outlet === 1 || t.outlet === 5 ? ' <span class="muted">saved</span>' : ''}</td><td class="n">${deg(t.logicalDeg, 0)}</td><td class="n k-calc">${deg(t.targetCalDeg)}</td><td class="n k-calc">${t.targetRawCount}</td><td class="n k-calc">${us(t.pwmEstimateUs)}</td></tr>`).join('') +
+      d.derivedTargets.map(t => `<tr><td>${t.outlet}${t.outlet === 1 || t.outlet === d.derivedTargets.length ? ' <span class="muted">saved</span>' : ''}</td><td class="n">${deg(t.logicalDeg, 0)}</td><td class="n k-calc">${deg(t.targetCalDeg)}</td><td class="n k-calc">${t.targetRawCount}</td><td class="n k-calc">${us(t.pwmEstimateUs)}</td></tr>`).join('') +
       `</tbody><tfoot><tr><td colspan="5" class="${spanOk ? '' : 'bad'}">Measured span ${deg(d.spanDeg)} (design ${deg(p.commissioning.expectedSpanDeg, 0)}, ${sgn(spanErr)}°). Encoder turns ${d.encoder.direction < 0 ? 'opposite to' : 'with'} the horn. Verified travel ${d.travel.minPwmUs}–${d.travel.maxPwmUs} µs.${spanOk ? '' : ' Span is outside tolerance: check the endpoints.'}</td></tr></tfoot>`;
     CS.done[2] = true;
     $('c2Derived').insertAdjacentHTML('beforeend', $('c2Next') ? '' : '<div class="row"><button class="btn primary" id="c2Next">Continue to verification</button></div>');
@@ -382,10 +435,11 @@
     d.verification = { at: new Date().toISOString(), result: okAll ? 'pass' : 'fail', toleranceDeg: P.toleranceDeg,
       outlets: CS.verify.map(v => ({ outlet: v.outlet, result: v.result, code: v.code, finalPwmUs: v.finalPwm, measuredCalDeg: +v.measCalDeg.toFixed(3), errorDeg: +v.finalErrDeg.toFixed(3), attempts: v.attempts })), visualCheck: null };
     const n = CS.verify.filter(v => v.result === 'ok').length;
-    msg('c3Msg', okAll ? 'All five outlets verified by encoder.' : `${n} of 5 outlets verified. The assembly will be flagged as an exception.`, okAll ? 'ok' : 'bad');
+    const tot = CS.verify.length;
+    msg('c3Msg', okAll ? `All ${tot} outlets verified by encoder.` : `${n} of ${tot} outlets verified. The assembly will be flagged as an exception.`, okAll ? 'ok' : 'bad');
     // Visual spot check (distinct from encoder verification)
     const so = p.commissioning.spotCheckOutlet;
-    if (CS.verify[so - 1].result === 'ok') {
+    if (CS.verify[so - 1] && CS.verify[so - 1].result === 'ok') {
       const P2 = { ...P }; await ctl.positionOutlet(so, d, P2, { learnedPwm: () => CS.verify[so - 1].finalPwm }, tok);
       $('c3SpotTxt').innerHTML = `Outlet ${so} is selected. Look at the valve: is the rotor port aligned with outlet ${so}?`;
       $('c3Spot').hidden = false; msg('c3SpotMsg', '');
@@ -423,8 +477,9 @@
       <div class="summary">
         <div><small>Controller</small><b>${SERIAL}</b></div>
         <div><small>Design profile</small><b>${esc(d.profileId)}</b></div>
+        <div><small>Outlets</small><b>${d.derivedTargets.length}</b></div>
         <div><small>Outlet 1 endpoint</small><b class="k-cmd">${us(d.endpoints.outlet1.pwmUs)}</b></div>
-        <div><small>Outlet 5 endpoint</small><b class="k-cmd">${us(d.endpoints.outlet5.pwmUs)}</b></div>
+        <div><small>Outlet ${d.endpoints.last.outlet} endpoint</small><b class="k-cmd">${us(d.endpoints.last.pwmUs)}</b></div>
         <div><small>Encoder span</small><b class="k-meas">${deg(d.spanDeg)}</b></div>
         <div><small>Verified travel</small><b>${d.travel.minPwmUs}–${d.travel.maxPwmUs} µs</b></div>
         <div><small>Outlets verified</small><b class="${v.every(x => x.result === 'ok') ? '' : 'k-cmd'}">${v.filter(x => x.result === 'ok').length} of ${d.derivedTargets.length}</b></div>
@@ -445,17 +500,17 @@
       if (S.busy) { msg('c4Msg', 'Wait for the running task to finish.', 'warn'); return; }
       $('c4Save').disabled = true; msg('c4Msg', 'Writing to controller memory…');
       const res = await writeToController(d);
-      S.cal = d; C.store.set(C.STORE.assembly, d); S.learned = C.emptyLearned(SERIAL); S.learned.simulated = false; saveAll();
+      S.cal = d; C.store.set(C.STORE.assembly, d); S.learned = C.emptyLearned(SERIAL, d.outletCount); S.learned.simulated = false; saveAll();
       CS.saved = res.ok; $('c4Save').disabled = res.ok;
       msg('c4Msg', res.ok ? (d.status === 'commissioned' ? 'Saved to controller memory (confirmed by read-back) and to this browser.' : 'Exception record saved to controller memory and this browser. The controller is not released for operation.') : calNote + ' Kept in this browser; try again.', res.ok ? (d.status === 'commissioned' ? 'ok' : 'warn') : 'bad');
       return;
     }
     if (!sim.hw) {
-      sim.log('tx', `CAL SAVE ${JSON.stringify({ ep1: d.endpoints.outlet1.pwmUs, ep5: d.endpoints.outlet5.pwmUs, ref: d.encoder.refRawCount, dir: d.encoder.direction, status: d.status })}`);
+      sim.log('tx', `CAL SAVE ${JSON.stringify({ outlets: d.outletCount, ep1: d.endpoints.outlet1.pwmUs, epN: d.endpoints.last.pwmUs, ref: d.encoder.refRawCount, dir: d.encoder.direction, status: d.status })}`);
       sim.log('rx', 'OK NVS WRITE cal.v1 CRC=' + (Math.random() * 0xffff | 0).toString(16).toUpperCase().padStart(4, '0'));
     }
     S.cal = d; C.store.set(C.STORE.assembly, d);
-    S.learned = C.emptyLearned(SERIAL); saveAll();
+    S.learned = C.emptyLearned(SERIAL, d.outletCount); saveAll();
     CS.saved = true; $('c4Save').disabled = true;
     msg('c4Msg', d.status === 'commissioned' ? (sim.hw ? 'Saved to this browser. VC1 keeps no calibration on the controller; export the JSON from Diagnostics to keep a record.' : 'Saved to controller memory (simulated NVS) and browser storage.') : 'Exception record saved. The controller is not released for operation.', d.status === 'commissioned' ? 'ok' : 'warn');
   };
@@ -465,21 +520,25 @@
     location.hash = 'lab'; setLab('algo');
     if (bad) $('dOutlet').value = bad.outlet;
   };
-  $('c4Restart').onclick = () => {
-    Object.assign(CS, { step: 1, cur: 1, ep: { 1: null, 5: null }, draft: null, verify: [], spot: null, done: {}, result: null, t0: null, saved: false });
-    $$('#c2Tabs button').forEach(b => b.classList.remove('saved')); $('c2s1').textContent = $('c2s5').textContent = 'Not saved';
+  function resetCommissioning() {
+    Object.assign(CS, { step: 1, cur: 1, ep: {}, draft: null, verify: [], spot: null, done: {}, result: null, t0: null, saved: false });
+    $$('#c2Tabs button').forEach(b => b.classList.remove('saved')); $('c2s1').textContent = $('c2sL').textContent = 'Not saved';
     $('c2Derived').hidden = true; $('c3Table').innerHTML = ''; $('c3Spot').hidden = true; $('c3Next')?.parentElement.remove(); $('c2Next')?.parentElement.remove();
     ['c1Msg', 'c2Msg', 'c3Msg', 'c4Msg'].forEach(i => msg(i, '')); $('c1Skip').textContent = 'Already indexed, skip';
     setStep(1);
-  };
+  }
+  $('c4Restart').onclick = resetCommissioning;
 
   // Selector drawing (shared by commissioning side panel)
   const polar = (a, r) => { const t = (a - 120) * Math.PI / 180; return [r * Math.sin(t), -r * Math.cos(t)]; };
+  const selAngles = () => (CS.draft ? CS.draft.derivedTargets.map(t => t.logicalDeg) : profile().mechanics.nominalOutletAnglesDeg);
   function drawSelector() {
     const svg = $('selector'); if (!svg) return;
+    const A = selAngles();
+    svg.setAttribute('aria-label', `Rotary selector with ${A.length} outlets`);
     let g = '<circle r="92" class="s-body"/>';
-    for (let k = 1; k <= 5; k++) {
-      const [x, y] = polar(60 * (k - 1), 72), [lx, ly] = polar(60 * (k - 1), 103);
+    for (let k = 1; k <= A.length; k++) {
+      const [x, y] = polar(A[k - 1], 72), [lx, ly] = polar(A[k - 1], 103);
       let cls = 'pending';
       if (CS.step === 2 && CS.cur === k) cls = 'target';
       if (CS.step >= 3 && CS.verify[k - 1]) cls = CS.verify[k - 1].result === 'ok' ? 'ok' : CS.verify[k - 1].result === 'run' ? 'active' : 'fail';
@@ -495,8 +554,9 @@
     else if (r) r.style.opacity = 0;
     const la = e && cal ? C.logicalAngle(e.rawDeg, cal) : null;
     const s = $('sEnc'); if (s) { const [ex, ey] = la == null ? [0, 0] : polar(la, 86); s.setAttribute('x2', ex.toFixed(1)); s.setAttribute('y2', ey.toFixed(1)); }
-    const near = tr ? Math.max(1, Math.min(5, Math.round(tr.rotor / 60) + 1)) : null;
-    const off = tr ? tr.rotor - 60 * (near - 1) : null;
+    const A = selAngles();
+    const near = tr ? A.reduce((b, a, i) => Math.abs(tr.rotor - a) < Math.abs(tr.rotor - A[b - 1]) ? i + 1 : b, 1) : null;
+    const off = tr ? tr.rotor - A[near - 1] : null;
     $('cLive').innerHTML = `<dt>PWM command</dt><dd class="k-cmd">${sim.connected && sim.pwmEnabled ? us(sim.pwm) : 'Off'}</dd>
       <dt>Encoder raw</dt><dd class="k-meas">${e ? e.raw + ' · ' + deg(e.rawDeg) : '—'}</dd>
       <dt>Logical angle</dt><dd class="k-calc">${la == null ? 'needs endpoints' : deg(la)}</dd>
@@ -559,7 +619,7 @@
     saveAll(); msg('mObsMsg', `Observation "${b.dataset.obs}" recorded at ${us(sim.pwm)}.`, 'ok');
   });
   function renderManual() {
-    $('mOutlets').innerHTML = [1, 2, 3, 4, 5].map(k => `<button class="btn sm" data-o="${k}" title="${S.cal ? 'Calibrated estimate' : 'Nominal table value'}">${k} · ${pwmFor(k)}</button>`).join('');
+    $('mOutlets').innerHTML = outlets().map(k => `<button class="btn sm" data-o="${k}" title="${S.cal ? 'Calibrated estimate' : 'Nominal table value'}">${k} · ${pwmFor(k)}</button>`).join('');
     $$('#mOutlets button').forEach(b => b.onclick = () => manualMove(pwmFor(+b.dataset.o)));
   }
   function manualLive(e) {
@@ -581,7 +641,7 @@
   let RUN = null; // experiment in progress / last run
   function fillTargets() {
     const sel = $('bTarget'); const cur = sel.value;
-    sel.innerHTML = '<option value="pwm">Arbitrary PWM</option>' + [1, 2, 3, 4, 5].map(k => `<option value="${k}">Outlet ${k} (${pwmFor(k)} µs)</option>`).join('');
+    sel.innerHTML = '<option value="pwm">Arbitrary PWM</option>' + outlets().map(k => `<option value="${k}">Outlet ${k} (${pwmFor(k)} µs)</option>`).join('');
     sel.value = cur || 'pwm';
     if (S.cal && !fillTargets.done) { $('bMin').value = S.cal.travel.minPwmUs; $('bMax').value = S.cal.travel.maxPwmUs; fillTargets.done = true; }
   }
@@ -840,16 +900,16 @@
     const run = { n: DRUNS.length + 1, outlet: k, iters: [], result: null };
     DRUNS.push(run); if (DRUNS.length > 12) DRUNS.shift();
     const res = await ctl.positionOutlet(k, S.cal, { ...DP, perOutletDirection: profile().approach.perOutletDirection },
-      { learnedPwm: $('dLearned').checked ? (o => S.learned.outlets[o - 1].learnedPwmUs) : null, onIter: it => { run.iters.push(it); renderDRuns(); } }, tok);
+      { learnedPwm: $('dLearned').checked ? (o => S.learned.outlets[o - 1]?.learnedPwmUs ?? null) : null, onIter: it => { run.iters.push(it); renderDRuns(); } }, tok);
     run.result = res; recordHistory('lab', res); saveAll(); renderDRuns();
     return res;
   }
   const needCal = () => { if (!S.cal) { msg('dMsg', 'No assembly calibration.', 'bad'); return true; } return false; };
   $('dRun').onclick = () => !needCal() && runTask('positioning', 'dMsg', async tok => { const r = await runPositioning(+$('dOutlet').value, tok); msg('dMsg', r.result === 'ok' ? `Outlet ${r.outlet} reached in ${r.attempts} iteration${r.attempts > 1 ? 's' : ''}.` : `Fault ${r.code}.`, r.result === 'ok' ? 'ok' : 'bad'); });
-  $('dAll').onclick = () => !needCal() && runTask('positioning', 'dMsg', async tok => { let f = 0; for (let k = 1; k <= 5; k++) if ((await runPositioning(k, tok)).result !== 'ok') f++; msg('dMsg', f ? `${f} of 5 outlets faulted.` : 'All five outlets reached.', f ? 'bad' : 'ok'); });
+  $('dAll').onclick = () => !needCal() && runTask('positioning', 'dMsg', async tok => { const N = nOut(); let f = 0; for (let k = 1; k <= N; k++) if ((await runPositioning(k, tok)).result !== 'ok') f++; msg('dMsg', f ? `${f} of ${N} outlets faulted.` : `All ${N} outlets reached.`, f ? 'bad' : 'ok'); });
   $('dRand').onclick = () => !needCal() && runTask('positioning', 'dMsg', async tok => {
     let f = 0, a = 0, last = 0;
-    for (let i = 0; i < 10; i++) { let k; do { k = 1 + Math.floor(Math.random() * 5); } while (k === last); last = k; const r = await runPositioning(k, tok); a += r.attempts; if (r.result !== 'ok') f++; }
+    for (let i = 0; i < 10; i++) { let k; do { k = 1 + Math.floor(Math.random() * nOut()); } while (k === last); last = k; const r = await runPositioning(k, tok); a += r.attempts; if (r.result !== 'ok') f++; }
     msg('dMsg', `10 runs: ${10 - f} succeeded, mean ${num(a / 10, 1)} iterations.`, f ? 'warn' : 'ok');
   });
   $('dCancel').onclick = () => ctl.cancel();
@@ -863,11 +923,12 @@
   }, 'algorithm parameters', 'dMsg');
   $('dQuickCal').onclick = () => runTask('bench calibration', 'dMsg', async tok => {
     const t = absTravel(); const o = moveOpts(); const eps = {};
-    for (const [k, pwm, dir] of [[1, 650, 'higher'], [5, 2400, 'lower']]) {
+    const N = profile().mechanics.outletCount;
+    for (const [k, pwm, dir] of [[1, 650, 'higher'], [N, 2400, 'lower']]) {
       const a = await ctl.approach(pwm, dir, 100, t, o, tok);
       const e = a.final.end; eps[k] = { pwm, raw: e.raw, rawDeg: e.rawDeg, unwrapped: e.unwrapped, approach: dir };
     }
-    S.cal = C.buildCalibration(eps[1], eps[5], profile(), SERIAL); S.cal.simulated = !sim.hw; S.cal.status = 'bench'; S.cal.travel.verified = false;
+    S.cal = C.buildCalibration(eps[1], eps[N], profile(), SERIAL); S.cal.simulated = !sim.hw; S.cal.status = 'bench'; S.cal.travel.verified = false;
     C.store.set(C.STORE.assembly, S.cal); ctl.setState('idle'); renderLab(); msg('dMsg', 'Bench calibration recorded at nominal endpoints (not commissioned).', 'ok');
   });
   function renderDRuns() {
@@ -941,7 +1002,8 @@
       setP(p, el.dataset.p, v);
     });
     if (errs.length) { msg('eMsg', 'Not a number: ' + errs.join(', '), 'bad'); return; }
-    saveAll(); renderProfiles(); msg('eMsg', 'Saved.', 'ok');
+    const bad = C.profileProblem(p);
+    saveAll(); renderProfiles(); msg('eMsg', bad ? 'Saved, but this profile cannot drive a valve yet: ' + bad : 'Saved.', bad ? 'warn' : 'ok');
   };
   function dupExperimental(src) {
     const c = JSON.parse(JSON.stringify(src));
@@ -1001,13 +1063,13 @@
     $('gAsm').innerHTML = !cal ? '<p class="muted">No assembly calibration stored. Run Product commissioning.</p>' :
       `<dl class="kv"><dt>Status</dt><dd class="${cal.status === 'commissioned' ? 'ok' : 'bad'}">${esc(cal.status)}${cal.savedAt ? ', saved ' + time(cal.savedAt) : ''}</dd>
       <dt>Outlet 1 endpoint</dt><dd class="k-cmd">${us(cal.endpoints.outlet1.pwmUs)} · raw ${cal.endpoints.outlet1.rawCount} (${deg(cal.endpoints.outlet1.rawDeg)}) · ${esc(cal.endpoints.outlet1.approach)}</dd>
-      <dt>Outlet 5 endpoint</dt><dd class="k-cmd">${us(cal.endpoints.outlet5.pwmUs)} · raw ${cal.endpoints.outlet5.rawCount} (${deg(cal.endpoints.outlet5.rawDeg)}) · ${esc(cal.endpoints.outlet5.approach)}</dd>
+      <dt>Outlet ${cal.endpoints.last.outlet} endpoint</dt><dd class="k-cmd">${us(cal.endpoints.last.pwmUs)} · raw ${cal.endpoints.last.rawCount} (${deg(cal.endpoints.last.rawDeg)}) · ${esc(cal.endpoints.last.approach)}</dd>
       <dt>Encoder span</dt><dd class="k-meas">${deg(cal.spanDeg)}, direction ${cal.encoder.direction > 0 ? '+1' : '−1'}</dd>
       <dt>Verified travel</dt><dd>${cal.travel.minPwmUs}–${cal.travel.maxPwmUs} µs${cal.travel.verified ? '' : ' (not verified)'}</dd>
       <dt>Verification</dt><dd>${cal.verification ? cal.verification.result + ', ' + time(cal.verification.at) + (cal.verification.visualCheck ? ', visual ' + cal.verification.visualCheck.result : '') : 'not run'}</dd></dl>`;
     $('gLearned').innerHTML = `<thead><tr><th>Outlet</th><th class="n">Linear estimate</th><th class="n">Verified PWM</th><th class="n">Learned PWM</th><th class="n">Learned − estimate</th><th class="n">Samples</th><th class="n">Mean attempts</th><th class="n">Last error</th><th class="n">Success rate</th></tr></thead><tbody>` +
       S.learned.outlets.map(o => {
-        const est = cal ? cal.derivedTargets[o.outlet - 1].pwmEstimateUs : null;
+        const est = cal && cal.derivedTargets[o.outlet - 1] ? cal.derivedTargets[o.outlet - 1].pwmEstimateUs : null;
         const ver = cal?.verification?.outlets?.[o.outlet - 1];
         const tot = o.successes + o.faults;
         return `<tr><td>${o.outlet}</td><td class="n k-calc">${us(est)}</td><td class="n k-cmd">${ver ? us(ver.finalPwmUs) : '—'}</td><td class="n k-cmd">${us(o.learnedPwmUs)}</td><td class="n k-calc">${o.learnedPwmUs != null && est != null ? sgn(o.learnedPwmUs - est, 0) + ' µs' : '—'}</td><td class="n">${o.samples}</td><td class="n">${o.meanAttempts == null ? '—' : num(o.meanAttempts, 2)}</td><td class="n k-meas">${o.lastErrorDeg == null ? '—' : sgn(o.lastErrorDeg) + '°'}</td><td class="n">${tot ? pct(o.successes / tot) : '—'}</td></tr>`;
@@ -1081,7 +1143,7 @@
     runTask('watering cycles', 'gMsg', async tok => {
       const P = C.paramsFromProfile(profile()); let last = 0, att = 0, f = 0;
       for (let i = 1; i <= 10; i++) {
-        let k; do { k = 1 + Math.floor(Math.random() * 5); } while (k === last); last = k;
+        let k; do { k = 1 + Math.floor(Math.random() * nOut()); } while (k === last); last = k;
         msg('gMsg', `Cycle ${i} of 10: selecting outlet ${k}`);
         const r = await ctl.positionOutlet(k, S.cal, P, { learnedPwm: o => pwmFor(o) }, tok);
         att += r.attempts; if (r.result !== 'ok') f++;
@@ -1195,7 +1257,7 @@
     });
   }
   $('dsRun').onclick = () => runDoses([+$('dsOutlet').value]);
-  $('dsCycle').onclick = () => runDoses([1, 2, 3, 4, 5]);
+  $('dsCycle').onclick = () => runDoses(outlets());
   $('dsCancel').onclick = () => { ctl.cancel(); if (sim.connected && sim.pump.mode !== 'off') sim.pumpStop(); };
   const DOSE_COLS = ['at', 'outlet', 'mode', 'hz', 'doseMs', 'position', 'attempts', 'seatErrorDeg', 'beforeDeg', 'afterDeg', 'driftDeg', 'excursionDeg', 'errorAfterDeg', 'pumpedMs', 'stop', 'result', 'simulated'];
   function renderDoses() {
@@ -1223,13 +1285,26 @@
     } catch (e) { msg(msgId, 'Download blocked here; use Copy.', 'warn'); }
   }
 
+  /* Outlet pickers and labels follow the valve in use. */
+  function syncOutletLists() {
+    const ks = outlets();
+    for (const id of ['dOutlet', 'dsOutlet']) {
+      const el = $(id); if (!el) continue;
+      const cur = +el.value;
+      if (el.options.length !== ks.length) el.innerHTML = ks.map(k => `<option>${k}</option>`).join('');
+      el.value = ks.includes(cur) ? cur : Math.ceil(ks.length / 2);
+    }
+    const c = $('dsCycle'); if (c) c.textContent = `Dry-run cycle, outlets 1 to ${ks.length}`;
+  }
   /* ---------------- boot ---------------- */
   function renderAll() {
+    syncOutletLists();
     if (S.view === 'commission') { setStep(CS.step); }
     if (S.view === 'lab') renderLab();
     if (S.view === 'diagnostics') renderDiag();
   }
   applyMode();
+  syncOutletLists();
   ctl.setState('disconnected');
   updateBusy();
   route();
