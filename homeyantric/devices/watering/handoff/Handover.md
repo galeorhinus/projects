@@ -191,3 +191,6 @@ Owner requests temporary installation base. 85.6X×147Y×9Z, 3mm deck, ten exact
 
 ## Fastener hole coupon T01 — 2026-12-22
 Owner requests M2.5/M3 direct-threading and clearance calibration before finalizing standards. 24 labeled nominal bores, P11-T01-equivalent 6 mm blind pilots and 5 mm clearance strips. Physical results pending; existing P11 2.6 pilot/3.4 clearance unchanged. [Trial](../controller/mechanical/trials/Fastener_Hole_Coupon_T01/README.md).
+
+## Fastener hole coupon T02 — 2026-12-22
+ChatGPT; base `21eb0c0b77a7398d23028bd50bc764bb117a935d`. Owner requests a thinner, more compact coupon to reduce printing time and material. T02 retains all 24 nominal diameters (0.1 mm increments), Ø9 bosses and 6 mm blind pilot depth; 78×40×6.8 mm envelope, 2.4 mm deck/clearance thickness, 0.8 mm boss floor, 0.4 mm engraved labels. CAD volume 9682.622 mm³ (59.9% less than T01); direct OpenSCAD render and mesh checks passed. Thinner clearance plate and boss floor are for fit screening only; actual P11 mounting thickness and strength remain to be checked. Physical/slicer results pending, no finalized hole standards or released interface change. [Trial](../controller/mechanical/trials/Fastener_Hole_Coupon_T02/README.md).
