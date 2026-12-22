@@ -289,7 +289,64 @@
   "logical_pin_mapping_note": "pin is C-WTR-R01 logical terminal ID, not physical connector manufacturer pin number. J3 and J6 physical order differs; verify mating cable mapping. J6 needs power contacts swapped relative to R01 top-first cable. If physical numbered pin contract is changed rather than adapted, allocate circuit revision per policy before release.",
   "stage2": {
     "status": "not audited; connectors deferred",
-    "reference": "../PB-PPD-R01/README.md"
+    "reference": "../PB-PPD-R01/README.md",
+    "planned_changes": {
+      "date": "2026-12-21",
+      "source": "owner",
+      "status": "proposed; not built",
+      "reason": "Q1 at (30,15-17) leaves no room for the J9 housing at the R01 position (30,19-20)",
+      "J9": [
+        {
+          "pin": "1",
+          "label": "BZ−",
+          "net": "BUZC",
+          "pad": [
+            30,
+            1
+          ]
+        },
+        {
+          "pin": "2",
+          "label": "BZ+",
+          "net": "V5",
+          "pad": [
+            30,
+            2
+          ]
+        }
+      ],
+      "links": [
+        {
+          "id": "W28",
+          "a": [
+            30,
+            19
+          ],
+          "b": [
+            29,
+            1
+          ],
+          "net": "BUZC",
+          "note": "extends the existing W18 end (29,19) through its free paired hole; if W18 is not installed, run Q2 collector (23,21) straight to (29,1) instead"
+        }
+      ],
+      "bridges": [
+        {
+          "id": "B27",
+          "a": [
+            29,
+            2
+          ],
+          "b": [
+            28,
+            2
+          ],
+          "net": "V5",
+          "note": "BZ+ to the 5 V strip"
+        }
+      ],
+      "pin_order": "unchanged from C-WTR-R01 J9 (1 BZ- switched collector, 2 BZ+); no connector contract change"
+    }
   },
   "wiring_evidence": {
     "J3": "Owner reports jumpers from (13,2) to GND and (13,3) to V5; exact bus landing rows not confirmed. Existing right-side power pads remain unpopulated.",

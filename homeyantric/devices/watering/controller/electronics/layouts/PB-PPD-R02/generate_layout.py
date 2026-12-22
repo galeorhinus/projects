@@ -87,20 +87,35 @@ for k, r in enumerate((9, 10, 11), 5):
                         note="ground hub, owner-confirmed run (29,9)–(29,12)"))
 BRIDGES.append(dict(id="C1−", a=d((29, 12)), b=d((29, 13)), st="inferred",
                     note="C1 − reaches GND (checked); how its joint meets the hub is not recorded"))
+# Owner-proposed Stage 2 changes (layout.json stage2.planned_changes): drawn, not built.
+PLAN = LAY["stage2"].get("planned_changes")
+if PLAN:
+    PARTS["J9"] = [(*d(p["pad"]), p["label"], p["net"]) for p in sorted(PLAN["J9"], key=lambda p: p["pad"][1])]
+    assert [n for *_, n in PARTS["J9"]] == [n for *_, n in R01_PARTS["J9"]], "J9 pin order changed"
+    for k in PLAN["links"]:
+        WIRES.append(dict(id=k["id"], a=d(k["a"]), b=d(k["b"]), net=k["net"], st="plan", note=k["note"]))
+    for k in PLAN["bridges"]:
+        BRIDGES.append(dict(id=k["id"], a=d(k["a"]), b=d(k["b"]), st="plan", note=k["note"]))
 BRIDGES.sort(key=lambda b: (len(b["id"]), b["id"]))
 
 # ------------------------------------------------------------------ checks
+# The R01 checker accepts rows 1-24, which are exactly the printed rows, so run it
+# in physical row numbers (ESP32 pin 1 in row 3) and shift back for drawing.
+PROWS = range(1, 25)    # rows printed on the board
+DROWS = [r - DR for r in PROWS]
+def rows(p, k): return (p[0], p[1] + k)
+L.PARTS = {n: [(c, r + DR, lab, net) for c, r, lab, net in pins] for n, pins in PARTS.items()}
+L.WIRES = [(rows(w["a"], DR), rows(w["b"], DR), w["net"]) for w in WIRES]
+L.BRIDGES = [(rows(b["a"], DR), rows(b["b"], DR)) for b in BRIDGES]
+L.PIN1_ROW = 2 + DR
+USED = {rows(h, -DR): who for h, who in L.check().items()}   # every net joined, no shorts, no hole reused
+L.PIN1_ROW = 2
 L.PARTS = PARTS
 L.WIRES = [(w["a"], w["b"], w["net"]) for w in WIRES]
 L.BRIDGES = [(b["a"], b["b"]) for b in BRIDGES]
-USED = L.check()        # R01 checker: every net joined, no shorts, no hole used twice
-PROWS = range(1, 25)    # rows printed on the board
-DROWS = [r - DR for r in PROWS]
-for (c, r) in USED:
-    assert r + DR in PROWS, ("hole off the board", ph((c, r)))
 
 def copper(skip=None):
-    """Copper-only graph (no ESP32 fitted, no part conducts)."""
+    """Copper-only graph as built (no ESP32 fitted, no part conducts, no planned changes)."""
     parent = {}
     def f(x):
         parent.setdefault(x, x)
@@ -108,10 +123,10 @@ def copper(skip=None):
             parent[x] = parent[parent[x]]; x = parent[x]
         return x
     for w in WIRES:
-        if w["id"] != skip:
+        if w["id"] != skip and w["st"] != "plan":
             parent[f(L.pad_of(*w["a"]))] = f(L.pad_of(*w["b"]))
     for b in BRIDGES:
-        if b["id"] != skip:
+        if b["id"] != skip and b["st"] != "plan":
             parent[f(L.pad_of(*b["a"]))] = f(L.pad_of(*b["b"]))
     return lambda p: f(L.pad_of(*d(p)))
 
@@ -122,7 +137,8 @@ for chk in LAY["checks"]:
 # C1 negative to J3 GND (assembly checkpoint, not in the pair list)
 assert root((29, 13)) == root((12, 2)) and root((28, 12)) == root((12, 3))
 N_CHECKS = len(LAY["checks"]) + 2
-print(f"PASS: R01 net check on the R02 model; all {N_CHECKS} recorded owner continuity results agree.")
+print(f"PASS: R01 net check on the R02 model{' with planned changes' if PLAN else ''}; "
+      f"all {N_CHECKS} recorded owner continuity results agree with the as-built part.")
 
 # ------------------------------------------------------------------ drawing
 P = L.P
@@ -197,7 +213,10 @@ def front():
                    hd("J8", PARTS["J8"], "J8 panel|not fitted", -1)))
     hd("J6", PARTS["J6"], "J6 AS5600|3V3 on top, not R01", 1)
     hd("J4", PARTS["J4"], "J4 Pump|− is switched, not GND", 1)
-    ghost(lambda: hd("J9", PARTS["J9"], "J9 buzzer|not fitted", 1))
+    ghost(lambda: hd("J9", PARTS["J9"], "J9 buzzer|planned here, not fitted", 1))
+    if PLAN:
+        add(f'<text x="{X(24)+TT}" y="{Y(d((30, 19))[1])+4}" class="warn">R01 J9 spot (30,19–20): no room</text>')
+        add(f'<text x="{X(24)+TT}" y="{Y(d((30, 19))[1])+19}" class="js">beside Q1; J9 moves to (30,1–2)</text>')
     # old J3 position, now empty
     for r in (7, 8):
         add(f'<rect x="{X(24)-7}" y="{Y(r)-7}" width="14" height="14" fill="none" stroke="#b3261e" stroke-width="1.6" stroke-dasharray="3 2"/>')
@@ -240,10 +259,22 @@ def front():
     L.ulabel(kc - 0.25, kr - 0.4, "K", "end"); L.ulabel(ac - 0.25, ar + 0.2, "A", "end")
     side_note(22.3, ["D1 1N5822", "stripe (K) at (28,20) in the bus", "A at (29,24); may sit on solder side"])
 
+PLAN_COL = "#2e7d32"
+
 def wire(w, k):
     pts = L.wire_path(w["a"], w["b"], k)
     path = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
     col = L.NET_COL[w["net"]]
+    if w["st"] == "plan":
+        add(f'<path d="{path}" stroke="#ffffff" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>')
+        add(f'<path d="{path}" stroke="{PLAN_COL}" stroke-width="3.4" fill="none" stroke-dasharray="10 4" stroke-linejoin="round" stroke-linecap="round"/>')
+        for x, y in (pts[0], pts[-1]):
+            add(f'<circle cx="{x}" cy="{y}" r="4.5" fill="{PLAN_COL}" stroke="#fff" stroke-width="1.2"/>')
+        i = len(pts) // 2
+        (xa, ya), (xb, yb) = pts[i - 1], pts[i]
+        add(f'<rect x="{(xa+xb)/2-17}" y="{(ya+yb)/2-8}" width="34" height="16" rx="8" fill="{PLAN_COL}"/>')
+        add(f'<text x="{(xa+xb)/2}" y="{(ya+yb)/2+4}" class="q" text-anchor="middle">NEW</text>')
+        return
     if w["st"] == "s2":
         add('<g opacity="0.3">')
     add(f'<path d="{path}" stroke="#0b1d3a" stroke-width="5.5" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity="0.55"/>')
@@ -265,6 +296,9 @@ def bridge(b):
     xa, ya, xb, yb = X(c1), Y(r1), X(c2), Y(r2)
     if b["st"] == "inferred":
         add(f'<line x1="{xa}" y1="{ya}" x2="{xb}" y2="{yb}" stroke="#e08a00" stroke-width="9" stroke-linecap="round" stroke-dasharray="3 4"/>')
+        return
+    if b["st"] == "plan":
+        add(f'<line x1="{xa}" y1="{ya}" x2="{xb}" y2="{yb}" stroke="{PLAN_COL}" stroke-width="9" stroke-linecap="round" opacity="0.85"/>')
         return
     op = {"s1": 1, "legacy": 0.7, "s2": 0.35}[b["st"]]
     add(f'<g opacity="{op}"><line x1="{xa}" y1="{ya}" x2="{xb}" y2="{yb}" stroke="#8f99a3" stroke-width="9" stroke-linecap="round"/>'
@@ -312,6 +346,7 @@ def front_list(y):
         ("R1 220 Ω", "(18,9)–(18,13)", "flat under the ESP32, same as R01"),
         ("R2 10 kΩ", "(20,13)–(20,17)", "flat under the ESP32, same as R01"),
         ("Stage 2 (faded)", "J7, J8, J9 · R3, R4, R5, Q2", "connectors not fitted; resistors and Q2 not recorded"),
+        ("J9 buzzer (plan)", "(30,1) BZ− · (30,2) BZ+", "moved from (30,19–20), no room beside Q1; same pin order"),
     ]
     for a, b, c in rows:
         add(f'<text x="30" y="{y}" class="tb"><tspan font-weight="700">{a}</tspan></text>')
@@ -326,7 +361,7 @@ def back_list(y):
         ("unrec", "Dotted link with ?: both ends confirmed by continuity, but the route and landing hole were never recorded."),
         ("s2", "Faded: Stage 2 wiring. Present on the board, never audited."),
         ("inf", "Orange dotted bar: inferred joint. C1 − tests as GND, but how it meets the hub is not recorded."),
-    ]
+    ] + ([("plan", "Green with NEW: planned change, not built yet (J9 buzzer move).")] if PLAN else [])
     for k, t in keys:
         if k == "solid":
             add(f'<line x1="32" y1="{y-4}" x2="72" y2="{y-4}" stroke="#2f6db5" stroke-width="3.5" stroke-dasharray="7 3"/>')
@@ -335,12 +370,15 @@ def back_list(y):
             add(f'<circle cx="52" cy="{y-4}" r="7" fill="#b3261e"/><text x="52" y="{y}" class="q" text-anchor="middle">?</text>')
         elif k == "s2":
             add(f'<line x1="32" y1="{y-4}" x2="72" y2="{y-4}" stroke="#7e57c2" stroke-width="3.5" stroke-dasharray="7 3" opacity="0.3"/>')
+        elif k == "plan":
+            add(f'<line x1="32" y1="{y-4}" x2="72" y2="{y-4}" stroke="{PLAN_COL}" stroke-width="3.5" stroke-dasharray="10 4"/>')
+            add(f'<rect x="38" y="{y-11}" width="28" height="14" rx="7" fill="{PLAN_COL}"/><text x="52" y="{y}" class="q" text-anchor="middle" style="font-size:9px">NEW</text>')
         else:
             add(f'<line x1="36" y1="{y-4}" x2="68" y2="{y-4}" stroke="#e08a00" stroke-width="9" stroke-dasharray="3 4"/>')
         add(f'<text x="84" y="{y}" class="tb">{t}</text>'); y += 22
     y += 8
     add(f'<text x="30" y="{y}" class="h2">Stage 1 wire links</text>'); y += 20
-    s1 = [w for w in WIRES if w["st"] != "s2"]
+    s1 = [w for w in WIRES if w["st"] in ("s1", "unrec")]
     names = {"V5": "+5 V", "GATE": "gate", "DRAIN": "drain"}
     half = (len(s1) + 1) // 2
     for i, w in enumerate(s1):
@@ -360,6 +398,13 @@ def back_list(y):
         tag = {"legacy": "  (old J3, harmless)", "inferred": "  (inferred)"}.get(b["st"], "")
         add(f'<text x="{cx}" y="{yy}" class="tb"><tspan font-weight="700">{b["id"]}</tspan> {pt(b["a"])}–{pt(b["b"])}{tag}</text>')
     y += third * 18 + 8
+    if PLAN:
+        add(f'<text x="30" y="{y}" class="h2">Planned: move J9 buzzer to (30,1–2)</text>'); y += 20
+        for k in PLAN["links"]:
+            add(f'<text x="30" y="{y}" class="tb"><tspan font-weight="700">{k["id"]}</tspan> buzzer −: ({k["a"][0]},{k["a"][1]}) → ({k["b"][0]},{k["b"][1]}), the free hole beside the W18 end</text>'); y += 18
+        for k in PLAN["bridges"]:
+            add(f'<text x="30" y="{y}" class="tb"><tspan font-weight="700">{k["id"]}</tspan> bridge ({k["a"][0]},{k["a"][1]})–({k["b"][0]},{k["b"][1]}): BZ+ to the 5 V strip</text>'); y += 18
+        add(f'<text x="30" y="{y}" class="sm">If W18 was never installed, run one wire from the Q2 collector (23,21) straight to (29,1) instead.</text>'); y += 26
     n2 = sum(w["st"] == "s2" for w in WIRES); b2 = sum(b["st"] == "s2" for b in BRIDGES)
     add(f'<text x="30" y="{y}" class="sm">Stage 2: {n2} wire links and {b2} bridges shown faded at their R01 positions; see PB-PPD-R01 for the list.</text>')
     return y + 22

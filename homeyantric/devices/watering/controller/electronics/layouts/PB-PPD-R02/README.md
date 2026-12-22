@@ -65,3 +65,10 @@ Owner audit list:
 8. Stage 2: which of R3, R4, R5, Q2 are fitted, and whether the Stage 2 links match R01.
 
 Report differences as corrections to layout.json; regenerate with `python3 generate_layout.py`. No hardware change, test or power in this checkpoint.
+
+## 2026-12-21 — planned J9 buzzer move to (30,1–2) (Claude, owner decision)
+
+Owner: Q1 at (30,15–17) leaves no room for the J9 housing at the R01 position (30,19–20); place J9 at (30,1–2) instead. Recorded in layout.json `stage2.planned_changes` and drawn green (NEW) in both views. J9 keeps the C-WTR-R01 order: (30,1) pin 1 BZ− (switched Q2 collector, BUZC), (30,2) pin 2 BZ+ (V5); no connector-contract change. New link W28 (30,19)→(29,1) extends the existing W18 end through the free paired hole; if W18 is not installed, run Q2 collector (23,21) straight to (29,1). New bridge B27 (29,2)–(28,2) ties BZ+ to the 5 V strip. Pads (29–30,1–2) are unused in the records. The R01 net check passes with the change; the as-built continuity comparison excludes it. J9 sits about 13 mm right of the antenna keep-out.
+
+Fit: if J9 and J6 are both JST-XH, the 2-pin housing (7.4 mm) spans roughly rows 0–3 and the 4-pin J6 housing (12.4 mm) starts just below row 3, about 0.3 mm apart, and J9 may overhang the top edge slightly. Dry-fit both housings before soldering. Stage 2 connectors remain deferred; W28 runs over the J6/hub/Q1 joints on the solder side, so use insulated wire. Not built, not tested.
+
