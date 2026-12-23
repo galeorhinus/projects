@@ -10,7 +10,7 @@ Updated 2026-12-06. Status: initial coordination notes, not approval of unverifi
 | Tubing | Existing silicone 6.35 ID x 9.525 OD mm (1/4 x 3/8 in) | H021 recovered existing tubing; verify actual mating adapter/barbs |
 | Reservoir adapter | Passive upright refill basin and silicone dip tube; V2.1 neck fit accepted, V3.2 integrated funnel prototype | No electrical/mechanical controller-housing dependency; actual tube grip, venting, priming and flow pending. See [owner specifications](../peripherals/reservoir-adapter/Current_Specifications.md) |
 | Weighing platform | Optional sensor cable to controller | User confirmed architecture; load cell/ADC placement and connector pinout pending |
-| ESP32-S3 board | hiBCTR N16R8, 44 pins, header spacing 25.40 mm | User measured spacing; dimensions/clearance to D015 pending |
+| ESP32-S3 board | hiBCTR N16R8, 44 pins, header spacing 25.40 mm | User measured spacing; dimensions and pin order in the [board record](components/ESP32_S3_N16R8_44pin/README.md); clearance to D015 pending |
 | AS5600 | I2C 0x36, 3.3 V proposed; DIR wiring verify unpowered | SDA GPIO1 / SCL GPIO47 proposed after role audit; actual carrier routing and pull-ups unverified |
 | Pump | 12 V DC | Actual flow at operating head, peak current, driver and safe cutoff pending |
 | Servo | High-torque geared servo | Actual supply, current, travel, PWM limits and calibration pending |
