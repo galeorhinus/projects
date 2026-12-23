@@ -83,6 +83,8 @@ Top view, antenna up, USB connectors down; positions numbered 1–22 from antenn
 | 21 | 5V | GND |
 | 22 | GND | GND |
 
+**2026-12-23 (Claude):** this pin order was checked against the printed labels in a new owner photo and matches. Board, USB-C port and socket dimensions are in the [ESP32-S3 board record](../../docs/components/ESP32_S3_N16R8_44pin/README.md).
+
 H024 candidate physical endpoints: 3V3 L1, GND R1, SDA IO1 R4, SCL IO47 R17; GPIO4 bench PWM L4. E002 zero-based map equivalents [-1,0], [1,0], [1,3], [1,16]. Candidate only, not approval of the electrical wiring. Listing associates the onboard RGB with IO48; verify actual circuit and do not change role configuration (existing S3 indicator assignment IO8) or repurpose either pin based on the listing. Verify 3.3 V supply, actual pin routing, pull-up voltage and DIR, and breakout connector order before applying power. Breadboard length/rows, seam and rail spacing/continuity remain unknown. E002 CAD is unchanged; incorporate this photo evidence in E003 after breadboard details are supplied. No physical wiring or electrical test performed.
 
 ## E003 — dual-size breadboard visualization
