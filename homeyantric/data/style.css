@@ -2545,6 +2545,7 @@ body.style-c .row-3-btn button span {
     z-index: 1000;
 }
 .modal-backdrop#set-modal {
+    box-sizing: border-box;
     align-items: flex-start;
     padding: 12px;
     background-color: rgba(0,0,0,0.45);
@@ -2926,3 +2927,27 @@ body.style-c .ghost {
 .pump-action { margin-top: .4rem; border: 0; border-radius: .65rem; padding: .8rem; cursor: pointer; font: inherit; font-weight: 700; color: #122820; background: #b9e8ca; }
 .pump-card[data-state="running"] .pump-action { background: #ffcfac; color: #322219; }
 .pump-action:disabled { opacity: .65; }
+
+/* Household PIN, setup label */
+#pin-modal { z-index: 1200; }
+#pin-problem:empty { display: none; }
+.settings-field.two-col > div { min-width: 0; }
+#setup-label .control-btn { width: 100%; }
+.pin-keep { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.pin-keep input { width: 20px; height: 20px; }
+#pass-list:empty { display: none; }
+#pass-list button { width: auto; min-height: 44px; }
+.pump-heading { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.setup-label {
+    display: flex; align-items: center; gap: 14px; margin: 10px 0; padding: 12px;
+    background: #fff; color: #17211a; border: 1.5px solid #17211a; border-radius: 10px; text-align: left;
+}
+.setup-label svg { flex: none; width: 120px; height: 120px; }
+.setup-label div { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
+.setup-label strong { font-size: 16px; margin-bottom: 6px; }
+.setup-label b { font-size: 21px; margin-bottom: 6px; }
+@media print {
+    body.printing-label * { visibility: hidden; }
+    body.printing-label .setup-label, body.printing-label .setup-label * { visibility: visible; }
+    body.printing-label .setup-label { position: fixed; left: 0; top: 0; width: 80mm; margin: 0; }
+}

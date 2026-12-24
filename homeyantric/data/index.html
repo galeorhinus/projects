@@ -73,10 +73,13 @@
                         <button type="button" onclick="openSetModal(['ota'], 'Firmware Update')">
                             <span>Firmware Update</span><i class="fas fa-cloud-upload-alt"></i>
                         </button>
+                        <button type="button" onclick="openSetModal(['household'], 'PIN, Clock &amp; Label')">
+                            <span>PIN, Clock &amp; Label</span><i class="fas fa-key"></i>
+                        </button>
                         <button type="button" onclick="openSetModal(['network'], 'Network')">
                             <span>Network</span><i class="fas fa-wifi"></i>
                         </button>
-                        <button type="button" onclick="openSetModal(['presets','look','limits','debug','labels','ota','network'], 'Settings')">
+                        <button type="button" onclick="openSetModal(['presets','look','limits','debug','labels','ota','household','network'], 'Settings')">
                             <span>All Settings</span><i class="fas fa-cog"></i>
                         </button>
                     </div>
@@ -95,10 +98,13 @@
                         <button type="button" onclick="openSetModal(['labels'], 'Rename Device/Room')">
                             <span>Rename Device/Room</span><i class="fas fa-tag"></i>
                         </button>
+                        <button type="button" onclick="openSetModal(['household'], 'PIN, Clock &amp; Label')">
+                            <span>PIN, Clock &amp; Label</span><i class="fas fa-key"></i>
+                        </button>
                         <button type="button" onclick="openSetModal(['network'], 'Network')">
                             <span>Network</span><i class="fas fa-wifi"></i>
                         </button>
-                        <button type="button" onclick="openSetModal(['wiring','look','labels','network'], 'Settings')">
+                        <button type="button" onclick="openSetModal(['wiring','look','labels','ota','household','network'], 'Settings')">
                             <span>All Settings</span><i class="fas fa-cog"></i>
                         </button>
                     </div>
@@ -451,11 +457,54 @@
                     </div>
                 </div>
 
+                <div class="settings-card" data-section="household">
+                    <div class="settings-card-title">Household PIN</div>
+                    <div id="pin-state" class="settings-note"></div>
+                    <div class="settings-field two-col">
+                        <div id="pin-current-wrap" class="hidden">
+                            <label for="pin-current">Current PIN</label>
+                            <input type="password" id="pin-current" inputmode="numeric" maxlength="8" autocomplete="off">
+                        </div>
+                        <div>
+                            <label for="pin-new">New PIN</label>
+                            <input type="text" id="pin-new" inputmode="numeric" maxlength="8" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="settings-actions single">
+                        <button class="control-btn" onclick="savePin()">Save PIN</button>
+                    </div>
+                    <div id="pass-part" class="hidden">
+                        <div class="settings-subhead">Phones and apps</div>
+                        <div id="pass-list" class="settings-meta"></div>
+                        <div class="settings-actions single">
+                            <button class="control-btn ghost" onclick="showPasses()">Show who is signed in</button>
+                        </div>
+                    </div>
+                    <div class="settings-divider"></div>
+                    <div class="settings-subhead">Clock</div>
+                    <div id="clock-state" class="settings-note"></div>
+                    <div class="settings-actions single">
+                        <button class="control-btn ghost" onclick="usePhoneZone()">Use this phone's time zone</button>
+                    </div>
+                    <div class="settings-divider"></div>
+                    <div class="settings-subhead">Setup label</div>
+                    <div class="settings-note">Stick it on the device. You need it only to set up Wi-Fi again.</div>
+                    <div id="setup-label"></div>
+                    <div class="settings-actions single">
+                        <button class="control-btn ghost" onclick="showSetupLabel()">Show the label</button>
+                    </div>
+                </div>
+
                 <div class="settings-card danger" data-section="network">
                     <div class="settings-card-title">Network</div>
-                    <div class="settings-note">Reset WiFi settings and reboot into setup mode.</div>
+                    <div class="settings-note">Change the Wi-Fi network. The current one is kept until the new one works.</div>
                     <div class="settings-actions single">
-                        <button class="reset-btn" onclick="resetNetwork()"><i class="fas fa-wifi"></i> Reset Network Settings</button>
+                        <button class="control-btn" onclick="resetNetwork()"><i class="fas fa-wifi"></i> Open Wi-Fi setup</button>
+                    </div>
+                    <div class="settings-divider"></div>
+                    <div class="settings-note">Erase all settings on this device and start again.</div>
+                    <div class="settings-actions single">
+                        <button class="reset-btn" onclick="eraseEverything()">Erase everything</button>
                         <button class="stop-btn ghost" onclick="closeSetModal()">Close</button>
                     </div>
                 </div>
@@ -465,7 +514,12 @@
     </div>
 
         <div id="watering-tab" class="tab-panel hidden">
-            <h2>Watering</h2>
+            <div class="pump-heading">
+                <h2>Watering</h2>
+                <button id="watering-settings" class="bed-settings-btn" type="button" onclick="openSetModal(['labels','ota','household','network'], 'Settings')" aria-label="Open settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
             <p class="pump-note">Manual pump test &middot; Output disconnected</p>
             <div id="watering-controllers"></div>
             <template id="pump-template">
@@ -762,6 +816,22 @@
                 <button class="control-btn" onclick="closeCustomConfirm(true)">OK</button>
             </div>
         </div>
+    </div>
+
+    <div id="pin-modal" class="modal-backdrop">
+        <form class="modal-content" onsubmit="event.preventDefault(); closePin(true)">
+            <h2>Household PIN</h2>
+            <p id="pin-problem" role="alert"></p>
+            <div class="settings-field">
+                <label for="pin-input">PIN</label>
+                <input type="password" id="pin-input" inputmode="numeric" maxlength="8" autocomplete="off">
+            </div>
+            <label class="pin-keep"><input type="checkbox" id="pin-keep" checked> Keep this phone signed in</label>
+            <div class="modal-btn-group-row">
+                <button type="button" class="stop-btn" onclick="closePin(false)">Cancel</button>
+                <button type="submit" class="control-btn">Continue</button>
+            </div>
+        </form>
     </div>
 
     <div id="light-wheel-modal" class="modal-backdrop">

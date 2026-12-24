@@ -4,7 +4,6 @@
     "homeyantric": {
       "name": "HomeYantric",
       "hyphenated": "Home-Yantric",
-      "setupSsid": "HomeYantric-Setup",
       "hostnameTemplate": "homeyantric-%02d",
       "hostnameDigits": 2,
       "logo": "/logo-homeyantric.svg"
