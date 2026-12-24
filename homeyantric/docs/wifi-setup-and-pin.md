@@ -61,7 +61,7 @@ A firmware update is accepted once the device is on Wi-Fi and its web page is up
 
 ## Board tests before merging
 
-Use a spare ESP32-S3 first, then one bed or light.
+Use a spare ESP32-S3 first, then one bed or light. Steps for the Mac and what a bare board can test: [bare-board-test.md](bare-board-test.md).
 
 - [ ] New board: the setup network and password match the console, and the QR code joins it on iPhone and Android.
 - [ ] Wrong Wi-Fi password: the page says so, stays usable, and the right one then works.
