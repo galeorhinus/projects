@@ -37,6 +37,33 @@ Owner's sensor (label photo, 2026-12-18): **GREDIA GR-R401, Water Flow Sensor G1
 - [ ] Flow range: the pump gave about 0.75 L/min with no lift (about 73 Hz). At the real lift the flow may approach the sensor's 0.3 L/min lower limit, where the ±3 % does not hold. Check at the real head.
 - [ ] Flow tab in the workbench: count pulses (PCNT on IO9) in the valve firmware; calibrate pulses per mL against the weighing platform (weight lost while pumping); add delivered volume to the dose test.
 
+## Controller software: buttons and OLED
+
+Owner, 2026-12-24: agreed the three buttons (NEXT, WATER, STOP) and the OLED screens and hints, and asked for them on this list. Not started; no firmware changed.
+
+- [ ] **Buttons.** Read all three, with a 3-second hold on NEXT and STOP. STOP stops the pump at once on every screen; its other jobs work only when nothing is running.
+
+  | Button | Press | Hold 3 s |
+  |---|---|---|
+  | NEXT | Next plant, then the tank and Wi-Fi screens | Start Wi-Fi setup |
+  | WATER | First press shows the plant and amount, second press starts. After a no-flow stop, tries again | Nothing |
+  | STOP | Stops the pump; if nothing is running, goes back | Pause or resume the schedule |
+
+- [ ] **OLED screens.** The bottom line says what a button does on that screen, in about 21 small characters, so button jobs can change in software without reprinting the enclosure. The yellow strip carries the place and any warning; details go in blue below.
+
+  | Screen | Shows | Bottom line |
+  |---|---|---|
+  | Plant | Name, moisture if there is a sensor, next watering | `WATER: give 150 ml` |
+  | Confirm | Plant and amount | `WATER again to start` |
+  | Watering | Plant and amount so far | `STOP to cancel` |
+  | Tank low | The plant that would miss out | Not decided |
+  | No flow | Tank empty or tube kinked | `Fixed? Press WATER` |
+  | Wi-Fi | Connection and address | `Hold NEXT: set up` |
+  | Paused | Schedule paused | `Hold STOP: resume` |
+
+- [ ] **Hold progress.** Show a bar that fills over the 3 seconds; letting go early cancels.
+- [ ] **Keep the web app in step.** Watering, pausing and stopping at the buttons shows in the web app, and the reverse.
+
 ## Answered 2026-12-14 (owner)
 
 - **O-rings:** fitted in all recent valve tests.
