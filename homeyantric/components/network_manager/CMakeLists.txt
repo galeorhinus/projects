@@ -32,7 +32,7 @@ if(NET_MGR_HAS_BED)
 endif()
 
 idf_component_register(
-    SRCS "NetworkManager.cpp"
+    SRCS "NetworkManager.cpp" "HomeApi.cpp"
     INCLUDE_DIRS "."
     REQUIRES ${NET_MGR_REQUIRES}
 )

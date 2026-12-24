@@ -154,8 +154,9 @@ void BedControl::initFactoryDefaults() {
         setSavedPos("p1_head", 0);        setSavedPos("p1_foot", 0); setSavedLabel("p1_label", "P1");
         setSavedPos("p2_head", 0);        setSavedPos("p2_foot", 0); setSavedLabel("p2_label", "P2");
 
-        setSavedPos("head_max_ms", HEAD_MAX_MS_DEFAULT);
-        setSavedPos("foot_max_ms", FOOT_MAX_MS_DEFAULT);
+        // An erase from the app keeps the travel limits, so only fill them in when missing.
+        setSavedPos("head_max_ms", getSavedPos("head_max_ms", HEAD_MAX_MS_DEFAULT));
+        setSavedPos("foot_max_ms", getSavedPos("foot_max_ms", FOOT_MAX_MS_DEFAULT));
     }
 }
 

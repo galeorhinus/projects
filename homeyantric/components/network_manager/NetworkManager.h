@@ -5,7 +5,7 @@
 class NetworkManager {
 public:
     void begin();
-    void startWebServer();
+    bool startWebServer();  // true when the web page is up
     void startSntp();
     void startMdns();
 

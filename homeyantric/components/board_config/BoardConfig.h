@@ -2,9 +2,7 @@
 
 #define DEBUG_LEVEL 1
 
-// --- WIFI ---
-#define WIFI_SSID         "galeasus24"
-#define WIFI_PASS         "galeasus2.4"
+// --- Network name fallback ---
 #define MDNS_HOSTNAME     "elev8"
 
 #ifdef CONFIG_APP_ROLE_BED

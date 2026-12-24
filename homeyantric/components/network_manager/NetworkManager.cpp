@@ -3,6 +3,7 @@
 #include "Pump.h"
 #endif
 #include "BoardConfig.h"
+#include "HomeApi.h"
 #include "LightConfig.h"
 #include "esp_log.h"
 #include "esp_ota_ops.h"
@@ -263,10 +264,10 @@ static esp_err_t light_migrate_handler(httpd_req_t *req);
 static esp_err_t role_disabled_handler(httpd_req_t *req);
 static esp_err_t legacy_status_handler(httpd_req_t *req);
 static esp_err_t close_ap_handler(httpd_req_t *req);
-static esp_err_t reset_wifi_handler(httpd_req_t *req);
 static esp_err_t ota_upload_handler(httpd_req_t *req);
 static esp_err_t peer_discover_handler(httpd_req_t *req);
 static esp_err_t peer_lookup_handler(httpd_req_t *req);
+static esp_err_t device_info_handler(httpd_req_t *req);
 static esp_err_t system_role_handler(httpd_req_t *req);
 static esp_err_t system_labels_handler(httpd_req_t *req);
 static esp_err_t light_brightness_handler(httpd_req_t *req);
@@ -338,14 +339,7 @@ extern "C" size_t log_get_chunk_size();
 extern "C" size_t log_get_chunks_per_day();
 extern "C" bool log_store_clear_all();
 
-// Simple CORS helper
-static inline void add_cors(httpd_req_t *req) {
-    httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
-    httpd_resp_set_hdr(req, "Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    httpd_resp_set_hdr(req, "Access-Control-Allow-Headers",
-                       "Content-Type, contenttype, Accept");
-    httpd_resp_set_hdr(req, "Access-Control-Max-Age", "600");
-}
+static inline void add_cors(httpd_req_t *req) { homeapi::addCors(req); }
 
 static const char *kLabelNamespace = "labels";
 static const char *kLabelKeyDeviceName = "device_name";
@@ -2728,7 +2722,6 @@ static esp_err_t watering_handler(httpd_req_t *req) {
 static const httpd_uri_t URI_PUMP_STATUS = { .uri = "/rpc/Watering.Status", .method = HTTP_GET, .handler = watering_handler };
 static const httpd_uri_t URI_PUMP_COMMAND = { .uri = "/rpc/Watering.Command", .method = HTTP_POST, .handler = watering_handler };
 #endif
-static const httpd_uri_t URI_RESET_WIFI = { .uri = "/reset_wifi", .method = HTTP_POST, .handler = reset_wifi_handler, .user_ctx = NULL };
 static const httpd_uri_t URI_OTA = { .uri = "/rpc/Bed.OTA", .method = HTTP_POST, .handler = ota_upload_handler, .user_ctx = NULL };
 static const httpd_uri_t URI_LOG = { .uri = "/rpc/Bed.Log", .method = HTTP_POST, .handler = log_handler, .user_ctx = NULL };
 static const httpd_uri_t URI_LOG_SETTINGS = { .uri = "/rpc/Log.Settings", .method = HTTP_POST, .handler = log_settings_handler, .user_ctx = NULL };
@@ -2737,6 +2730,7 @@ static const httpd_uri_t URI_LOG_CLEANUP = { .uri = "/rpc/Log.Cleanup", .method 
 static const httpd_uri_t URI_LOG_STATS = { .uri = "/rpc/Log.Stats", .method = HTTP_GET, .handler = log_stats_handler, .user_ctx = NULL };
 static const httpd_uri_t URI_PEER_DISCOVER = { .uri = "/rpc/Peer.Discover", .method = HTTP_GET, .handler = peer_discover_handler, .user_ctx = NULL };
 static const httpd_uri_t URI_PEER_LOOKUP = { .uri = "/rpc/Peer.Lookup", .method = HTTP_GET, .handler = peer_lookup_handler, .user_ctx = NULL };
+static const httpd_uri_t URI_DEVICE_INFO = { .uri = "/rpc/Device.Info", .method = HTTP_GET, .handler = device_info_handler, .user_ctx = NULL };
 static const httpd_uri_t URI_SYSTEM_ROLE = { .uri = "/rpc/System.Role", .method = HTTP_GET, .handler = system_role_handler, .user_ctx = NULL };
 static const httpd_uri_t URI_SYSTEM_LABELS_GET = { .uri = "/rpc/System.Labels", .method = HTTP_GET, .handler = system_labels_handler, .user_ctx = NULL };
 static const httpd_uri_t URI_SYSTEM_LABELS_SET = { .uri = "/rpc/System.Labels", .method = HTTP_POST, .handler = system_labels_handler, .user_ctx = NULL };
@@ -2761,6 +2755,13 @@ static const httpd_uri_t URI_OPTIONS_LIGHT_DIGITAL_SWEEP = { .uri = "/rpc/Light.
 static const httpd_uri_t URI_OPTIONS_LIGHT_DIGITAL_PRESET = { .uri = "/rpc/Light.DigitalPreset", .method = HTTP_OPTIONS, .handler = options_cors_handler, .user_ctx = NULL };
 static const httpd_uri_t URI_OPTIONS_LIGHT_PRESET = { .uri = "/rpc/Light.Preset", .method = HTTP_OPTIONS, .handler = options_cors_handler, .user_ctx = NULL };
 
+// A new firmware is on trial until it has joined Wi-Fi and its web page is up.
+static bool update_on_trial() {
+    esp_ota_img_states_t state;
+    return esp_ota_get_state_partition(esp_ota_get_running_partition(), &state) == ESP_OK &&
+           (state == ESP_OTA_IMG_NEW || state == ESP_OTA_IMG_PENDING_VERIFY);
+}
+
 static void onProvisioned(const char* sta_ip) {
     ESP_LOGI(TAG, "Provisioning complete. STA IP: %s", sta_ip ? sta_ip : "unknown");
     if (s_instance) {
@@ -2783,7 +2784,11 @@ static void onProvisioned(const char* sta_ip) {
 #endif
         s_instance->startSntp();
         s_instance->startMdns();
-        s_instance->startWebServer();
+        if (s_instance->startWebServer() && update_on_trial()) {
+            ESP_LOGI(TAG, "The new firmware works. Keeping it.");
+            esp_ota_mark_app_valid_cancel_rollback();
+        }
+        homeapi::startSharing();
     }
 }
 
@@ -5289,15 +5294,12 @@ static esp_err_t legacy_status_handler(httpd_req_t *req) {
             snprintf(ip_str, sizeof(ip_str), IPSTR, IP2STR(&info.ip));
         }
     }
-    std::string hostStr = wifiProvisioningGetHostname();
-    std::string ssidStr = wifiProvisioningGetSsid();
-    char resp[256];
-    int len = snprintf(resp, sizeof(resp),
-                       "{\"state\":\"connected\",\"staIpStr\":\"%s\",\"mdnsHostStr\":\"%s\",\"ssid\":\"%s\"}",
-                       ip_str, hostStr.c_str(), ssidStr.c_str());
-    httpd_resp_set_type(req, "application/json");
-    httpd_resp_send(req, resp, len);
-    return ESP_OK;
+    cJSON *root = cJSON_CreateObject();
+    cJSON_AddStringToObject(root, "state", "connected");
+    cJSON_AddStringToObject(root, "staIpStr", ip_str);
+    cJSON_AddStringToObject(root, "mdnsHostStr", wifiProvisioningGetHostname());
+    cJSON_AddStringToObject(root, "ssid", wifiProvisioningGetSsid().c_str());
+    return homeapi::sendJson(req, root);
 }
 
 // UI log sink: record client-side messages to serial
@@ -5602,21 +5604,9 @@ static esp_err_t close_ap_handler(httpd_req_t *req) {
     return ESP_OK;
 }
 
-// Reset Wi-Fi credentials and restart
-static esp_err_t reset_wifi_handler(httpd_req_t *req) {
-    add_cors(req);
-    ESP_LOGW(TAG, "Received /reset_wifi request");
-    esp_wifi_restore();
-    const char resp[] = "{\"status\":\"ok\"}";
-    httpd_resp_set_type(req, "application/json");
-    httpd_resp_send(req, resp, HTTPD_RESP_USE_STRLEN);
-    vTaskDelay(pdMS_TO_TICKS(200));
-    esp_restart();
-    return ESP_OK;
-}
-
 static esp_err_t ota_upload_handler(httpd_req_t *req) {
     add_cors(req);
+    if (!homeapi::allowed(req)) return ESP_OK;
     ESP_LOGI(TAG, "OTA upload started (size=%d)", req->content_len);
     const esp_partition_t *update_partition = esp_ota_get_next_update_partition(NULL);
     if (update_partition == NULL) {
@@ -6163,6 +6153,7 @@ static esp_err_t peer_discover_handler(httpd_req_t *req) {
 #endif
 
     cJSON *res = cJSON_CreateObject();
+    cJSON_AddStringToObject(res, "id", homeapi::chipId().c_str());
     cJSON_AddStringToObject(res, "host", host.c_str());
     cJSON_AddStringToObject(res, "ip", ip_str);
 #ifdef CONFIG_APP_ROLE_WATERING
@@ -6209,6 +6200,41 @@ static esp_err_t peer_discover_handler(httpd_req_t *req) {
     free(jsonStr);
     cJSON_Delete(res);
     return ESP_OK;
+}
+
+// "Who are you?" One answer that a page, an app or another device can rely on.
+static esp_err_t device_info_handler(httpd_req_t *req) {
+    add_cors(req);
+    const std::string host = wifiProvisioningGetHostname();
+    std::string name, room;
+    load_labels(host, &name, &room);
+    char ip[16] = "";
+    esp_netif_ip_info_t info;
+    esp_netif_t *netif = esp_netif_get_handle_from_ifkey("WIFI_STA_DEF");
+    if (netif && esp_netif_get_ip_info(netif, &info) == ESP_OK) esp_ip4addr_ntoa(&info.ip, ip, sizeof(ip));
+
+    cJSON *res = cJSON_CreateObject();
+    cJSON_AddStringToObject(res, "id", homeapi::chipId().c_str());
+    cJSON_AddNumberToObject(res, "api", 1);
+    cJSON_AddStringToObject(res, "name", name.c_str());
+    cJSON_AddStringToObject(res, "room", room.c_str());
+    cJSON_AddStringToObject(res, "type", build_type_string().c_str());
+    cJSON_AddStringToObject(res, "roles", build_roles_string().c_str());
+    cJSON_AddStringToObject(res, "host", host.c_str());
+    cJSON_AddStringToObject(res, "ip", ip);
+    cJSON_AddStringToObject(res, "fw", UI_BUILD_TAG);
+    // Only sensors this firmware really reads. Watering has none yet: its pump is still simulated.
+    cJSON *sensors = cJSON_AddArrayToObject(res, "sensors");
+#if APP_ROLE_BED && CONFIG_IDF_TARGET_ESP32S3
+    cJSON_AddItemToArray(sensors, cJSON_CreateString("motor_current"));
+#else
+    (void)sensors;
+#endif
+#ifdef CONFIG_APP_ROLE_WATERING
+    cJSON_AddNumberToObject(res, "outlets", CONFIG_WATERING_OUTLETS);
+    cJSON_AddBoolToObject(res, "simulated", true);
+#endif
+    return homeapi::sendJson(req, res);
 }
 
 // Report local role(s) for the UI
@@ -6305,7 +6331,7 @@ static esp_err_t peer_lookup_handler(httpd_req_t *req) {
     mdns_result_t *results = nullptr;
     std::string self = wifiProvisioningGetHostname();
     if (self.empty()) self = MDNS_HOSTNAME;
-    esp_err_t err = mdns_query_ptr("_homeyantric", "_tcp", 2000, 8, &results);
+    esp_err_t err = mdns_query_ptr("_homeyantric", "_tcp", 2000, 16, &results);
     if (err != ESP_OK && err != ESP_ERR_NOT_FOUND) {
         ESP_LOGW(TAG, "Peer.Lookup mDNS query failed: %s", esp_err_to_name(err));
     }
@@ -6324,7 +6350,9 @@ static esp_err_t peer_lookup_handler(httpd_req_t *req) {
         }
         if (r->txt_count > 0 && r->txt) {
             for (size_t i = 0; i < r->txt_count; ++i) {
-                if (strcmp(r->txt[i].key, "type") == 0) {
+                if (strcmp(r->txt[i].key, "id") == 0) {
+                    cJSON_AddStringToObject(o, "id", r->txt[i].value);
+                } else if (strcmp(r->txt[i].key, "type") == 0) {
                     cJSON_AddStringToObject(o, "type", r->txt[i].value);
                 } else if (strcmp(r->txt[i].key, "roles") == 0) {
                     cJSON_AddStringToObject(o, "roles", r->txt[i].value);
@@ -6372,10 +6400,19 @@ static esp_err_t options_cors_handler(httpd_req_t *req) {
     return ESP_OK;
 }
 
+static void update_check_task(void *) {
+    vTaskDelay(pdMS_TO_TICKS(10 * 60 * 1000));
+    if (update_on_trial() && esp_ota_check_rollback_is_possible()) {
+        ESP_LOGE(TAG, "The new firmware never got online. Going back to the previous one.");
+        esp_ota_mark_app_invalid_rollback_and_reboot();
+    }
+    vTaskDelete(nullptr);
+}
+
 void NetworkManager::begin() {
     s_instance = this;
     ESP_LOGI(TAG, "Build: %s", UI_BUILD_TAG);
-    esp_ota_mark_app_valid_cancel_rollback();
+    xTaskCreate(update_check_task, "update_check", 3072, nullptr, 2, nullptr);
 
     // Initialize light GPIO (default OFF)
 #if APP_ROLE_LIGHT
@@ -6424,7 +6461,6 @@ void NetworkManager::begin() {
 #endif
 
     wifiProvisioningConfig cfg = {
-        .apSsid = "HomeYantric-Setup",
         .onSuccess = onProvisioned
     };
     esp_err_t err = wifiProvisioningStart(&cfg);
@@ -6434,17 +6470,18 @@ void NetworkManager::begin() {
 }
 
 void NetworkManager::startSntp() {
+    if (esp_sntp_enabled()) return;  // Wi-Fi came back
     esp_sntp_setoperatingmode(SNTP_OPMODE_POLL);
     esp_sntp_setservername(0, "pool.ntp.org");
     esp_sntp_init();
 }
 
-void NetworkManager::startWebServer() {
+bool NetworkManager::startWebServer() {
     s_http_server_start_attempts++;
     if (s_http_server_started || server != nullptr) {
         ESP_LOGW(TAG, "HTTP server already started; skipping start (attempt=%lu, handle=%p)",
             static_cast<unsigned long>(s_http_server_start_attempts), server);
-        return;
+        return s_http_server_started;
     }
 
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
@@ -6456,74 +6493,76 @@ void NetworkManager::startWebServer() {
     if (httpd_start(&server, &config) == ESP_OK) {
         s_http_server_started = true;
         ESP_LOGI(TAG, "Main HTTP server started on port %d", config.server_port);
-        httpd_register_uri_handler(server, &URI_IDX);
-        httpd_register_uri_handler(server, &URI_INDEX);
-        httpd_register_uri_handler(server, &URI_APP);
-        httpd_register_uri_handler(server, &URI_STYLE);
-        httpd_register_uri_handler(server, &URI_JS);
-        httpd_register_uri_handler(server, &URI_VIS);
-        httpd_register_uri_handler(server, &URI_ICON);
-        httpd_register_uri_handler(server, &URI_FAVICO);
-        httpd_register_uri_handler(server, &URI_SW);
-        httpd_register_uri_handler(server, &URI_BRAND);
+        homeapi::registerGuarded(server, &URI_IDX);
+        homeapi::registerGuarded(server, &URI_INDEX);
+        homeapi::registerGuarded(server, &URI_APP);
+        homeapi::registerGuarded(server, &URI_STYLE);
+        homeapi::registerGuarded(server, &URI_JS);
+        homeapi::registerGuarded(server, &URI_VIS);
+        homeapi::registerGuarded(server, &URI_ICON);
+        homeapi::registerGuarded(server, &URI_FAVICO);
+        homeapi::registerGuarded(server, &URI_SW);
+        homeapi::registerGuarded(server, &URI_BRAND);
 #if APP_ROLE_BED
-        httpd_register_uri_handler(server, &URI_CMD);
-        httpd_register_uri_handler(server, &URI_STATUS);
-        httpd_register_uri_handler(server, &URI_EVENTS);
+        homeapi::registerGuarded(server, &URI_CMD);
+        homeapi::registerGuarded(server, &URI_STATUS);
+        homeapi::registerGuarded(server, &URI_EVENTS);
 #endif
 #if APP_ROLE_LIGHT
-        httpd_register_uri_handler(server, &URI_LIGHT_CMD);
-        httpd_register_uri_handler(server, &URI_LIGHT_STATUS);
-        httpd_register_uri_handler(server, &URI_LIGHT_MIGRATE);
-        httpd_register_uri_handler(server, &URI_LIGHT_BRIGHTNESS_GET);
-        httpd_register_uri_handler(server, &URI_LIGHT_BRIGHTNESS_SET);
-        httpd_register_uri_handler(server, &URI_LIGHT_WIRING_GET);
-        httpd_register_uri_handler(server, &URI_LIGHT_WIRING_SET);
-        httpd_register_uri_handler(server, &URI_LIGHT_RGB);
-        httpd_register_uri_handler(server, &URI_LIGHT_RGB_TEST);
-        httpd_register_uri_handler(server, &URI_LIGHT_DIGITAL_TEST);
-        httpd_register_uri_handler(server, &URI_LIGHT_DIGITAL_CHASE);
-        httpd_register_uri_handler(server, &URI_LIGHT_DIGITAL_WIPE);
-        httpd_register_uri_handler(server, &URI_LIGHT_DIGITAL_PULSE);
-        httpd_register_uri_handler(server, &URI_LIGHT_DIGITAL_RAINBOW);
-        httpd_register_uri_handler(server, &URI_LIGHT_DIGITAL_STOP);
-        httpd_register_uri_handler(server, &URI_LIGHT_DIGITAL_PALETTE_GET);
-        httpd_register_uri_handler(server, &URI_LIGHT_DIGITAL_PALETTE_SET);
-        httpd_register_uri_handler(server, &URI_LIGHT_DIGITAL_PALETTE_EFFECT);
-        httpd_register_uri_handler(server, &URI_LIGHT_DIGITAL_GRADIENT);
-        httpd_register_uri_handler(server, &URI_LIGHT_DIGITAL_SCROLL);
-        httpd_register_uri_handler(server, &URI_LIGHT_DIGITAL_MORPH);
-        httpd_register_uri_handler(server, &URI_LIGHT_DIGITAL_SWEEP);
-        httpd_register_uri_handler(server, &URI_LIGHT_DIGITAL_PRESET_GET);
-        httpd_register_uri_handler(server, &URI_LIGHT_DIGITAL_PRESET_SET);
-        httpd_register_uri_handler(server, &URI_LIGHT_PRESET_GET);
-        httpd_register_uri_handler(server, &URI_LIGHT_PRESET_SET);
+        homeapi::registerGuarded(server, &URI_LIGHT_CMD);
+        homeapi::registerGuarded(server, &URI_LIGHT_STATUS);
+        homeapi::registerGuarded(server, &URI_LIGHT_MIGRATE);
+        homeapi::registerGuarded(server, &URI_LIGHT_BRIGHTNESS_GET);
+        homeapi::registerGuarded(server, &URI_LIGHT_BRIGHTNESS_SET);
+        homeapi::registerGuarded(server, &URI_LIGHT_WIRING_GET);
+        homeapi::registerGuarded(server, &URI_LIGHT_WIRING_SET);
+        homeapi::registerGuarded(server, &URI_LIGHT_RGB);
+        homeapi::registerGuarded(server, &URI_LIGHT_RGB_TEST);
+        homeapi::registerGuarded(server, &URI_LIGHT_DIGITAL_TEST);
+        homeapi::registerGuarded(server, &URI_LIGHT_DIGITAL_CHASE);
+        homeapi::registerGuarded(server, &URI_LIGHT_DIGITAL_WIPE);
+        homeapi::registerGuarded(server, &URI_LIGHT_DIGITAL_PULSE);
+        homeapi::registerGuarded(server, &URI_LIGHT_DIGITAL_RAINBOW);
+        homeapi::registerGuarded(server, &URI_LIGHT_DIGITAL_STOP);
+        homeapi::registerGuarded(server, &URI_LIGHT_DIGITAL_PALETTE_GET);
+        homeapi::registerGuarded(server, &URI_LIGHT_DIGITAL_PALETTE_SET);
+        homeapi::registerGuarded(server, &URI_LIGHT_DIGITAL_PALETTE_EFFECT);
+        homeapi::registerGuarded(server, &URI_LIGHT_DIGITAL_GRADIENT);
+        homeapi::registerGuarded(server, &URI_LIGHT_DIGITAL_SCROLL);
+        homeapi::registerGuarded(server, &URI_LIGHT_DIGITAL_MORPH);
+        homeapi::registerGuarded(server, &URI_LIGHT_DIGITAL_SWEEP);
+        homeapi::registerGuarded(server, &URI_LIGHT_DIGITAL_PRESET_GET);
+        homeapi::registerGuarded(server, &URI_LIGHT_DIGITAL_PRESET_SET);
+        homeapi::registerGuarded(server, &URI_LIGHT_PRESET_GET);
+        homeapi::registerGuarded(server, &URI_LIGHT_PRESET_SET);
 #endif
         // Absorb legacy tray/curtains polls from older UIs
-        httpd_register_uri_handler(server, &URI_TRAY_STATUS_DISABLED);
-        httpd_register_uri_handler(server, &URI_CURTAIN_STATUS_DISABLED);
-        httpd_register_uri_handler(server, &URI_OTA);
-        httpd_register_uri_handler(server, &URI_LOG);
-        httpd_register_uri_handler(server, &URI_LOG_SETTINGS);
-        httpd_register_uri_handler(server, &URI_LOG_GET);
-        httpd_register_uri_handler(server, &URI_LOG_CLEANUP);
-        httpd_register_uri_handler(server, &URI_LOG_STATS);
-        httpd_register_uri_handler(server, &URI_LEGACY_STATUS);
-        httpd_register_uri_handler(server, &URI_CLOSE_AP);
+        homeapi::registerGuarded(server, &URI_TRAY_STATUS_DISABLED);
+        homeapi::registerGuarded(server, &URI_CURTAIN_STATUS_DISABLED);
+        homeapi::registerGuarded(server, &URI_OTA);
+        homeapi::registerGuarded(server, &URI_LOG);
+        homeapi::registerGuarded(server, &URI_LOG_SETTINGS);
+        homeapi::registerGuarded(server, &URI_LOG_GET);
+        homeapi::registerGuarded(server, &URI_LOG_CLEANUP);
+        homeapi::registerGuarded(server, &URI_LOG_STATS);
+        homeapi::registerGuarded(server, &URI_LEGACY_STATUS);
+        homeapi::registerGuarded(server, &URI_CLOSE_AP);
 #ifdef CONFIG_APP_ROLE_WATERING
-        httpd_register_uri_handler(server, &URI_PUMP_STATUS);
-        httpd_register_uri_handler(server, &URI_PUMP_COMMAND);
+        homeapi::registerGuarded(server, &URI_PUMP_STATUS);
+        homeapi::registerGuarded(server, &URI_PUMP_COMMAND);
         static const httpd_uri_t pumpOptions = { .uri = "/rpc/Watering.Command", .method = HTTP_OPTIONS, .handler = options_cors_handler };
-        httpd_register_uri_handler(server, &pumpOptions);
+        homeapi::registerGuarded(server, &pumpOptions);
 #endif
-        httpd_register_uri_handler(server, &URI_RESET_WIFI);
-        httpd_register_uri_handler(server, &URI_PEER_DISCOVER);
-        httpd_register_uri_handler(server, &URI_PEER_LOOKUP);
-        httpd_register_uri_handler(server, &URI_SYSTEM_ROLE);
-        httpd_register_uri_handler(server, &URI_SYSTEM_LABELS_GET);
-        httpd_register_uri_handler(server, &URI_SYSTEM_LABELS_SET);
-        httpd_register_uri_handler(server, &URI_OPTIONS_ALL);
+        homeapi::registerGuarded(server, &URI_PEER_DISCOVER);
+        homeapi::registerGuarded(server, &URI_PEER_LOOKUP);
+        homeapi::registerGuarded(server, &URI_SYSTEM_ROLE);
+        homeapi::registerGuarded(server, &URI_SYSTEM_LABELS_GET);
+        homeapi::registerGuarded(server, &URI_SYSTEM_LABELS_SET);
+        homeapi::registerGuarded(server, &URI_DEVICE_INFO);
+        homeapi::registerHandlers(server);
+        homeapi::registerGuarded(server, &URI_OPTIONS_ALL);
     }
+    return s_http_server_started;
 }
 
 void NetworkManager::startMdns() {
@@ -6573,7 +6612,10 @@ void NetworkManager::startMdns() {
 #ifdef CONFIG_APP_ROLE_WATERING
     std::string outlets = std::to_string(CONFIG_WATERING_OUTLETS);
 #endif
+    const std::string id = homeapi::chipId();
     mdns_txt_item_t txt[] = {
+        { (char *)"id", (char *)id.c_str() },
+        { (char *)"api", (char *)"1" },
 #ifdef CONFIG_APP_ROLE_WATERING
         { (char *)"outlets", (char *)outlets.c_str() },
 #endif
