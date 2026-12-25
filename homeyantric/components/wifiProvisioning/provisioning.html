@@ -33,9 +33,13 @@
     <div class="container">
         <div class="header">
             <div class="logo">
-                <svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                  <rect x="5" y="5" width="110" height="70" rx="20" ry="20" fill="#3d4d24"/>
-                  <path d="M25 20 V 60 M95 20 V 60 M25 40 H 95 M60 40 V 60" stroke="#cbd5c1" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <mask id="logo-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+                    <path d="M32 8 L56 28 V56 H8 V28 Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+                    <path d="M18 31 L32 43 L46 31 M32 43 V62" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="32" cy="24" r="5.5" fill="#000"/>
+                  </mask>
+                  <rect width="64" height="64" fill="#b9cf8b" mask="url(#logo-cut)"/>
                 </svg>
             </div>
             <h1>HomeYantric</h1>
