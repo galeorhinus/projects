@@ -42,41 +42,36 @@ body {
 }
 .container.hidden { display: none; }
 
+/* Shown over the bed page when the bed stops answering. The device tabs stay usable. */
 #offline-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.2);
     display: flex;
-    align-items: flex-start;
-    justify-content: flex-end;
-    padding: 96px 20px 0 20px;
-    z-index: 2500;
-    pointer-events: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 20px 60px;
+    background: rgba(13, 17, 23, 0.82);
+    z-index: 1050;
 }
 #offline-overlay.hidden { display: none; }
 .offline-card {
-    background: #111827;
-    border: 1px solid #273449;
-    border-radius: 14px;
-    padding: 20px;
-    width: 260px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 350px;
+    padding: 26px 22px 24px;
+    border: 1px solid #3d4d24;
+    border-radius: 26px;
+    background: #1a2016;
+    color: #eef2e6;
     text-align: center;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.35);
-    pointer-events: auto;
+    font-size: 17px;
+    line-height: 1.4;
 }
-.offline-card .spinner { margin: 0 auto 12px auto; }
-.offline-text { margin-bottom: 12px; color: #e5e7eb; }
-.offline-subtext { margin-bottom: 12px; color: #9ca3af; font-size: 14px; }
-.offline-retry {
-    background: #4b5563;
-    color: #f9fafb;
-    border: none;
-    border-radius: 10px;
-    padding: 10px 14px;
-    font-weight: 600;
-    cursor: pointer;
-}
-.offline-retry:hover { background: #6b7280; }
+.offline-title { margin: 0; font-size: 26px; line-height: 1.15; }
+.offline-subtext { margin-top: 6px; color: #b7c0a8; }
+.offline-card .spinner { margin: 22px auto 14px; border-color: rgba(255,255,255,0.2); border-top-color: #b9cf8b; }
+.offline-text { font-size: 21px; }
+.offline-card p { margin: 8px 0 0; }
 
 .toast {
     position: fixed;
@@ -2950,4 +2945,176 @@ body.style-c .ghost {
     body.printing-label * { visibility: hidden; }
     body.printing-label .setup-label, body.printing-label .setup-label * { visibility: visible; }
     body.printing-label .setup-label { position: fixed; left: 0; top: 0; width: 80mm; margin: 0; }
+}
+
+/* ---------- The bed's own button ("+ Save" while empty) ---------- */
+#p3-plus { display: none; stroke: #cbd5c1; }
+#btn-p3.is-empty { border-style: dashed; }
+#btn-p3.is-empty #p3-icon-line { display: none; }
+#btn-p3.is-empty #p3-plus { display: inline; }
+
+.save-slot-name { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.save-slot-name input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border: 2px solid currentColor;
+    border-radius: 14px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 18px;
+}
+#save-slot-symbols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#save-slot-symbols button { height: 54px; padding: 0; border-radius: 16px; }
+
+/* ---------- Bedroom and Turntable (bed-looks.js sets the --look colours) ---------- */
+#bed-look { display: none; }
+body.look-bedroom, body.look-turntable {
+    padding: 0;
+    background: var(--look-panel);
+    color: var(--look-ink);
+}
+body.look-bedroom { font-family: "Baloo 2", "Trebuchet MS", sans-serif; }
+body.look-turntable { font-family: "Anek Latin", "Segoe UI", sans-serif; }
+:is(body.look-bedroom, body.look-turntable) :is(.hero-header, #bed-tab) { display: none; }
+:is(body.look-bedroom, body.look-turntable) .container { max-width: 480px; }
+:is(body.look-bedroom, body.look-turntable) #bed-look {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+    overflow: hidden;
+}
+#bed-look button {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+#bed-look button:focus-visible { outline: 3px solid var(--look-ink); outline-offset: 2px; }
+#bed-look button:disabled { opacity: 0.35; cursor: default; }
+
+.look-stage { position: relative; flex: none; overflow: hidden; height: 360px; transition: background-color 0.8s; }
+.look-turntable .look-stage { height: 372px; }
+.look-scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.look-scene[data-turn] { touch-action: none; cursor: grab; }
+.look-scene [data-drag] { touch-action: none; cursor: ns-resize; }
+.look-light { transition: fill 0.8s; }
+.look-stage header {
+    position: absolute;
+    inset: 12px 12px auto 20px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+}
+.look-brand { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; line-height: 1; }
+.look-tools { display: flex; gap: 4px; pointer-events: auto; }
+.look-tools button { min-width: 44px; height: 44px; font-size: 16px; font-weight: 600; }
+.look-tools button:first-child { padding: 0 14px; }
+.look-title { position: absolute; left: 20px; top: 64px; pointer-events: none; }
+.look-title strong { display: block; font-size: 32px; font-weight: 700; line-height: 1.05; }
+.look-title span { display: block; margin-top: 4px; font-size: 18px; font-weight: 500; line-height: 1.3; }
+.look-turntable .look-title strong { font-weight: 600; }
+.look-turntable .look-title span { margin: 0; font-weight: 400; color: var(--look-mute); }
+
+.look-controls { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 14px 16px 12px; }
+#bed-look .look-hold { width: 100%; height: 62px; gap: 8px; touch-action: none; }
+#bed-look .look-hold.on, #bed-look .look-preset.on { background: var(--look-on); color: var(--look-onInk); }
+.look-remote { display: flex; gap: 10px; }
+.look-pair { flex: 1; display: flex; flex-direction: column; gap: 3px; text-align: center; font-size: 16px; font-weight: 700; line-height: 1.35; }
+.look-bedroom #bed-look .look-hold:not(.on) { background: var(--look-tile); }
+.look-bedroom #bed-look .look-hold { border-radius: 20px; }
+.look-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+#bed-look :is(.look-preset, .look-save) { flex-direction: column; min-height: 60px; border-radius: 16px; font-size: 15px; font-weight: 600; line-height: 1.2; }
+#bed-look .look-preset { padding: 4px 0; background: var(--look-tile); }
+.look-preset span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#bed-look .look-save { border: 2px dashed var(--look-mute); }
+#bed-look .look-stop { gap: 12px; height: 60px; border-radius: 20px; background: var(--look-stop); color: var(--look-stopInk); font-size: 24px; font-weight: 700; line-height: 1; }
+.look-stop svg { width: 20px; height: 20px; }
+#bed-look .look-stop.on { background: var(--look-go); color: var(--look-goInk); }
+
+.look-turntable .look-remote { gap: 14px; height: 208px; }
+.look-turntable .look-pair { justify-content: space-between; border-radius: 44px; background: var(--look-tile); font-size: 20px; font-weight: 600; line-height: 1; }
+.look-turntable #bed-look .look-pair .look-hold { height: 78px; }
+.look-turntable #bed-look .look-pair .look-hold:first-child { border-radius: 44px 44px 14px 14px; }
+.look-turntable #bed-look .look-pair .look-hold:last-child { border-radius: 14px 14px 44px 44px; }
+.look-middle { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+.look-turntable #bed-look .look-middle .look-hold { height: 48px; border-radius: 24px; background: var(--look-tile); font-size: 18px; font-weight: 600; }
+.look-turntable #bed-look .look-middle .look-hold.on { background: var(--look-on); }
+.look-turntable #bed-look .look-stop { flex-direction: column; gap: 5px; width: 96px; height: 96px; border-radius: 50%; font-size: 19px; }
+.look-turntable .look-stop svg { width: 24px; height: 24px; }
+.look-turntable #bed-look .look-preset { min-height: 72px; justify-content: flex-end; gap: 3px; border-radius: 18px; line-height: 1.1; }
+
+@media (max-height: 759px) {
+    .look-stage { height: 262px; }
+    .look-turntable .look-stage { height: 250px; }
+    .look-title { top: 52px; }
+    .look-title strong { font-size: 28px; }
+    .look-controls { gap: 8px; padding: 10px 16px; }
+    #bed-look .look-hold { height: 50px; }
+    #bed-look :is(.look-preset, .look-save) { min-height: 56px; }
+    #bed-look .look-stop { height: 50px; }
+    .look-turntable .look-remote { height: 178px; }
+    .look-turntable #bed-look .look-pair .look-hold { height: 64px; }
+    .look-turntable #bed-look .look-middle .look-hold { height: 42px; }
+    .look-turntable #bed-look .look-stop { width: 84px; height: 84px; }
+    .look-turntable #bed-look .look-preset { min-height: 64px; padding: 0 0 4px; }
+}
+
+/* The page's own parts, in the colours of the look */
+:is(body.look-bedroom, body.look-turntable) .tab-switch { background: var(--look-panel); box-shadow: 0 -1px var(--look-line); }
+:is(body.look-bedroom, body.look-turntable) .tab-btn { background: none !important; color: var(--look-mute) !important; box-shadow: none !important; }
+:is(body.look-bedroom, body.look-turntable) .tab-btn.active { color: var(--look-ink) !important; box-shadow: inset 0 3px var(--look-ink) !important; }
+:is(body.look-bedroom, body.look-turntable) #save-slot-modal .modal-content { background: var(--look-panel); color: var(--look-ink); border-radius: 24px; }
+:is(body.look-bedroom, body.look-turntable) #save-slot-modal h2 { color: inherit; }
+:is(body.look-bedroom, body.look-turntable) #save-slot-modal p { color: var(--look-mute); }
+:is(body.look-bedroom, body.look-turntable) #save-slot-modal button { border: 3px solid transparent; border-radius: 16px; background: var(--look-tile); color: var(--look-ink); font-family: inherit; }
+:is(body.look-bedroom, body.look-turntable) #save-slot-modal button[aria-pressed="true"] { border-color: var(--look-on); }
+:is(body.look-bedroom, body.look-turntable) #save-slot-modal button[type="submit"] { background: var(--look-on); color: var(--look-onInk); }
+
+/* No answer from the bed: the scene greys out and the card covers the buttons */
+.bed-lost .look-scene { opacity: 0.45; filter: grayscale(0.75); }
+.bed-lost .look-controls { opacity: 0.22; }
+:is(body.look-bedroom, body.look-turntable) #offline-overlay { align-items: flex-start; padding: 434px 24px 0; background: none; pointer-events: none; }
+:is(body.look-bedroom, body.look-turntable) .offline-card { border: 0; background: var(--look-on); color: var(--look-onInk); }
+:is(body.look-bedroom, body.look-turntable) :is(.offline-title, .offline-subtext) { display: none; }
+:is(body.look-bedroom, body.look-turntable) .offline-card .spinner { margin-top: 0; border-color: var(--look-track); border-top-color: var(--look-onInk); }
+@media (max-height: 759px) {
+    :is(body.look-bedroom, body.look-turntable) #offline-overlay { padding-top: 300px; }
+}
+
+.look-fade { animation: look-soft 0.5s ease-out; }
+.look-drift { animation: look-drift 4s ease-in-out infinite both; }
+.look-fall { animation: look-fall 4s ease-in-out infinite both; }
+.look-orbit { offset-rotate: 0deg; animation: look-orbit 14s linear infinite; }
+.look-front { animation: look-orbit 14s linear infinite, look-front 14s step-end infinite; }
+.look-back { animation: look-orbit 14s linear infinite, look-back 14s step-end infinite; }
+.look-twinkle { animation: look-twinkle 4s ease-in-out infinite; }
+.look-flicker { animation: look-flicker 5s ease-in-out infinite; }
+.look-hush { animation: look-hush 4s ease-out infinite both; }
+@keyframes look-soft { from { opacity: 0; } }
+@keyframes look-drift { from { opacity: 0; transform: translate(0, 8px); } 40% { opacity: 1; } to { opacity: 0; transform: translate(8px, -14px); } }
+@keyframes look-fall { from { opacity: 0; transform: translate(0, -9px); } 40% { opacity: 1; } to { opacity: 0; transform: translate(0, 11px); } }
+@keyframes look-orbit { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes look-front { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes look-back { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes look-twinkle { 50% { opacity: 0.25; } }
+@keyframes look-flicker { 20% { opacity: 0.7; } 35% { opacity: 1; } 60% { opacity: 0.55; } 75% { opacity: 0.9; } }
+@keyframes look-hush { 0% { opacity: 0; transform: scale(0.7); } 25%, 70% { opacity: var(--o); } 100% { opacity: 0; transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) {
+    #bed-look * { animation: none !important; transition: none !important; }
+    .look-hush { opacity: var(--o); }
+    .look-back { opacity: 0; }
 }

@@ -527,9 +527,10 @@ function updateBedSummaryFromStatus(result) {
 }
 
 function setActiveModule(mod) {
+    if (offlineShown && mod === currentModule) return;
     if (mod.startsWith('bed:')) {
         currentBedTargetId = mod;
-        isFirstPoll = true;
+        if (window.BedLooks) BedLooks.reset();
         lastStatusOkTs = Date.now();
         offlineShown = false;
         updateBedTargetLabel();
@@ -1189,6 +1190,11 @@ var currentLiveHeadMs = 0;
 var currentLiveFootMs = 0; 
 var modalCurrentSlot = 'zg'; 
 var currentStyle = 'style-b';
+// The bed and the other devices each keep their own choice on this phone.
+var STYLES = { 'style-b': 'Olive Outline', 'style-c': 'Circular Minimal', 'style-a': 'Classic' };
+var BED_LOOKS = { circular: 'Circular Minimal', bedroom: 'Bedroom', turntable: 'Turntable' };
+var bedLook = localStorage.getItem('bedLook');
+if (!BED_LOOKS[bedLook]) bedLook = 'circular';
 var brandingData = null;
 var currentBrandKey = 'homeyantric';
 function hasLocalRole(r) { return roles.indexOf(r) !== -1; }
@@ -4301,7 +4307,7 @@ function computeRemainingMs(cmd) {
     else if (cmd === "FOOT_UP") remMs = Math.max(0, footMaxMs - currentLiveFootMs);
     else if (cmd === "FOOT_DOWN") remMs = Math.max(0, currentLiveFootMs);
     else if (cmd === "ALL_UP") remMs = Math.max(Math.max(0, headMaxMs - currentLiveHeadMs), Math.max(0, footMaxMs - currentLiveFootMs));
-    else if (cmd === "ALL_DOWN") remMs = Math.max(Math.max(0, currentLiveHeadMs), Math.max(0, footMaxMs - currentLiveFootMs));
+    else if (cmd === "ALL_DOWN") remMs = Math.max(Math.max(0, currentLiveHeadMs), Math.max(0, currentLiveFootMs));
     return remMs;
 }
 
@@ -4323,8 +4329,8 @@ const PRESET_DEFAULTS = {
     'zg': { head: 10000, foot: 40000, label: "Zero G" },
     'snore': { head: 10000, foot: 0, label: "Anti-Snore" },
     'legs': { head: 0, foot: 43000, label: "Legs Up" },
-    'p1': { head: 0, foot: 0, label: "P1" },
-    'p2': { head: 0, foot: 0, label: "P2" }
+    'p1': { head: 22000, foot: 14000, label: "Work" },
+    'p2': { head: 16000, foot: 25000, label: "TV" }
 };
 const PRESET_CMD_MAP = {
     "ZERO_G": "zg",
@@ -4332,6 +4338,7 @@ const PRESET_CMD_MAP = {
     "LEGS_UP": "legs",
     "P1": "p1",
     "P2": "p2",
+    "P3": "p3",
     "FLAT": "flat",
     "MAX": "max"
 };
@@ -4374,10 +4381,25 @@ function showOfflineOverlay() {
     if (overlay) {
         overlay.classList.remove('hidden');
         offlineShown = true;
-        var lastEl = document.getElementById('offline-last-connected');
-        if (lastEl) lastEl.textContent = lastConnectedText ? ("Last connected: " + lastConnectedText) : "";
+        var lastEl = document.getElementById('offline-last-seen');
+        if (lastEl) lastEl.textContent = window.BedLooks ? BedLooks.lastSeen() : "";
     }
+    setBedLocked(true);
     updateBedSummaryStatus(false);
+}
+// While the bed doesn't answer, only the tabs of the other devices can be used.
+function setBedLocked(locked) {
+    if (locked && !document.body.classList.contains('bed-lost')) {
+        closeSettingsMenu();
+        closeSetModal();
+        closeSaveSlot();
+    }
+    document.body.classList.toggle('bed-lost', locked);
+    ['bed-look', 'bed-tab', 'status-stack'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.inert = locked;
+    });
+    if (window.BedLooks) BedLooks.lost(locked);
 }
 function hideOfflineOverlay() {
     var overlay = document.getElementById('offline-overlay');
@@ -4385,6 +4407,7 @@ function hideOfflineOverlay() {
         overlay.classList.add('hidden');
         offlineShown = false;
     }
+    setBedLocked(false);
     updateBedSummaryStatus(true);
 }
 function syncOfflineOverlay() {
@@ -4433,6 +4456,7 @@ function updatePresetButton(slot, headPos, footPos, label) {
     else if (slot === 'zg') { btnLabelEl = document.getElementById('zg-label-text'); iconLineEl = document.getElementById('zg-icon-line'); }
     else if (slot === 'snore') { btnLabelEl = document.getElementById('snore-label-text'); iconLineEl = document.getElementById('snore-icon-line'); }
     else if (slot === 'legs') { btnLabelEl = document.getElementById('legs-label-text'); iconLineEl = document.getElementById('legs-icon-line'); }
+    else if (slot === 'p3') { btnLabelEl = document.getElementById('p3-label-text'); iconLineEl = document.getElementById('p3-icon-line'); }
     else { return; }
     if (!btnLabelEl || !iconLineEl) return;
     label = (label || defaultLabel); 
@@ -4443,6 +4467,43 @@ function updatePresetButton(slot, headPos, footPos, label) {
     presetData[slot].label = label;
     presetData[slot].head = headPos || 0;
     presetData[slot].foot = footPos || 0;
+}
+
+// The user's own button: a position once filled, a "+ Save" button while empty,
+// and not there at all on a bed whose firmware doesn't have it.
+function updateOwnButton(data) {
+    var btn = document.getElementById('btn-p3');
+    if (!btn) return;
+    var known = data && typeof data.p3_label === 'string';
+    if (!known) delete presetData.p3;
+    else {
+        if (data.p3_label) updatePresetButton('p3', data.p3_head, data.p3_foot, data.p3_label);
+        presetData.p3 = { head: data.p3_head || 0, foot: data.p3_foot || 0, label: data.p3_label, sym: data.p3_sym || 'star' };
+    }
+    var empty = known && !data.p3_label;
+    btn.classList.toggle('hidden', !known);
+    btn.classList.toggle('is-empty', empty);
+    if (empty) document.getElementById('p3-label-text').textContent = 'Save';
+    var option = document.querySelector('#preset-select option[value="p3"]');
+    if (option) option.hidden = option.disabled = !known || empty;
+}
+function onOwnButton(btnEl) {
+    if (presetData.p3 && presetData.p3.label) sendCmd('P3', btnEl);
+    else openSaveSlot();
+}
+
+// Bed.Status carries every preset, so a change made on another phone shows here too.
+function syncPresets(data) {
+    var changed = false;
+    ['zg', 'snore', 'legs', 'p1', 'p2', 'p3'].forEach(function(slot) {
+        var now = presetData[slot] || {};
+        if (now.head === data[slot + '_head'] && now.foot === data[slot + '_foot'] && now.label === data[slot + '_label'] &&
+            (slot !== 'p3' || now.sym === data.p3_sym)) return;
+        changed = true;
+        if (slot === 'p3') updateOwnButton(data);
+        else updatePresetButton(slot, data[slot + '_head'], data[slot + '_foot'], data[slot + '_label']);
+    });
+    if (changed) updateModalDropdown();
 }
 
 function updateStatusDisplay(data) { 
@@ -4541,6 +4602,9 @@ function updateStatusDisplay(data) {
             runningPreset = null;
         }
     }
+    if (window.BedLooks) {
+        BedLooks.status(headPosNum, footPosNum, lastHeadDir, lastFootDir, typeof data.activePreset === 'string' ? data.activePreset : '');
+    }
 }
 
 function clearRunningPresets() {
@@ -4629,7 +4693,7 @@ function handlePressEnd(source) {
 
 function sendCmd(cmd, btnElement, label, extraData) {
     console.log("Sent: " + cmd);
-    var presetCmds = ["ZERO_G", "FLAT", "ANTI_SNORE", "LEGS_UP", "P1", "P2", "MAX"];
+    var presetCmds = ["ZERO_G", "FLAT", "ANTI_SNORE", "LEGS_UP", "P1", "P2", "P3", "MAX"];
     var isPreset = presetCmds.indexOf(cmd) > -1;
 
     // Toggle behavior: if a preset is already running and pressed again, stop
@@ -4641,14 +4705,14 @@ function sendCmd(cmd, btnElement, label, extraData) {
     clearRunningPresets(); 
     if (motionTimerId) { clearTimeout(motionTimerId); motionTimerId = null; }
     var motionCmd = isMotionCommand(cmd);
-    if (cmd !== "STOP") {
+    if (cmd !== "STOP" && cmd !== "SAVE_P3") {
         if (!motionCmd || !holdActive) setStopHighlight(true);
         if (btnElement) setMotionHighlight(btnElement, cmd);
     }
 
     if (cmd !== "STOP" && !cmd.startsWith('FLAT') && !cmd.startsWith('SET_') && !cmd.startsWith('RESET_') &&    
-        !cmd.startsWith('ZERO_G') && !cmd.startsWith('ANTI_SNORE') && !cmd.startsWith('LEGS_UP') && !cmd.startsWith('P1') && !cmd.startsWith('P2') &&
-        !cmd.startsWith('MAX')) { 
+        !cmd.startsWith('ZERO_G') && !cmd.startsWith('ANTI_SNORE') && !cmd.startsWith('LEGS_UP') && !cmd.startsWith('P1') && !cmd.startsWith('P2') && !cmd.startsWith('P3') &&
+        !cmd.startsWith('MAX') && cmd !== 'MOVE_TO' && cmd !== 'SAVE_P3') {
         pressStartTime = Date.now();
         activeCommand = cmd;
     }
@@ -4691,7 +4755,10 @@ function sendCmd(cmd, btnElement, label, extraData) {
         if (result.saved_label) slotToUpdate = result.saved_label;
         if (result.reset) slotToUpdate = result.reset;
 
-        if (slotToUpdate) {
+        if (slotToUpdate === 'p3') {
+            updateOwnButton(result);
+            updateModalDropdown();
+        } else if (slotToUpdate) {
             updatePresetButton(slotToUpdate, result[slotToUpdate+'_head'], result[slotToUpdate+'_foot'], result[slotToUpdate+'_label']);
             updateModalDropdown();
         }
@@ -4761,7 +4828,6 @@ function logUiAndMotion() {
     prevRelayFootDir = lastFootDir;
 }
 
-var isFirstPoll = true; 
 function pollStatus() {
     if (!isRoleAvailable('bed')) return;
     if (!currentBedTargetId || !bedTargetsById[currentBedTargetId]) return;
@@ -4772,23 +4838,8 @@ function pollStatus() {
     .then(function(status) {
         var result = status.result || status; 
         if (result) {
+            syncPresets(result);
             updateStatusDisplay(result);
-            if (isFirstPoll) {
-                presetData = {
-                    zg: { head: result.zg_head, foot: result.zg_foot, label: result.zg_label },
-                    snore: { head: result.snore_head, foot: result.snore_foot, label: result.snore_label },
-                    legs: { head: result.legs_head, foot: result.legs_foot, label: result.legs_label },
-                    p1: { head: result.p1_head, foot: result.p1_foot, label: result.p1_label },
-                    p2: { head: result.p2_head, foot: result.p2_foot, label: result.p2_label }
-                };
-                updatePresetButton('zg', result.zg_head, result.zg_foot, result.zg_label);
-                updatePresetButton('snore', result.snore_head, result.snore_foot, result.snore_label);
-                updatePresetButton('legs', result.legs_head, result.legs_foot, result.legs_label);
-                updatePresetButton('p1', result.p1_head, result.p1_foot, result.p1_label);
-                updatePresetButton('p2', result.p2_head, result.p2_foot, result.p2_label);
-                updateModalDropdown();
-                isFirstPoll = false;
-            }
         }
     })
     .catch(function(err) {
@@ -4805,9 +4856,9 @@ function updateModalDropdown() {
     select.options[2].text = presetData.legs.label || 'Legs Up';
     select.options[3].text = presetData.p1.label || 'P1';
     select.options[4].text = presetData.p2.label || 'P2';
+    if (presetData.p3 && presetData.p3.label) select.options[5].text = presetData.p3.label;
+    else if (select.value === 'p3' || !select.value) select.value = 'zg';
     onModalDropdownChange();
-    var styleSel = document.getElementById('style-select');
-    if (styleSel) styleSel.value = currentStyle;
 }
 
 function setModalSections(sections) {
@@ -4973,7 +5024,11 @@ function updateModalButtonStates() {
     var savePosBtn = document.getElementById('modal-save-pos-btn');
     var resetPosBtn = document.getElementById('modal-reset-pos-btn');
 
-    if (!data || !defaults || !labelInput) return;
+    if (!data || !labelInput) return;
+    // The user's own button has no defaults to go back to; it can be emptied instead.
+    var own = slot === 'p3';
+    resetLabelBtn.classList.toggle('hidden', own);
+    if (own) defaults = { head: -1, foot: -1, label: '' };
 
     var currentInputText = labelInput.value;
     var savedLabel = data.label;
@@ -4991,7 +5046,8 @@ function updateModalButtonStates() {
     var isDefaultPos = (data.head === defaults.head && data.foot === defaults.foot);
     resetPosBtn.disabled = isDefaultPos;
     resetLabelBtn.innerHTML = 'Reset to "' + defaultLabel + '"';
-    resetPosBtn.innerHTML = 'Reset to H:' + (defaults.head / 1000) + 's, F:' + (defaults.foot / 1000) + 's';
+    if (own) resetPosBtn.textContent = 'Empty this button';
+    else resetPosBtn.innerHTML = 'Reset to H:' + (defaults.head / 1000) + 's, F:' + (defaults.foot / 1000) + 's';
 }
 
 function savePresetPos() {
@@ -5009,6 +5065,12 @@ function savePresetLabel() {
 }
 function resetPresetPos() {
     var slot = document.getElementById('preset-select').value;
+    if (slot === 'p3') {
+        showCustomConfirm('Empty the "' + presetData.p3.label + '" button?', function(isConfirmed) {
+            if (isConfirmed) { sendCmd('RESET_P3'); closeSetModal(); }
+        });
+        return;
+    }
     showCustomConfirm("Reset POSITION for this preset?", function(isConfirmed) {
         if (isConfirmed) { sendCmd('RESET_' + slot.toUpperCase() + '_POS'); closeSetModal(); }
     });
@@ -5018,6 +5080,52 @@ function resetPresetLabel() {
     showCustomConfirm("Reset LABEL for this preset?", function(isConfirmed) {
         if (isConfirmed) { sendCmd('RESET_' + slot.toUpperCase() + '_LABEL'); closeSetModal(); }
     });
+}
+
+// --- "+ Save": the user's own button ---
+var saveSlotSymbol = 'star';
+function openSaveSlot() {
+    var modal = document.getElementById('save-slot-modal');
+    if (!modal || offlineShown) return;
+    if (lastHeadDir !== 'STOPPED' || lastFootDir !== 'STOPPED') {
+        showToast('Wait until the bed has stopped');
+        return;
+    }
+    document.getElementById('save-slot-where').textContent =
+        'Head ' + Math.round(currentLiveHeadMs / 1000) + ' s, foot ' + Math.round(currentLiveFootMs / 1000) + ' s';
+    var input = document.getElementById('save-slot-name');
+    input.value = '';
+    var grid = document.getElementById('save-slot-symbols');
+    grid.classList.toggle('hidden', bedLook !== 'bedroom'); // only Bedroom draws the symbol
+    grid.innerHTML = '';
+    Object.keys(BedLooks.symbols).forEach(function(name) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.symbol = name;
+        btn.setAttribute('aria-label', BedLooks.symbols[name]);
+        btn.innerHTML = BedLooks.symbolIcon(name);
+        btn.addEventListener('click', function() { pickSaveSymbol(name); });
+        grid.appendChild(btn);
+    });
+    pickSaveSymbol('star');
+    modal.style.display = 'flex';
+    input.focus();
+}
+function pickSaveSymbol(name) {
+    saveSlotSymbol = name;
+    document.querySelectorAll('#save-slot-symbols button').forEach(function(btn) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.symbol === name));
+    });
+}
+function closeSaveSlot() {
+    var modal = document.getElementById('save-slot-modal');
+    if (modal) modal.style.display = 'none';
+}
+function saveSlot() {
+    var name = document.getElementById('save-slot-name').value.trim();
+    if (!name) return;
+    sendCmd('SAVE_P3', null, name, { symbol: saveSlotSymbol });
+    closeSaveSlot();
 }
 
 function updateLimitInputs(force) {
@@ -5124,21 +5232,44 @@ function resetNetwork() {
 }
 
 // --- STYLE SWITCHING ---
+function onBedPage() {
+    return currentModule.startsWith('bed:') && (bedTargets.length > 0 || hasLocalRole('bed'));
+}
 function applyStyle(style) {
-    var body = document.body;
-    body.classList.remove('style-a', 'style-b', 'style-c');
-    body.classList.add(style);
     currentStyle = style;
     localStorage.setItem('uiStyle', style);
-    var styleSel = document.getElementById('style-select');
-    if (styleSel) styleSel.value = style;
+    showStyle();
+}
+function applyBedLook(name) {
+    bedLook = name;
+    localStorage.setItem('bedLook', name);
+    showStyle();
+}
+// Bedroom and Turntable are drawn by bed-looks.js over the style-c page.
+function showStyle() {
+    var bed = onBedPage();
+    var body = document.body;
+    body.classList.remove('style-a', 'style-b', 'style-c');
+    body.classList.add(bed ? 'style-c' : currentStyle);
+    if (window.BedLooks) BedLooks.show(bed ? bedLook : '');
+    var select = document.getElementById('style-select');
+    if (select) {
+        var list = bed ? BED_LOOKS : STYLES;
+        if (!select.options.length || !list[select.options[0].value]) {
+            select.innerHTML = '';
+            Object.keys(list).forEach(function(key) { select.add(new Option(list[key], key)); });
+        }
+        select.value = bed ? bedLook : currentStyle;
+    }
     // Force immediate repaint/resize adjustments if needed
     resizeDynamicButtons();
 }
 
 function onStyleChange() {
     var styleSel = document.getElementById('style-select');
-    if (styleSel) applyStyle(styleSel.value);
+    if (!styleSel) return;
+    if (onBedPage()) applyBedLook(styleSel.value);
+    else applyStyle(styleSel.value);
 }
 
 function populateBrandSelect(brands, currentKey) {
@@ -5172,8 +5303,6 @@ function onBrandChange() {
     applyBrand(sel.value);
 }
 document.addEventListener('DOMContentLoaded', function() {
-    var retryBtn = document.getElementById('offline-retry-btn');
-    if (retryBtn) retryBtn.addEventListener('click', function() { pollStatus(); });
     stopBtnEl = document.getElementById('stop-btn-main');
     var wheelCancelBtn = document.querySelector('.light-wheel-modal-cancel');
     if (wheelCancelBtn) wheelCancelBtn.addEventListener('click', cancelLightWheelPresetEdit);
@@ -5407,6 +5536,7 @@ function updateTabVisibility() {
     if (!showBed) closeSettingsMenu();
     if (!showLight) closeLightSettingsMenu();
     syncOfflineOverlay();
+    showStyle();
     renderTabs();
 }
 

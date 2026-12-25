@@ -13,11 +13,12 @@
         <div class="spinner"></div>
     </div>
     <div id="offline-overlay" class="hidden">
-        <div class="offline-card">
+        <div class="offline-card" role="alert">
+            <h2 class="offline-title">Can't reach the bed</h2>
+            <div id="offline-last-seen" class="offline-subtext"></div>
             <div class="spinner"></div>
-            <div class="offline-text">Trying to reconnect...</div>
-            <div id="offline-last-connected" class="offline-subtext"></div>
-            <button id="offline-retry-btn" class="offline-retry">Retry now</button>
+            <strong class="offline-text">Trying to reconnect</strong>
+            <p>The buttons are off until the bed answers. The remote on the bed still works once the bed has stopped moving.</p>
         </div>
     </div>
     <div id="main-container" class="container hidden">
@@ -47,7 +48,6 @@
                     <span id="bed-pill-dot" class="bed-pill-dot"></span>
                     <span id="bed-pill-status" class="bed-pill-status">OFF</span>
                     <span id="bed-pill-room" class="bed-pill-room"></span>
-                    <span id="bed-sse-status" class="bed-sse-status" title="Live updates">LIVE</span>
                 </div>
                 <div id="light-status-pill" class="light-status-chip hidden">
                     <span id="light-pill-dot" class="light-pill-dot"></span>
@@ -118,6 +118,9 @@
         </div>
 
         <div id="tab-switch" class="tab-switch"></div>
+
+        <!-- Bedroom and Turntable looks, drawn by bed-looks.js -->
+        <div id="bed-look"></div>
 
         <div id="bed-tab" class="tab-panel active">
             <div id="bed-summary" class="light-card bed-summary-card">
@@ -289,6 +292,13 @@
                     </svg>
                     <span id="p2-label-text">P2</span>
                 </button>
+                <button id="btn-p3" class="preset-btn custom-preset-btn hidden" onclick="onOwnButton(this)">
+                    <svg class="preset-icon-svg" viewBox="0 0 24 18">
+                        <polyline id="p3-icon-line" points="0,14 24,14"></polyline>
+                        <path id="p3-plus" d="M12 2V16M5 9H19"></path>
+                    </svg>
+                    <span id="p3-label-text">Save</span>
+                </button>
             </div>          
 
         </div>
@@ -312,6 +322,7 @@
                             <option value="legs">Legs Up</option>
                             <option value="p1">P1</option>
                             <option value="p2">P2</option>
+                            <option value="p3" hidden disabled></option>
                         </select>
                     </div>
                     <div class="settings-subhead">Label</div>
@@ -823,6 +834,23 @@
         </div>
     </div>
 
+    <div id="save-slot-modal" class="modal-backdrop">
+        <form class="modal-content" onsubmit="event.preventDefault(); saveSlot()">
+            <div>
+                <h2>Save this position</h2>
+                <p id="save-slot-where"></p>
+            </div>
+            <label class="save-slot-name">Name
+                <input type="text" id="save-slot-name" maxlength="10" autocomplete="off" required>
+            </label>
+            <div id="save-slot-symbols" role="group" aria-label="Symbol"></div>
+            <div class="modal-btn-group-row">
+                <button type="button" onclick="closeSaveSlot()">Cancel</button>
+                <button type="submit" class="control-btn">Save</button>
+            </div>
+        </form>
+    </div>
+
     <div id="pin-modal" class="modal-backdrop">
         <form class="modal-content" onsubmit="event.preventDefault(); closePin(true)">
             <h2>Household PIN</h2>
@@ -1022,6 +1050,7 @@
     <div id="toast" class="toast" aria-live="polite"></div>
 
     <script src="bed-visualizer.js?v=2"></script>
-    <script src="app.js?v=2"></script>
+    <script src="bed-looks.js?v=1"></script>
+    <script src="app.js?v=3"></script>
 </body>
 </html>

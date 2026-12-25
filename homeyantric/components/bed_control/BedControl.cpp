@@ -1,5 +1,6 @@
 #include "BedControl.h"
 #include "BedConfig.h"
+#include "BedPresets.h"
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -79,6 +80,15 @@ void BedControl::getMotionDirs(std::string &headDir, std::string &footDir) {
     }
 }
 
+bool BedControl::isMovingToTarget() {
+    bool active = false;
+    if (xSemaphoreTake(mutex, portMAX_DELAY)) {
+        active = state.isPresetActive;
+        xSemaphoreGive(mutex);
+    }
+    return active;
+}
+
 void BedControl::getOptoStates(int &o1, int &o2, int &o3, int &o4) {
     if (xSemaphoreTake(mutex, portMAX_DELAY)) {
         o1 = state.optoStable[0];
@@ -148,11 +158,12 @@ void BedControl::initFactoryDefaults() {
     if (err == ESP_ERR_NVS_NOT_FOUND) {
         ESP_LOGI(TAG, "First Boot: Writing Factory Defaults...");
         
-        setSavedPos("zg_head", 10000);    setSavedPos("zg_foot", 40000); setSavedLabel("zg_label", "Zero G");
-        setSavedPos("snore_head", 10000); setSavedPos("snore_foot", 0); setSavedLabel("snore_label", "Anti-Snore");
-        setSavedPos("legs_head", 0);      setSavedPos("legs_foot", 43000); setSavedLabel("legs_label", "Legs Up");
-        setSavedPos("p1_head", 0);        setSavedPos("p1_foot", 0); setSavedLabel("p1_label", "P1");
-        setSavedPos("p2_head", 0);        setSavedPos("p2_foot", 0); setSavedLabel("p2_label", "P2");
+        for (const auto &p : BED_PRESETS) {
+            std::string slot = p.slot;
+            setSavedPos((slot + "_head").c_str(), p.headMs);
+            setSavedPos((slot + "_foot").c_str(), p.footMs);
+            setSavedLabel((slot + "_label").c_str(), p.label);
+        }
 
         // An erase from the app keeps the travel limits, so only fill them in when missing.
         setSavedPos("head_max_ms", getSavedPos("head_max_ms", HEAD_MAX_MS_DEFAULT));

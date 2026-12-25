@@ -23,6 +23,7 @@
 #include "freertos/task.h"
 #if APP_ROLE_BED
 #include "BedDriver.h"
+#include "BedPresets.h"
 #endif
 #include "build_info.h"
 #include "driver/gpio.h"
@@ -239,6 +240,8 @@ extern const unsigned char _binary_app_js_gz_start[] asm("_binary_app_js_gz_star
 extern const unsigned char _binary_app_js_gz_end[] asm("_binary_app_js_gz_end");
 extern const unsigned char _binary_bed_visualizer_js_gz_start[] asm("_binary_bed_visualizer_js_gz_start");
 extern const unsigned char _binary_bed_visualizer_js_gz_end[] asm("_binary_bed_visualizer_js_gz_end");
+extern const unsigned char _binary_bed_looks_js_gz_start[] asm("_binary_bed_looks_js_gz_start");
+extern const unsigned char _binary_bed_looks_js_gz_end[] asm("_binary_bed_looks_js_gz_end");
 extern const unsigned char _binary_style_css_gz_start[] asm("_binary_style_css_gz_start");
 extern const unsigned char _binary_style_css_gz_end[] asm("_binary_style_css_gz_end");
 extern const unsigned char _binary_sw_js_gz_start[] asm("_binary_sw_js_gz_start");
@@ -2621,6 +2624,7 @@ static const httpd_uri_t URI_APP    = { .uri = "/app",         .method = HTTP_GE
 static const httpd_uri_t URI_STYLE  = { .uri = "/style.css",   .method = HTTP_GET,  .handler = file_server_handler, .user_ctx = NULL };
 static const httpd_uri_t URI_JS     = { .uri = "/app.js",      .method = HTTP_GET,  .handler = file_server_handler, .user_ctx = NULL };
 static const httpd_uri_t URI_VIS    = { .uri = "/bed-visualizer.js", .method = HTTP_GET, .handler = file_server_handler, .user_ctx = NULL };
+static const httpd_uri_t URI_LOOKS  = { .uri = "/bed-looks.js", .method = HTTP_GET, .handler = file_server_handler, .user_ctx = NULL };
 static const httpd_uri_t URI_ICON   = { .uri = "/favicon.png", .method = HTTP_GET,  .handler = file_server_handler, .user_ctx = NULL };
 static const httpd_uri_t URI_FAVICO = { .uri = "/favicon.ico", .method = HTTP_GET,  .handler = file_server_handler, .user_ctx = NULL };
 static const httpd_uri_t URI_SW     = { .uri = "/sw.js", .method = HTTP_GET, .handler = file_server_handler, .user_ctx = NULL };
@@ -2815,6 +2819,7 @@ static esp_err_t file_server_handler(httpd_req_t *req) {
         { "/style.css", _binary_style_css_gz_start, _binary_style_css_gz_end, "text/css" },
         { "/app.js", _binary_app_js_gz_start, _binary_app_js_gz_end, "application/javascript" },
         { "/bed-visualizer.js", _binary_bed_visualizer_js_gz_start, _binary_bed_visualizer_js_gz_end, "application/javascript" },
+        { "/bed-looks.js", _binary_bed_looks_js_gz_start, _binary_bed_looks_js_gz_end, "application/javascript" },
         { "/favicon.png", _binary_favicon_png_gz_start, _binary_favicon_png_gz_end, "image/png" },
         { "/favicon.ico", _binary_favicon_png_gz_start, _binary_favicon_png_gz_end, "image/png" },
         { "/sw.js", _binary_sw_js_gz_start, _binary_sw_js_gz_end, "application/javascript" },
@@ -5676,6 +5681,24 @@ static esp_err_t ota_upload_handler(httpd_req_t *req) {
     return ESP_OK;
 }
 
+#if APP_ROLE_BED
+static const BedPreset *findPresetByCommand(const std::string &cmd) {
+    for (const auto &p : BED_PRESETS) {
+        if (cmd == p.cmd) return &p;
+    }
+    return nullptr;
+}
+
+static bool endsWith(const std::string &text, const char *tail) {
+    const size_t n = strlen(tail);
+    return text.size() >= n && text.compare(text.size() - n, n, tail) == 0;
+}
+
+static int32_t secondsToMs(double seconds) {
+    return (int32_t)(std::max(0.0, std::min(600.0, seconds)) * 1000);
+}
+#endif
+
 static esp_err_t rpc_command_handler(httpd_req_t *req) {
 #if !APP_ROLE_BED
     add_cors(req);
@@ -5744,28 +5767,44 @@ static esp_err_t rpc_command_handler(httpd_req_t *req) {
     }
     
     // Saved Presets
-    else if (cmd == "ZERO_G") {
-        maxWait = bedDriver->setTarget(bedDriver->getSavedPos("zg_head", 10000), bedDriver->getSavedPos("zg_foot", 40000));
-        activeCommandLog = "ZERO_G";
+    else if (const BedPreset *preset = findPresetByCommand(cmd)) {
+        std::string slot = preset->slot;
+        maxWait = bedDriver->setTarget(bedDriver->getSavedPos((slot + "_head").c_str(), preset->headMs),
+                                       bedDriver->getSavedPos((slot + "_foot").c_str(), preset->footMs));
+        activeCommandLog = cmd;
     }
-    else if (cmd == "ANTI_SNORE") {
-        maxWait = bedDriver->setTarget(bedDriver->getSavedPos("snore_head", 10000), bedDriver->getSavedPos("snore_foot", 0));
-        activeCommandLog = "ANTI_SNORE";
+    else if (cmd == BED_OWN_CMD) {
+        // An empty button moves nothing.
+        if (!bedDriver->getSavedLabel("p3_label", "").empty()) {
+            maxWait = bedDriver->setTarget(bedDriver->getSavedPos("p3_head", 0), bedDriver->getSavedPos("p3_foot", 0));
+            activeCommandLog = cmd;
+        }
     }
-    else if (cmd == "LEGS_UP") {
-        maxWait = bedDriver->setTarget(bedDriver->getSavedPos("legs_head", 0), bedDriver->getSavedPos("legs_foot", 43000));
-        activeCommandLog = "LEGS_UP";
-    }
-    else if (cmd == "P1") {
-        maxWait = bedDriver->setTarget(bedDriver->getSavedPos("p1_head", 0), bedDriver->getSavedPos("p1_foot", 0));
-        activeCommandLog = "P1";
-    }
-    else if (cmd == "P2") {
-        maxWait = bedDriver->setTarget(bedDriver->getSavedPos("p2_head", 0), bedDriver->getSavedPos("p2_foot", 0));
-        activeCommandLog = "P2";
+
+    // Any position, in seconds. setTarget keeps it inside the travel limits.
+    else if (cmd == "MOVE_TO") {
+        cJSON *headItem = cJSON_GetObjectItem(root, "head");
+        cJSON *footItem = cJSON_GetObjectItem(root, "foot");
+        if (cJSON_IsNumber(headItem) && cJSON_IsNumber(footItem)) {
+            maxWait = bedDriver->setTarget(secondsToMs(headItem->valuedouble), secondsToMs(footItem->valuedouble));
+            activeCommandLog = cmd;
+        }
     }
 
     // --- SAVE LOGIC ---
+    // Fill the user's own button with the current position, a name and a symbol
+    else if (cmd == "SAVE_P3") {
+        if (!label.empty() && label.size() <= 40) {
+            cJSON *symItem = cJSON_GetObjectItem(root, "symbol");
+            int32_t h, f;
+            bedDriver->getLiveStatus(h, f);
+            bedDriver->setSavedPos("p3_head", h);
+            bedDriver->setSavedPos("p3_foot", f);
+            bedDriver->setSavedLabel("p3_sym", cJSON_IsString(symItem) && strlen(symItem->valuestring) <= 8 ? symItem->valuestring : "star");
+            bedDriver->setSavedLabel("p3_label", label);
+            savedSlot = BED_OWN_SLOT;
+        }
+    }
     else if (cmd.find("SET_") == 0) {
         // Example: SET_P1_POS or SET_ZG_LABEL
         // Extract Slot (e.g. "P1")
@@ -5793,19 +5832,24 @@ static esp_err_t rpc_command_handler(httpd_req_t *req) {
     
     // --- RESET LOGIC ---
     else if (cmd.find("RESET_") == 0) {
-        std::string slot = cmd.substr(6); // Reset RESET_P1 -> P1
+        // RESET_P1_POS, RESET_P1_LABEL, or RESET_P1 for both. RESET_P3 empties the user's button.
+        std::string slot = cmd.substr(6);
         std::transform(slot.begin(), slot.end(), slot.begin(), ::tolower);
-        savedSlot = slot;
-        
-        bedDriver->setSavedPos((slot + "_head").c_str(), 0);
-        bedDriver->setSavedPos((slot + "_foot").c_str(), 0);
-        
-        // Restore Default Labels
-        std::string defLbl = "Preset";
-        if(slot=="zg") defLbl="Zero G"; else if(slot=="snore") defLbl="Anti-Snore"; 
-        else if(slot=="legs") defLbl="Legs Up"; else if(slot=="p1") defLbl="P1"; else if(slot=="p2") defLbl="P2";
-        
-        bedDriver->setSavedLabel((slot + "_label").c_str(), defLbl);
+        bool resetPos = true, resetLabel = true;
+        if (endsWith(slot, "_pos")) { slot.resize(slot.size() - 4); resetLabel = false; }
+        else if (endsWith(slot, "_label")) { slot.resize(slot.size() - 6); resetPos = false; }
+
+        if (const BedPreset *preset = findBedPreset(slot.c_str())) {
+            if (resetPos) {
+                bedDriver->setSavedPos((slot + "_head").c_str(), preset->headMs);
+                bedDriver->setSavedPos((slot + "_foot").c_str(), preset->footMs);
+            }
+            if (resetLabel) bedDriver->setSavedLabel((slot + "_label").c_str(), preset->label);
+            savedSlot = slot;
+        } else if (slot == BED_OWN_SLOT) {
+            bedDriver->setSavedLabel("p3_label", "");
+            savedSlot = slot;
+        }
     }
 
     cJSON_Delete(root);
@@ -5844,7 +5888,12 @@ static esp_err_t rpc_command_handler(httpd_req_t *req) {
         cJSON_AddNumberToObject(res, (savedSlot + "_head").c_str(), bedDriver->getSavedPos((savedSlot+"_head").c_str(), 0));
         cJSON_AddNumberToObject(res, (savedSlot + "_foot").c_str(), bedDriver->getSavedPos((savedSlot+"_foot").c_str(), 0));
         cJSON_AddStringToObject(res, (savedSlot + "_label").c_str(), bedDriver->getSavedLabel((savedSlot+"_label").c_str(), "Preset").c_str());
+        if (savedSlot == BED_OWN_SLOT) {
+            cJSON_AddStringToObject(res, "p3_sym", bedDriver->getSavedLabel("p3_sym", "star").c_str());
+        }
     }
+    // Name the target here too: the app draws from this answer before its next status call.
+    cJSON_AddStringToObject(res, "activePreset", bedDriver->isMovingToTarget() ? activeCommandLog.c_str() : "");
 
     char *jsonStr = cJSON_PrintUnformatted(res);
     httpd_resp_set_type(req, "application/json");
@@ -5913,9 +5962,8 @@ static esp_err_t rpc_status_handler(httpd_req_t *req) {
         last_remote_event_ms = remoteEventMs;
     }
 
-    const char *slots[] = {"zg", "snore", "legs", "p1", "p2"};
-    for (int i = 0; i < 5; ++i) {
-        std::string base = slots[i];
+    for (const auto &preset : BED_PRESETS) {
+        std::string base = preset.slot;
         cJSON_AddNumberToObject(res, (base + "_head").c_str(), bedDriver->getSavedPos((base + "_head").c_str(), 0));
         cJSON_AddNumberToObject(res, (base + "_foot").c_str(), bedDriver->getSavedPos((base + "_foot").c_str(), 0));
         
@@ -5923,6 +5971,13 @@ static esp_err_t rpc_status_handler(httpd_req_t *req) {
         std::string lbl = bedDriver->getSavedLabel((base + "_label").c_str(), "Preset");
         cJSON_AddStringToObject(res, (base + "_label").c_str(), lbl.c_str());
     }
+    // Always sent, so the app can tell an empty button from firmware without one.
+    cJSON_AddNumberToObject(res, "p3_head", bedDriver->getSavedPos("p3_head", 0));
+    cJSON_AddNumberToObject(res, "p3_foot", bedDriver->getSavedPos("p3_foot", 0));
+    cJSON_AddStringToObject(res, "p3_label", bedDriver->getSavedLabel("p3_label", "").c_str());
+    cJSON_AddStringToObject(res, "p3_sym", bedDriver->getSavedLabel("p3_sym", "star").c_str());
+    // Which command the bed is driving to, for every phone, not only the one that sent it.
+    cJSON_AddStringToObject(res, "activePreset", bedDriver->isMovingToTarget() ? activeCommandLog.c_str() : "");
 
     char *jsonStr = cJSON_PrintUnformatted(res);
     httpd_resp_set_type(req, "application/json");
@@ -6499,6 +6554,7 @@ bool NetworkManager::startWebServer() {
         homeapi::registerGuarded(server, &URI_STYLE);
         homeapi::registerGuarded(server, &URI_JS);
         homeapi::registerGuarded(server, &URI_VIS);
+        homeapi::registerGuarded(server, &URI_LOOKS);
         homeapi::registerGuarded(server, &URI_ICON);
         homeapi::registerGuarded(server, &URI_FAVICO);
         homeapi::registerGuarded(server, &URI_SW);
