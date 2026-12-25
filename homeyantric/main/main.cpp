@@ -1475,8 +1475,8 @@ extern "C" void app_main() {
     }
     log_spiffs_init();
 
-#ifndef CONFIG_APP_ROLE_WATERING
-    // Configure button input
+    // Button input (GPIO 0, BOOT on a bare board). Every role uses it: holding it opens Wi-Fi setup.
+    {
     gpio_config_t io_conf = {};
     io_conf.intr_type = GPIO_INTR_DISABLE;
     io_conf.mode = GPIO_MODE_INPUT;
@@ -1484,7 +1484,7 @@ extern "C" void app_main() {
     io_conf.pull_up_en = GPIO_PULLUP_ENABLE;
     io_conf.pull_down_en = GPIO_PULLDOWN_DISABLE;
     gpio_config(&io_conf);
-#endif
+    }
 
     net.begin();
     s_log_queue = xQueueCreate(kLogQueueDepth, sizeof(LogItem));
@@ -1529,8 +1529,9 @@ extern "C" void app_main() {
     xTaskCreatePinnedToCore(bed_task, "bed_logic", 4096, NULL, 5, NULL, 1);
 #endif
 
-#ifndef CONFIG_APP_ROLE_WATERING
     xTaskCreatePinnedToCore(button_task, "matter_btn", 4096, NULL, 5, NULL, 1);
+#ifndef CONFIG_APP_ROLE_WATERING
+    // Watering has no status LED pins assigned yet.
     BaseType_t led_task_ok = xTaskCreatePinnedToCore(led_task, "matter_led", 3072, NULL, 5, NULL, 1);
     if (led_task_ok != pdPASS) {
         ESP_LOGE(TAG_MAIN, "LED task create failed: %ld", (long)led_task_ok);

@@ -225,6 +225,10 @@ static void startSoftAP()
 
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_APSTA));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &cfg));
+    // 20 MHz only. At the default 40 MHz, following a 20 MHz router to its channel during a
+    // join stopped the setup network on a bare ESP32-S3 (2026-12-24): the phone lost the page.
+    esp_err_t bw = esp_wifi_set_bandwidth(WIFI_IF_AP, WIFI_BW_HT20);
+    if (bw != ESP_OK) ESP_LOGW(TAG, "Setup network bandwidth: %s", esp_err_to_name(bw));
     ESP_LOGI(TAG, "Setup network open: %s at %s", ssid.c_str(), kSetupIp);
 }
 
