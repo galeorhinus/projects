@@ -85,6 +85,7 @@ set(ASSET_INPUTS
     ${ASSET_DATA_DIR}/index.html
     ${ASSET_DATA_DIR}/app.js
     ${ASSET_DATA_DIR}/bed-visualizer.js
+    ${ASSET_DATA_DIR}/bed-looks.js
     ${ASSET_DATA_DIR}/style.css
     ${ASSET_DATA_DIR}/sw.js
     ${ASSET_DATA_DIR}/branding.json
@@ -94,6 +95,7 @@ set(ASSET_OUTPUTS
     ${ASSET_OUT_DIR}/index.html.gz
     ${ASSET_OUT_DIR}/app.js.gz
     ${ASSET_OUT_DIR}/bed-visualizer.js.gz
+    ${ASSET_OUT_DIR}/bed-looks.js.gz
     ${ASSET_OUT_DIR}/style.css.gz
     ${ASSET_OUT_DIR}/sw.js.gz
     ${ASSET_OUT_DIR}/branding.json.gz
@@ -114,6 +116,7 @@ add_dependencies(${COMPONENT_LIB} embed_assets)
 target_add_binary_data(${COMPONENT_LIB} ${ASSET_OUT_DIR}/index.html.gz BINARY)
 target_add_binary_data(${COMPONENT_LIB} ${ASSET_OUT_DIR}/app.js.gz BINARY)
 target_add_binary_data(${COMPONENT_LIB} ${ASSET_OUT_DIR}/bed-visualizer.js.gz BINARY)
+target_add_binary_data(${COMPONENT_LIB} ${ASSET_OUT_DIR}/bed-looks.js.gz BINARY)
 target_add_binary_data(${COMPONENT_LIB} ${ASSET_OUT_DIR}/style.css.gz BINARY)
 target_add_binary_data(${COMPONENT_LIB} ${ASSET_OUT_DIR}/sw.js.gz BINARY)
 target_add_binary_data(${COMPONENT_LIB} ${ASSET_OUT_DIR}/branding.json.gz BINARY)

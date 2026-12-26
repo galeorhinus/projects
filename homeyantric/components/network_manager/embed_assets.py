@@ -20,6 +20,7 @@ FILES = [
     "index.html",
     "app.js",
     "bed-visualizer.js",
+    "bed-looks.js",
     "style.css",
     "sw.js",
     "branding.json",

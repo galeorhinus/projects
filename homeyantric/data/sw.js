@@ -4,6 +4,7 @@ const ASSETS = [
   '/index.html',
   '/style.css',
   '/bed-visualizer.js',
+  '/bed-looks.js',
   '/favicon.png',
   '/manifest.webmanifest',
   '/branding.json'

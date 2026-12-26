@@ -61,6 +61,7 @@ public:
     void getLimits(int32_t &headMaxMs, int32_t &footMaxMs) override;
     void setLimits(int32_t headMaxMs, int32_t footMaxMs) override;
     void getMotionDirs(std::string &headDir, std::string &footDir) override;
+    bool isMovingToTarget() override;
     void getOptoStates(int &o1, int &o2, int &o3, int &o4) override;
     void getRemoteEventInfo(int64_t &eventMs, int32_t &debounceMs, int8_t &optoIdx) override;
     void getOptoRawStates(int &o1, int &o2, int &o3, int &o4) override;
