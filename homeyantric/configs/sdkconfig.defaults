@@ -15,6 +15,10 @@ CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
 # CONFIG_ESPTOOLPY_FLASHSIZE_64MB is not set
 # CONFIG_ESPTOOLPY_FLASHSIZE_128MB is not set
 CONFIG_HTTPD_MAX_URI_LEN=1024
+# The web server can use ten sockets; devices also call each other
+CONFIG_LWIP_MAX_SOCKETS=16
+# Go back to the previous firmware when an update cannot get online (needs an OTA partition pair)
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
 # App feature toggles
 CONFIG_APP_ENABLE_MATTER=n
 

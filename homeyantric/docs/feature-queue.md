@@ -4,6 +4,10 @@ This is a living list of upcoming features and how to validate each one. Update 
 
 ## In progress
 
+- [ ] **Wi-Fi setup fixes, household PIN and reset (all roles)**
+  - **What**: see [wifi-setup-and-pin.md](wifi-setup-and-pin.md). Compiled and tested on a PC only.
+  - **Test**: the board tests listed there.
+
 - [x] **Analog Light Wiring Wizard (Light build)**
   - **What**: Wire-type selection, NVS persistence, wiring badge, and first-run gate for lights.
   - **Test**:

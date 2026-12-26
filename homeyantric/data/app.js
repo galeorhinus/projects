@@ -4869,6 +4869,9 @@ function openSetModal(sections, title) {
     if (!sections || sections.indexOf('wiring') !== -1) {
         loadLightWiring();
     }
+    if (!sections || sections.indexOf('household') !== -1) {
+        loadHousehold();
+    }
     modal.style.display = 'flex';
 }
 function closeSetModal() {
@@ -5062,7 +5065,7 @@ function onOtaFileChange() {
     }
 }
 
-function uploadFirmware() {
+async function uploadFirmware() {
     var input = document.getElementById('ota-file-input');
     var btn = document.getElementById('ota-upload-btn');
     if (!input || !btn) return;
@@ -5072,11 +5075,18 @@ function uploadFirmware() {
     }
     var file = input.files[0];
     setOtaProgress(0);
-    setOtaStatus('Uploading...');
     btn.disabled = true;
+    let auth;
+    try { auth = await homeAuth(); } catch (err) {  // ask before sending a megabyte
+        setOtaStatus(err.message || 'Not started.');
+        btn.disabled = false;
+        return;
+    }
+    setOtaStatus('Uploading...');
     var xhr = new XMLHttpRequest();
     xhr.open('POST', '/rpc/Bed.OTA', true);
     xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+    Object.keys(auth).forEach(name => xhr.setRequestHeader(name, auth[name]));
     xhr.upload.onprogress = function (e) {
         if (e.lengthComputable) {
             var pct = Math.round((e.loaded / e.total) * 100);
@@ -5101,14 +5111,15 @@ function uploadFirmware() {
     xhr.send(file);
 }
 
-// NEW: Reset Network Function
+// Opens the setup network. The current Wi-Fi is kept until a new one works.
 function resetNetwork() {
-    showCustomConfirm("Reset WiFi settings and Reboot? You will need to re-connect to 'Elev8-Setup'.", function(isConfirmed) {
-        if (isConfirmed) {
-            sendCmd('RESET_NETWORK');
+    showCustomConfirm("Open Wi-Fi setup? The device restarts. It keeps the current Wi-Fi until a new one works.", async function(isConfirmed) {
+        if (!isConfirmed) return;
+        try {
+            const res = await homePost('/reset_wifi', {});
             closeSetModal();
-            showCustomAlert("Rebooting... Please connect to the 'Elev8-Setup' WiFi hotspot.");
-        }
+            showCustomAlert("Restarting. Join the Wi-Fi network " + res.setup_ssid + ". Its password is on the setup label. After 10 minutes without a change, the device goes back to the current Wi-Fi.");
+        } catch (err) { homeProblem(err); }
     });
 }
 
@@ -6219,3 +6230,298 @@ document.addEventListener('visibilitychange', function() {
         pollLightStatus();
     }
 });
+
+// --- HOUSEHOLD PIN, SETUP LABEL, CLOCK AND ERASE ---
+// Everyday controls need no PIN. Updates, Wi-Fi changes and erasing do, on every HomeYantric device.
+const PASS_KEY = 'homePass';
+
+async function homeFetch(path, options) {
+    let res;
+    try { res = await fetch(path, { cache: 'no-store', ...options }); } catch (err) { throw new Error('The device did not answer. Try again.'); }
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) return data;
+    const text = {
+        pin: 'That PIN is not right.',
+        locked: 'Too many wrong tries. Wait ' + Math.ceil((data.wait_s || 60) / 60) + ' min, then try again.',
+        digits: 'A PIN has 4 to 8 digits.',
+        full: 'The list of phones and apps is full. Cancel one first.'
+    }[data.error] || 'That did not work. Try again.';
+    throw Object.assign(new Error(text), { code: data.error });
+}
+
+function homeJson(body, headers) {
+    return { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) };
+}
+
+function homeProblem(err) {
+    if (err.code !== 'cancelled') showCustomAlert(err.message);
+}
+
+function thisPhone() {
+    const m = navigator.userAgent.match(/iPhone|iPad|Android|Macintosh|Windows|Linux/);
+    return !m ? 'Browser' : m[0] === 'Macintosh' ? (navigator.maxTouchPoints > 1 ? 'iPad' : 'Mac') : m[0] === 'Android' ? 'Android phone' : m[0];
+}
+
+let pinAnswer = null;
+function askPin(problem) {
+    const input = document.getElementById('pin-input');
+    document.getElementById('pin-problem').textContent = problem || '';
+    input.value = '';
+    document.getElementById('pin-modal').style.display = 'flex';
+    input.focus();
+    return new Promise(resolve => { pinAnswer = resolve; });
+}
+
+function closePin(ok) {
+    document.getElementById('pin-modal').style.display = 'none';
+    if (pinAnswer) pinAnswer(ok ? document.getElementById('pin-input').value.trim() : null);
+    pinAnswer = null;
+}
+
+// Returns the headers that prove this person may do it, after asking for the PIN if needed.
+async function homeAuth() {
+    if (!(await homeFetch('/rpc/System.Pin')).set) return {};
+    const saved = localStorage.getItem(PASS_KEY);
+    if (saved) {
+        const headers = { 'X-HomeYantric-Pass': saved };
+        try {
+            await homeFetch('/rpc/Home.Pass', { headers });
+            return headers;
+        } catch (err) {
+            if (err.code !== 'pin') throw err;
+            localStorage.removeItem(PASS_KEY);  // cancelled, or the PIN changed
+        }
+    }
+    let problem = '';
+    while (true) {
+        const pin = await askPin(problem);
+        if (pin === null) throw Object.assign(new Error('Cancelled.'), { code: 'cancelled' });
+        if (!pin) { problem = 'Type the household PIN.'; continue; }
+        try { await homeFetch('/rpc/System.Pin', homeJson({ pin })); } catch (err) {
+            if (!err.code) throw err;
+            problem = err.message;
+            continue;
+        }
+        const headers = { 'X-HomeYantric-Pin': pin };
+        if (!document.getElementById('pin-keep').checked) return headers;
+        try {
+            const res = await homeFetch('/rpc/Home.Pass', homeJson({ add: thisPhone() }, headers));
+            localStorage.setItem(PASS_KEY, res.pass);
+        } catch (err) { showToast(err.message, 3000); }  // the PIN still works this time
+        return headers;
+    }
+}
+
+async function homePost(path, body) {
+    return homeFetch(path, homeJson(body, await homeAuth()));
+}
+
+async function loadHousehold() {
+    const el = id => document.getElementById(id);
+    ['setup-label', 'pass-list'].forEach(id => el(id).replaceChildren());
+    ['pin-current', 'pin-new'].forEach(id => { el(id).value = ''; });
+    try {
+        const set = (await homeFetch('/rpc/System.Pin')).set;
+        el('pin-state').textContent = set
+            ? 'All your HomeYantric devices share one PIN. Changing it here changes it on the others and signs out every phone and app.'
+            : 'No PIN yet, so anyone on your Wi-Fi can update or erase this device. Choose 4 to 8 digits.';
+        el('pin-current-wrap').classList.toggle('hidden', !set);
+        el('pass-part').classList.toggle('hidden', !set);
+        const time = await homeFetch('/rpc/System.Time');
+        el('clock-state').textContent = (time.name || time.tz || 'Not set, so times are in UTC') + (time.local ? ', now ' + time.local.slice(11, 16) : '');
+    } catch (err) { el('pin-state').textContent = err.message; }
+}
+
+async function savePin() {
+    const next = document.getElementById('pin-new').value.trim();
+    if (!/^\d{4,8}$/.test(next)) return showCustomAlert('A PIN has 4 to 8 digits.');
+    try {
+        await homeFetch('/rpc/System.Pin', homeJson({ pin: document.getElementById('pin-current').value.trim(), new: next }));
+        localStorage.removeItem(PASS_KEY);
+        await loadHousehold();
+        showToast('PIN saved');
+    } catch (err) { homeProblem(err); }
+}
+
+async function showPasses() {
+    const list = document.getElementById('pass-list');
+    try {
+        const passes = await homeFetch('/rpc/Home.Pass', { headers: await homeAuth() });
+        list.replaceChildren();
+        if (!passes.length) list.textContent = 'No phone or app is signed in.';
+        passes.forEach(pass => {
+            const row = document.createElement('div'), name = document.createElement('span'), button = document.createElement('button');
+            row.className = 'settings-meta-row';
+            name.textContent = pass.name;
+            button.className = 'control-btn ghost';
+            button.textContent = 'Sign out';
+            button.setAttribute('aria-label', 'Sign out ' + pass.name);
+            button.onclick = async () => {
+                try { await homePost('/rpc/Home.Pass', { cancel: pass.id }); showPasses(); } catch (err) { homeProblem(err); }
+            };
+            row.append(name, button);
+            list.append(row);
+        });
+    } catch (err) { homeProblem(err); }
+}
+
+function phoneZone() {
+    return {
+        tz: posixTz(ms => new Date(ms).getTimezoneOffset(), new Date().getFullYear()),
+        name: Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+    };
+}
+
+async function usePhoneZone() {
+    try {
+        await homeFetch('/rpc/System.Time', homeJson(phoneZone()));
+        await loadHousehold();
+        showToast('Time zone saved');
+    } catch (err) { homeProblem(err); }
+}
+
+async function showSetupLabel() {
+    const holder = document.getElementById('setup-label');
+    try {
+        const setup = await homeFetch('/rpc/System.Setup', { headers: await homeAuth() });
+        const label = document.createElement('div'), text = document.createElement('div');
+        label.className = 'setup-label';
+        const lines = [['strong', setup.ssid], ['span', 'Password'], ['b', setup.password], ['span', setup.address.replace('http://', '')]];
+        lines.forEach(([tag, value]) => { const e = document.createElement(tag); e.textContent = value; text.append(e); });
+        label.innerHTML = qrSvg('WIFI:T:WPA;S:' + setup.ssid + ';P:' + setup.password + ';;');
+        label.append(text);
+        const button = document.createElement('button');
+        button.className = 'control-btn';
+        button.textContent = 'Print';
+        button.onclick = () => {
+            document.body.classList.add('printing-label');
+            window.print();
+            document.body.classList.remove('printing-label');
+        };
+        holder.replaceChildren(label, button);
+    } catch (err) { homeProblem(err); }
+}
+
+function eraseEverything() {
+    const kept = hasLocalRole('bed') ? " The bed's position and travel limits stay." : '';
+    showCustomConfirm('Erase all settings on this device? Wi-Fi, PIN, names, presets and logs go. It then needs setting up again.' + kept, async isConfirmed => {
+        if (!isConfirmed) return;
+        try {
+            await homePost('/rpc/System.Erase', { confirm: 'erase' });
+            localStorage.removeItem(PASS_KEY);
+            closeSetModal();
+            showCustomAlert('Erased. To set it up again, join the Wi-Fi network named on its setup label.');
+        } catch (err) { homeProblem(err); }
+    });
+}
+
+// Give the device this phone's time zone if it has none, as after an update from older firmware.
+window.addEventListener('load', () => {
+    homeFetch('/rpc/System.Time', homeJson({ ...phoneZone(), only_if_unset: true })).catch(() => {});
+});
+
+// The phone's time zone as the rule the device needs, such as CST6CDT,M3.2.0/2,M11.1.0/2.
+// `offsetAt(ms)` returns minutes west of Greenwich, like Date.getTimezoneOffset.
+function posixTz(offsetAt, year) {
+    const HOUR = 3600000, WEEK = 604800000;
+    const offset = m => (m < 0 ? '-' : '') + Math.floor(Math.abs(m) / 60) + (m % 60 ? ':' + String(Math.abs(m) % 60).padStart(2, '0') : '');
+    const changes = y => {
+        const found = [], end = Date.UTC(y + 1, 0, 1);
+        for (let t = Date.UTC(y, 0, 1); t < end; t += WEEK) {
+            let lo = t, hi = Math.min(t + WEEK, end);
+            if (offsetAt(lo) === offsetAt(hi)) continue;
+            while (hi - lo > 60000) {
+                const mid = lo + Math.floor((hi - lo) / 120000) * 60000;
+                if (offsetAt(mid) === offsetAt(lo)) lo = mid; else hi = mid;
+            }
+            const before = offsetAt(lo), local = new Date(hi - before * 60000);  // the clock just before it moves
+            found.push({ before, after: offsetAt(hi), local, minutes: local.getUTCHours() * 60 + local.getUTCMinutes() });
+        }
+        return found;
+    };
+    const now = offsetAt(Date.UTC(year, 0, 1));
+    const years = [0, 1, 2, 3, 4].map(n => changes(year + n));
+    if (years.some(c => c.length !== 2)) return 'LST' + offset(now);  // no summer time
+    const rule = i => {
+        // "Second Sunday" or "last Sunday". Some countries count from the day before, so try that too: hour 24 and up.
+        for (const back of [0, 1, -1]) {  // -1: neither fits, so take the plain reading
+            const days = years.map(c => new Date(c[i].local - (back > 0 ? 86400000 : 0))), d = days[0];
+            const nth = days.map(x => Math.ceil(x.getUTCDate() / 7));
+            const last = days.every(x => new Date(x.getTime() + 7 * 86400000).getUTCMonth() !== x.getUTCMonth());
+            if (!last && !nth.every(n => n === nth[0]) && back >= 0) continue;
+            const at = years[0][i].minutes + (back > 0 ? 1440 : 0);
+            return 'M' + (d.getUTCMonth() + 1) + '.' + (last ? 5 : Math.max(...nth)) + '.' + d.getUTCDay() + '/' + Math.floor(at / 60) + (at % 60 ? ':' + String(at % 60).padStart(2, '0') : '');
+        }
+    };
+    const start = years[0][0].after < years[0][0].before ? 0 : 1;
+    const c = years[0][start];
+    return 'LST' + offset(c.before) + 'LDT' + offset(c.after) + ',' + rule(start) + ',' + rule(1 - start);
+}
+
+// A QR code of up to 62 bytes: version 4, level M, 33 by 33 squares.
+function qrSvg(text) {
+    const SIZE = 33, bytes = new TextEncoder().encode(text);
+    if (bytes.length > 62) return '';
+    const bits = [];
+    const put = (value, count) => { for (let i = count - 1; i >= 0; i--) bits.push(value >> i & 1); };
+    put(4, 4);
+    put(bytes.length, 8);
+    bytes.forEach(b => put(b, 8));
+    put(0, Math.min(4, 512 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    for (let pad = 0xEC; data.length < 64; pad ^= 0xEC ^ 0x11) data.push(pad);
+
+    // Error correction: 18 bytes for each half of the data.
+    const times = (a, b) => { let r = 0; for (; b; b >>= 1) { if (b & 1) r ^= a; a = a << 1 ^ (a & 128 ? 0x11D : 0); } return r; };
+    let generator = [1], root = 1;
+    for (let i = 0; i < 18; i++) {
+        const next = [...generator, 0];
+        generator.forEach((g, k) => { next[k + 1] ^= times(g, root); });
+        generator = next;
+        root = times(root, 2);
+    }
+    const blocks = [data.slice(0, 32), data.slice(32)];
+    const checks = blocks.map(block => {
+        const rest = [...block, ...new Array(18).fill(0)];
+        for (let i = 0; i < 32; i++) { const lead = rest[i]; generator.forEach((g, k) => { rest[i + k] ^= times(g, lead); }); }
+        return rest.slice(32);
+    });
+    const stream = [];
+    for (let i = 0; i < 32; i++) blocks.forEach(b => stream.push(b[i]));
+    for (let i = 0; i < 18; i++) checks.forEach(c => stream.push(c[i]));
+
+    const grid = Array.from({ length: SIZE }, () => new Array(SIZE).fill(null));
+    const square = (row, col, reach, dark) => {
+        for (let r = -reach; r <= reach; r++) for (let c = -reach; c <= reach; c++) {
+            if (row + r >= 0 && row + r < SIZE && col + c >= 0 && col + c < SIZE) grid[row + r][col + c] = dark(Math.max(Math.abs(r), Math.abs(c)));
+        }
+    };
+    [[3, 3], [3, SIZE - 4], [SIZE - 4, 3]].forEach(([r, c]) => square(r, c, 4, d => d !== 2 && d !== 4));
+    square(26, 26, 2, d => d !== 1);
+    for (let i = 8; i < SIZE - 8; i++) grid[6][i] = grid[i][6] = i % 2 === 0;
+    const format = [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0].map(Boolean);  // level M, mask 0
+    const near = [[8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8], [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]];
+    near.forEach(([r, c], i) => { grid[r][c] = format[i]; });
+    format.forEach((bit, i) => { if (i < 7) grid[SIZE - 1 - i][8] = bit; else grid[8][SIZE - 15 + i] = bit; });
+    grid[SIZE - 8][8] = true;
+
+    let n = 0, up = true;
+    for (let right = SIZE - 1; right > 0; right -= 2) {
+        if (right === 6) right--;
+        for (let step = 0; step < SIZE; step++) {
+            const row = up ? SIZE - 1 - step : step;
+            for (const col of [right, right - 1]) {
+                if (grid[row][col] !== null) continue;
+                const bit = n < 800 ? stream[n >> 3] >> (7 - n % 8) & 1 : 0;
+                n++;
+                grid[row][col] = !!bit !== ((row + col) % 2 === 0);
+            }
+        }
+        up = !up;
+    }
+    let path = '';
+    grid.forEach((row, r) => row.forEach((dark, c) => { if (dark) path += 'M' + c + ' ' + r + 'h1v1h-1z'; }));
+    return '<svg viewBox="-4 -4 41 41" role="img" aria-label="QR code that joins the setup network" shape-rendering="crispEdges"><path fill="#fff" d="M-4-4h41v41h-41z"/><path d="' + path + '"/></svg>';
+}

@@ -2,6 +2,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "NetworkManager.h"
+#include "DeviceSettings.h"
 #ifdef CONFIG_APP_ENABLE_MATTER
 #include "MatterManager.h"
 #endif
@@ -1314,7 +1315,11 @@ static void led_task(void* pv) {
         }
 
         if (!applied_override) {
-            switch (g_led_state) {
+            LedState shown = g_led_state;
+#if !APP_MATTER
+            if (shown == LedState::IDLE && wifiProvisioningIsSetupOpen()) shown = LedState::COMMISSIONING;
+#endif
+            switch (shown) {
                 case LedState::IDLE: { // spec: slow blink when unprovisioned
                     bool on = ((t / 10) % 2) == 0; // 1 Hz, 50% duty
                     uint8_t v = on ? 7 : 0;
@@ -1351,6 +1356,7 @@ static void led_task(void* pv) {
     }
 }
 
+#if APP_MATTER
 static void button_task(void* pv) {
     const int64_t shortMs = 2000;
     const int64_t longMs = 5000;
@@ -1363,32 +1369,56 @@ static void button_task(void* pv) {
             }
             int64_t dur = (esp_timer_get_time() / 1000) - start;
             if (dur >= longMs) {
-#if APP_MATTER
                 ESP_LOGW(TAG_MAIN, "Button long-press: factory reset");
                 MatterManager::instance().factoryReset();
-#else
-                ESP_LOGW(TAG_MAIN, "Button long-press: Wi-Fi + NVS reset");
-                g_led_state = LedState::RESETTING;
-                esp_wifi_restore();
-                nvs_flash_erase();
-                esp_restart();
-#endif
             } else if (dur >= shortMs) {
-#if APP_MATTER
                 ESP_LOGI(TAG_MAIN, "Button short-press: start commissioning");
                 MatterManager::instance().startCommissioning();
                 g_led_state = LedState::COMMISSIONING;
-#else
-                ESP_LOGI(TAG_MAIN, "Button short-press: Wi-Fi reset");
-                g_led_state = LedState::RESETTING;
-                esp_wifi_restore();
-                esp_restart();
-#endif
             }
         }
         vTaskDelay(pdMS_TO_TICKS(20));
     }
 }
+#else
+static bool button_down() {
+    return gpio_get_level((gpio_num_t)COMMISSION_BUTTON_GPIO) == 0;
+}
+
+// Press: stop the bed. Hold for 3 seconds: open Wi-Fi setup, which keeps every setting
+// and the current Wi-Fi. Only the app can erase.
+static void button_task(void* pv) {
+    const int64_t holdMs = 3000;
+    while (button_down()) vTaskDelay(pdMS_TO_TICKS(20));  // held or stuck since power-on
+    while (1) {
+        vTaskDelay(pdMS_TO_TICKS(20));
+        if (!button_down()) continue;
+        vTaskDelay(pdMS_TO_TICKS(30));  // contact bounce
+        if (!button_down()) continue;
+
+        ESP_LOGI(TAG_MAIN, "Button pressed");
+#if APP_ROLE_BED
+        bedDriver->stop();
+#endif
+        const int64_t start = esp_timer_get_time() / 1000;
+        bool held = false;
+        while (button_down()) {
+            if (!held && esp_timer_get_time() / 1000 - start >= holdMs) {
+                held = true;
+                status_led_override(60, 45, 0, 0);  // yellow: let go now
+            }
+            vTaskDelay(pdMS_TO_TICKS(20));
+        }
+        // Restart only after release: this pin chooses the USB download mode at start.
+        if (held) {
+            ESP_LOGW(TAG_MAIN, "Button held: opening Wi-Fi setup");
+            device::requestSetup(device::SetupRequest::Button);
+            vTaskDelay(pdMS_TO_TICKS(100));
+            esp_restart();
+        }
+    }
+}
+#endif
 
 #if !APP_MATTER
 static esp_event_handler_instance_t s_ip_handler = nullptr;
@@ -1445,8 +1475,8 @@ extern "C" void app_main() {
     }
     log_spiffs_init();
 
-#ifndef CONFIG_APP_ROLE_WATERING
-    // Configure button input
+    // Button input (GPIO 0, BOOT on a bare board). Every role uses it: holding it opens Wi-Fi setup.
+    {
     gpio_config_t io_conf = {};
     io_conf.intr_type = GPIO_INTR_DISABLE;
     io_conf.mode = GPIO_MODE_INPUT;
@@ -1454,7 +1484,7 @@ extern "C" void app_main() {
     io_conf.pull_up_en = GPIO_PULLUP_ENABLE;
     io_conf.pull_down_en = GPIO_PULLDOWN_DISABLE;
     gpio_config(&io_conf);
-#endif
+    }
 
     net.begin();
     s_log_queue = xQueueCreate(kLogQueueDepth, sizeof(LogItem));
@@ -1480,6 +1510,8 @@ extern "C" void app_main() {
 #endif
 #if APP_ROLE_BED
     BedService::instance().begin(bedDriver);
+    // Every restart stops the bed first and saves where it is.
+    esp_register_shutdown_handler([] { bedDriver->stop(); });
 #if APP_MATTER
     MatterManager::instance().begin();
     g_led_state = MatterManager::instance().isCommissioned() ? LedState::COMMISSIONED : LedState::IDLE;
@@ -1497,8 +1529,9 @@ extern "C" void app_main() {
     xTaskCreatePinnedToCore(bed_task, "bed_logic", 4096, NULL, 5, NULL, 1);
 #endif
 
+    xTaskCreatePinnedToCore(button_task, "matter_btn", 4096, NULL, 5, NULL, 1);
 #ifndef CONFIG_APP_ROLE_WATERING
-    xTaskCreatePinnedToCore(button_task, "matter_btn", 3072, NULL, 5, NULL, 1);
+    // Watering has no status LED pins assigned yet.
     BaseType_t led_task_ok = xTaskCreatePinnedToCore(led_task, "matter_led", 3072, NULL, 5, NULL, 1);
     if (led_task_ok != pdPASS) {
         ESP_LOGE(TAG_MAIN, "LED task create failed: %ld", (long)led_task_ok);

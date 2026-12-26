@@ -1,31 +1,19 @@
 #pragma once
 
+#include <string>
 #include "esp_err.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-/**
- * @brief Callback function type for when provisioning is complete.
- *
- * @param sta_ip The IP address assigned to the device in Station mode.
- */
+// Called from the setup task each time the device gets an address.
 typedef void (*wifiProvisioningSuccessCb)(const char* sta_ip);
 
-/**
- * @brief Configuration for the Wi-Fi provisioning component.
- */
 typedef struct {
-    const char* apSsid;                        /*!< SSID for the SoftAP */
-    wifiProvisioningSuccessCb onSuccess;  /*!< Callback for successful provisioning */
+    wifiProvisioningSuccessCb onSuccess;
 } wifiProvisioningConfig;
 
+// Joins the saved Wi-Fi, or opens the setup network when there is none, when it cannot be
+// reached at start, or when device::requestSetup was called before the restart.
 esp_err_t wifiProvisioningStart(const wifiProvisioningConfig *config);
 void wifiProvisioningCloseAp(void);
 const char* wifiProvisioningGetHostname(void);
-const char* wifiProvisioningGetSsid(void);
-
-#ifdef __cplusplus
-}
-#endif
+std::string wifiProvisioningGetSsid(void);
+bool wifiProvisioningIsSetupOpen(void);

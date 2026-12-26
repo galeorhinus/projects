@@ -2,7 +2,8 @@
 
 Status (spec-like, shared LED on GPIO 15/16/17)
 - Unprovisioned/idle: slow white blink (~1 Hz).
-- Commissioning: fast yellow blink (~5 Hz).
+- Commissioning, or Wi-Fi setup open: fast yellow blink (~5 Hz).
+- Button held 3 s: solid yellow. Let go to open Wi-Fi setup.
 - Provisioned: solid very dark green (0,1,0).
 - Reset/fault: blinking red.
 
