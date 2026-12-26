@@ -21,6 +21,10 @@ bool allowed(httpd_req_t *req);
 void registerHandlers(httpd_handle_t server);
 
 esp_err_t sendJson(httpd_req_t *req, cJSON *root);  // frees root
+esp_err_t sendError(httpd_req_t *req, const char *status, const char *error);
+
+// Answers 400 and returns null when the body is not a JSON object. The caller deletes the result.
+cJSON *readJson(httpd_req_t *req, size_t limit);
 
 std::string chipId();  // the Wi-Fi MAC as 12 hex digits; never changes
 

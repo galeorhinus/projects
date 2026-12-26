@@ -1,7 +1,11 @@
 #include "NetworkManager.h"
 #ifdef CONFIG_APP_ROLE_WATERING
+#include "Hardware.h"
 #include "Pump.h"
+#include "WateringApi.h"
+#include "nvs_flash.h"
 #endif
+#include "HardwareProfile.h"
 #include "BoardConfig.h"
 #include "HomeApi.h"
 #include "LightConfig.h"
@@ -2708,14 +2712,17 @@ static esp_err_t watering_handler(httpd_req_t *req) {
         bool off = cJSON_IsString(cmd) && strcmp(cmd->valuestring, "off") == 0;
         cJSON_Delete(json);
         if (!on && !off) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Unknown pump command");
+        if (on && !watering::hardware(nullptr))
+            return homeapi::sendError(req, "409 Conflict", "hardware");
         state = watering::command(on);
     } else {
         state = watering::status();
     }
-    char response[112];
+    char response[144];
     snprintf(response, sizeof(response),
-             "{\"running\":%s,\"elapsed_s\":%u,\"max_run_s\":%u,\"simulated\":true}",
-             state.running ? "true" : "false", state.elapsedSeconds, watering::maxRunSeconds);
+             "{\"running\":%s,\"elapsed_s\":%u,\"max_run_s\":%u,\"simulated\":true,\"hardware\":\"%s\"}",
+             state.running ? "true" : "false", state.elapsedSeconds, watering::maxRunSeconds,
+             watering::hardwareStatus());
     httpd_resp_set_type(req, "application/json");
     return httpd_resp_sendstr(req, response);
 }
@@ -6157,7 +6164,8 @@ static esp_err_t peer_discover_handler(httpd_req_t *req) {
     cJSON_AddStringToObject(res, "host", host.c_str());
     cJSON_AddStringToObject(res, "ip", ip_str);
 #ifdef CONFIG_APP_ROLE_WATERING
-    cJSON_AddNumberToObject(res, "outlets", CONFIG_WATERING_OUTLETS);
+    watering::Profile hardware;
+    if (watering::hardware(&hardware)) cJSON_AddNumberToObject(res, "outlets", hardware.outlets);
 #endif
     cJSON_AddStringToObject(res, "type", type.c_str());
     cJSON_AddStringToObject(res, "roles", roles.c_str());
@@ -6231,7 +6239,8 @@ static esp_err_t device_info_handler(httpd_req_t *req) {
     (void)sensors;
 #endif
 #ifdef CONFIG_APP_ROLE_WATERING
-    cJSON_AddNumberToObject(res, "outlets", CONFIG_WATERING_OUTLETS);
+    watering::Profile hardware;
+    if (watering::hardware(&hardware)) cJSON_AddNumberToObject(res, "outlets", hardware.outlets);
     cJSON_AddBoolToObject(res, "simulated", true);
 #endif
     return homeapi::sendJson(req, res);
@@ -6358,7 +6367,7 @@ static esp_err_t peer_lookup_handler(httpd_req_t *req) {
                     cJSON_AddStringToObject(o, "roles", r->txt[i].value);
                 } else if (strcmp(r->txt[i].key, "outlets") == 0 && r->txt[i].value) {
                     const char *value = r->txt[i].value;
-                    if (value[0] >= '1' && value[0] <= '4' && value[1] == 0)
+                    if (value[0] >= '1' && value[0] <= '0' + watering::kMaxOutlets && value[1] == 0)
                         cJSON_AddNumberToObject(o, "outlets", value[0] - '0');
                 } else if (strcmp(r->txt[i].key, "fw") == 0) {
                     cJSON_AddStringToObject(o, "fw", r->txt[i].value);
@@ -6463,6 +6472,10 @@ void NetworkManager::begin() {
     wifiProvisioningConfig cfg = {
         .onSuccess = onProvisioned
     };
+#ifdef CONFIG_APP_ROLE_WATERING
+    // Before Wi-Fi, because joining it announces the outlets. Wi-Fi setup repairs a full or old store.
+    if (nvs_flash_init() == ESP_OK) watering::loadHardware();
+#endif
     esp_err_t err = wifiProvisioningStart(&cfg);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Provisioning start failed: %s", esp_err_to_name(err));
@@ -6552,6 +6565,7 @@ bool NetworkManager::startWebServer() {
         homeapi::registerGuarded(server, &URI_PUMP_COMMAND);
         static const httpd_uri_t pumpOptions = { .uri = "/rpc/Watering.Command", .method = HTTP_OPTIONS, .handler = options_cors_handler };
         homeapi::registerGuarded(server, &pumpOptions);
+        registerWateringHardware(server);
 #endif
         homeapi::registerGuarded(server, &URI_PEER_DISCOVER);
         homeapi::registerGuarded(server, &URI_PEER_LOOKUP);
@@ -6610,15 +6624,14 @@ void NetworkManager::startMdns() {
     std::string room;
     load_labels(host, &device_name, &room);
 #ifdef CONFIG_APP_ROLE_WATERING
-    std::string outlets = std::to_string(CONFIG_WATERING_OUTLETS);
+    watering::Profile hardware;
+    const bool hardwareKnown = watering::hardware(&hardware);
+    const std::string outlets = std::to_string(hardware.outlets);
 #endif
     const std::string id = homeapi::chipId();
     mdns_txt_item_t txt[] = {
         { (char *)"id", (char *)id.c_str() },
         { (char *)"api", (char *)"1" },
-#ifdef CONFIG_APP_ROLE_WATERING
-        { (char *)"outlets", (char *)outlets.c_str() },
-#endif
         { (char *)"type", (char *)type.c_str() },
         { (char *)"roles", (char *)roles.c_str() },
         { (char *)"model", (char *)model.c_str() },
@@ -6627,6 +6640,9 @@ void NetworkManager::startMdns() {
         { (char *)"room", (char *)room.c_str() }
     };
     mdns_service_txt_set("_homeyantric", "_tcp", txt, sizeof(txt)/sizeof(txt[0]));
+#ifdef CONFIG_APP_ROLE_WATERING
+    if (hardwareKnown) mdns_service_txt_item_set("_homeyantric", "_tcp", "outlets", outlets.c_str());
+#endif
     ESP_LOGI(TAG, "mDNS _homeyantric._tcp advertised host=%s type=%s roles=%s model=%s fw=%s",
              host.c_str(), type.c_str(), roles.c_str(), model.c_str(), UI_BUILD_TAG);
 }

@@ -17,11 +17,11 @@ Applies to bed, light and watering builds without Matter. Author: Claude, 2026-1
 | Press | Stops the bed. Does nothing on lights and watering. |
 | Hold 3 s, LED turns yellow, let go | Opens Wi-Fi setup. Everything is kept, the current Wi-Fi too. A new household PIN can be set there. |
 
-Setup opened this way closes after 10 minutes without a change. **Erase everything** is only in the app. It keeps a bed's position and travel limits.
+Setup opened this way closes after 10 minutes without a change. **Erase everything** is only in the app. It keeps a bed's position and travel limits, and a watering controller's hardware settings.
 
 ## Household PIN
 
-- One PIN of 4 to 8 digits for all devices. Firmware updates, Wi-Fi changes, the setup label, the pass list and erasing ask for it. Everyday controls do not.
+- One PIN of 4 to 8 digits for all devices. Firmware updates, Wi-Fi changes, the watering hardware, the setup label, the pass list and erasing ask for it. Everyday controls do not.
 - No device is in charge. Each keeps a full copy and exchanges it with the others, encrypted with a household key, at start, after a change and every 5 minutes.
 - A device joins the others when the same PIN is typed on it. The PIN is held in RAM for 15 minutes for this.
 - "Keep this phone signed in" gives the browser a pass. Passes can be cancelled one by one, and a new PIN ends them all.

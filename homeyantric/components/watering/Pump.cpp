@@ -1,4 +1,5 @@
 #include "Pump.h"
+#include "Hardware.h"
 #include "esp_timer.h"
 
 namespace watering {
@@ -16,7 +17,7 @@ Status status() {
 
 Status command(bool on) {
     const auto now = esp_timer_get_time();
-    if (!on) deadlineUs = 0;
+    if (!on || !hardware(nullptr)) deadlineUs = 0;
     else if (now >= deadlineUs) deadlineUs = now + runUs;
     return snapshot(now);
 }

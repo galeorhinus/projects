@@ -13,6 +13,8 @@ set(NET_MGR_REQUIRES
     nvs_flash
     esp_timer
     app_update
+    spi_flash
+    efuse
 )
 
 set(NET_MGR_HAS_BED OFF)
@@ -32,7 +34,7 @@ if(NET_MGR_HAS_BED)
 endif()
 
 idf_component_register(
-    SRCS "NetworkManager.cpp" "HomeApi.cpp"
+    SRCS "NetworkManager.cpp" "HomeApi.cpp" "WateringApi.cpp"
     INCLUDE_DIRS "."
     REQUIRES ${NET_MGR_REQUIRES}
 )

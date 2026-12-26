@@ -129,7 +129,7 @@ static esp_err_t sendOk(httpd_req_t *req) {
     return sendJson(req, root);
 }
 
-static esp_err_t sendError(httpd_req_t *req, const char *status, const char *error) {
+esp_err_t sendError(httpd_req_t *req, const char *status, const char *error) {
     httpd_resp_set_status(req, status);
     cJSON *root = cJSON_CreateObject();
     cJSON_AddStringToObject(root, "error", error);
@@ -169,8 +169,7 @@ static bool readBody(httpd_req_t *req, size_t limit, std::vector<uint8_t> *out) 
     return true;
 }
 
-// Answers 400 and returns null when the body is not a JSON object.
-static cJSON *readJson(httpd_req_t *req, size_t limit) {
+cJSON *readJson(httpd_req_t *req, size_t limit) {
     std::vector<uint8_t> body;
     cJSON *root = readBody(req, limit, &body)
                       ? cJSON_ParseWithLength(reinterpret_cast<const char *>(body.data()), body.size()) : nullptr;

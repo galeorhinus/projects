@@ -4869,6 +4869,9 @@ function openSetModal(sections, title) {
     if (!sections || sections.indexOf('wiring') !== -1) {
         loadLightWiring();
     }
+    if (sections && sections.indexOf('hardware') !== -1) {
+        loadHardware();
+    }
     if (!sections || sections.indexOf('household') !== -1) {
         loadHousehold();
     }
@@ -5303,6 +5306,12 @@ function paintPump(card) {
         state.max_run_s + ' s automatic cutoff' : 'Waiting for controller';
     card.button.textContent = state && !running ? 'Start pump' : 'Stop pump';
     card.button.disabled = !!card.command;
+    // Older controllers send no hardware field. They need no profile.
+    const blocked = !!state && !running && !!state.hardware && state.hardware !== 'ok';
+    card.button.classList.toggle('hidden', blocked);
+    card.setup.classList.toggle('hidden', !blocked || !card.peer.isLocal);
+    if (blocked) card.time.textContent = (state.hardware === 'unset' ? 'Hardware not set up' : 'Saved hardware is not known to this firmware') +
+        ', so the pump and valve stay off.' + (card.peer.isLocal ? '' : ' Open this controller\'s own page to set it up.');
 }
 
 async function requestPump(card, cmd) {
@@ -5350,7 +5359,9 @@ function renderPumpCards() {
         if (!card) {
             const node = template.content.firstElementChild.cloneNode(true);
             card = {node, peer, status: null, state: node.querySelector('.pump-state'),
-                time: node.querySelector('.pump-time'), button: node.querySelector('button')};
+                time: node.querySelector('.pump-time'), button: node.querySelector('.pump-action'),
+                setup: node.querySelector('.pump-setup')};
+            card.setup.onclick = () => openSetModal(['hardware'], 'Hardware');
             card.button.onclick = () => requestPump(card, card.status && !card.status.running ? 'on' : 'off');
             pumpCards.set(key, card);
             list.appendChild(node);
@@ -6231,6 +6242,87 @@ document.addEventListener('visibilitychange', function() {
     }
 });
 
+// --- WATERING HARDWARE ---
+// The controller says which boards it knows and what each can take, so this page holds no pin map.
+const HW_PARTS = { scale: 'Scale', flow: 'Flow sensor', buzzer: 'Buzzer', display: 'Display', buttons: 'NEXT, WATER and STOP buttons' };
+let hwInfo = null;
+
+function fillCount(select, from, to, chosen) {
+    select.replaceChildren();
+    for (let n = from; n <= to; n++) select.add(new Option(n, n));
+    select.value = Math.min(Math.max(chosen, from), to);
+}
+
+// Shows only what the chosen board and valve can take, and keeps the answers that still fit.
+function paintHardware() {
+    const el = id => document.getElementById(id);
+    const board = hwInfo.boards.find(b => b.id === el('hw-board').value);
+    const outlets = el('hw-outlets'), parts = el('hw-parts'), soil = el('hw-soil');
+    fillCount(outlets, 1, el('hw-valve').value === 'none' ? 1 : hwInfo.max_outlets, +outlets.value || 1);
+    const ticked = [...parts.querySelectorAll('input:checked')].map(input => input.value);
+    parts.querySelectorAll('label').forEach(label => label.remove());
+    (board ? board.parts : []).forEach(id => {
+        const label = document.createElement('label'), input = document.createElement('input');
+        input.type = 'checkbox';
+        input.value = id;
+        input.checked = ticked.includes(id);
+        label.append(input, HW_PARTS[id] || id);
+        parts.append(label);
+    });
+    parts.classList.toggle('hidden', !board || !board.parts.length);
+    fillCount(soil, 0, board ? board.soil : 0, +soil.value || 0);
+    el('hw-soil-wrap').classList.toggle('hidden', !board || !board.soil);
+}
+
+function showHardware(info) {
+    hwInfo = info;
+    const el = id => document.getElementById(id), saved = info.profile;
+    const board = el('hw-board');
+    board.replaceChildren(new Option('Choose', ''));
+    board.options[0].disabled = true;
+    info.boards.forEach(b => board.add(new Option(b.name, b.id)));
+    board.value = saved ? saved.board : '';
+    el('hw-valve').value = saved ? saved.valve : '';
+    el('hw-parts').querySelectorAll('label').forEach(label => label.remove());
+    paintHardware();
+    if (saved) {
+        el('hw-outlets').value = saved.outlets;
+        el('hw-soil').value = saved.soil;
+        el('hw-parts').querySelectorAll('input').forEach(input => { input.checked = saved.parts.includes(input.value); });
+    }
+    el('hw-state').textContent = {
+        ok: 'This decides which pins the controller uses. Change it only if the parts change.',
+        unset: 'Tell the controller what it is made of. Until then the pump and valve stay off.'
+    }[info.status] || 'The saved hardware is not known to this firmware, so the pump and valve stay off. Choose it again.';
+    el('hw-chip').textContent = 'Found: ' + info.chip.model.toUpperCase().replace('ESP32S', 'ESP32-S') + ', ' + info.chip.flash_mb + ' MB flash' +
+        (info.chip.psram_mb ? ', ' + info.chip.psram_mb + ' MB PSRAM' : '');
+    el('hw-form').classList.remove('hidden');
+}
+
+async function loadHardware() {
+    document.getElementById('hw-form').classList.add('hidden');
+    document.getElementById('hw-chip').textContent = '';
+    document.getElementById('hw-state').textContent = 'Asking the controller…';
+    try { showHardware(await homeFetch('/rpc/Watering.Hardware')); } catch (err) {
+        document.getElementById('hw-state').textContent = err.message;
+    }
+}
+
+async function saveHardware() {
+    const value = id => document.getElementById(id).value;
+    if (!value('hw-board') || !value('hw-valve')) return showCustomAlert('Choose the circuit board and the valve.');
+    const profile = {
+        board: value('hw-board'), valve: value('hw-valve'), outlets: +value('hw-outlets'), soil: +value('hw-soil'),
+        parts: [...document.querySelectorAll('#hw-parts input:checked')].map(input => input.value)
+    };
+    try {
+        showHardware(await homePost('/rpc/Watering.Hardware', profile));
+        wateringTargets.filter(peer => peer.isLocal).forEach(peer => { peer.outlets = profile.outlets; });
+        renderPumpCards();
+        showToast('Hardware saved');
+    } catch (err) { homeProblem(err); }
+}
+
 // --- HOUSEHOLD PIN, SETUP LABEL, CLOCK AND ERASE ---
 // Everyday controls need no PIN. Updates, Wi-Fi changes and erasing do, on every HomeYantric device.
 const PASS_KEY = 'homePass';
@@ -6244,6 +6336,7 @@ async function homeFetch(path, options) {
         pin: 'That PIN is not right.',
         locked: 'Too many wrong tries. Wait ' + Math.ceil((data.wait_s || 60) / 60) + ' min, then try again.',
         digits: 'A PIN has 4 to 8 digits.',
+        save: 'The device could not save that. Try again.',
         full: 'The list of phones and apps is full. Cancel one first.'
     }[data.error] || 'That did not work. Try again.';
     throw Object.assign(new Error(text), { code: data.error });
@@ -6403,7 +6496,8 @@ async function showSetupLabel() {
 }
 
 function eraseEverything() {
-    const kept = hasLocalRole('bed') ? " The bed's position and travel limits stay." : '';
+    const kept = hasLocalRole('bed') ? " The bed's position and travel limits stay."
+        : hasLocalRole('watering') ? ' The hardware settings stay.' : '';
     showCustomConfirm('Erase all settings on this device? Wi-Fi, PIN, names, presets and logs go. It then needs setting up again.' + kept, async isConfirmed => {
         if (!isConfirmed) return;
         try {
