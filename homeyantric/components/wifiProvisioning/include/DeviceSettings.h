@@ -31,7 +31,8 @@ bool saveWifi(const setup::Credentials &credentials);
 void requestSetup(SetupRequest from);
 SetupRequest takeSetupRequest();
 
-// Erases everything except the name, the setup words, and the bed's position and travel limits.
+// Erases everything except the name, the setup words, the bed's position and travel limits, and the
+// watering controller's hardware profile.
 bool eraseSettings();
 
 }  // namespace device

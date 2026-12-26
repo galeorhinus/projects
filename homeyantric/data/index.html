@@ -417,6 +417,39 @@
                     <div id="label-status" class="small-text"></div>
                 </div>
 
+                <div class="settings-card" data-section="hardware">
+                    <div class="settings-card-title">Hardware</div>
+                    <div id="hw-state" class="settings-note"></div>
+                    <div id="hw-form" class="hidden">
+                        <div class="settings-field">
+                            <label for="hw-board">Circuit board</label>
+                            <select id="hw-board" onchange="paintHardware()"></select>
+                        </div>
+                        <div class="settings-field">
+                            <label for="hw-valve">Valve</label>
+                            <select id="hw-valve" onchange="paintHardware()">
+                                <option value="" disabled>Choose</option>
+                                <option value="geared">Servo valve, encoder on gears</option>
+                                <option value="direct">Servo valve, encoder on the valve shaft</option>
+                                <option value="none">No valve, one outlet</option>
+                            </select>
+                        </div>
+                        <div class="settings-field">
+                            <label for="hw-outlets">Outlets</label>
+                            <select id="hw-outlets"></select>
+                        </div>
+                        <fieldset id="hw-parts" class="hw-parts"><legend>Parts fitted</legend></fieldset>
+                        <div id="hw-soil-wrap" class="settings-field">
+                            <label for="hw-soil">Soil sensors</label>
+                            <select id="hw-soil"></select>
+                        </div>
+                        <div class="settings-actions single">
+                            <button class="control-btn" onclick="saveHardware()">Save hardware</button>
+                        </div>
+                    </div>
+                    <div id="hw-chip" class="small-text"></div>
+                </div>
+
                 <div class="settings-card" data-section="wiring">
                     <div class="settings-card-title">Analog Wiring</div>
                     <div class="settings-note">Choose the analog/PWM wiring type for this device.</div>
@@ -521,7 +554,7 @@
         <div id="watering-tab" class="tab-panel hidden">
             <div class="pump-heading">
                 <h2>Watering</h2>
-                <button id="watering-settings" class="bed-settings-btn" type="button" onclick="openSetModal(['labels','ota','household','network'], 'Settings')" aria-label="Open settings">
+                <button id="watering-settings" class="bed-settings-btn" type="button" onclick="openSetModal(['hardware','labels','ota','household','network'], 'Settings')" aria-label="Open settings">
                     <i class="fas fa-cog"></i>
                 </button>
             </div>
@@ -533,6 +566,7 @@
                     <strong class="pump-state" aria-live="polite"></strong>
                     <span class="pump-time"></span>
                     <button type="button" class="pump-action"></button>
+                    <button type="button" class="pump-setup hidden">Set up hardware</button>
                 </article>
             </template>
         </div>

@@ -140,6 +140,7 @@ static bool keepOnErase(const char *ns, const char *key) {
         {"hy_setup", "host"}, {"hy_setup", "words"},
         {"storage", "headPos"}, {"storage", "footPos"},
         {"storage", "head_max_ms"}, {"storage", "foot_max_ms"},
+        {"hy_water", "hw"},
     };
     for (const auto &k : keep)
         if (strcmp(ns, k[0]) == 0 && strcmp(key, k[1]) == 0) return true;
